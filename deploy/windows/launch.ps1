@@ -99,7 +99,7 @@ if ($Menu) {
         $rows[$name] = Add-Text "" ($y + 46) $soft 9; $y += 74
         $b.Add_Click({
             & $save
-            [void]$starts.Add(@{ at = Get-Date; name = $this.Text -replace "^.* — ", "" })
+            [void]$starts.Add(@{ at = Get-Date; name = ($this.Text -replace "^.* — ", "") })
             $rows[$this.Tag].Text = "Открываю..."; $script:until = (Get-Date).AddSeconds(6)
             Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$self`" -App $($this.Tag)"
         })

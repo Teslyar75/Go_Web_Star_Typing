@@ -25,6 +25,15 @@ jobs:
       - run: go build -trimpath -o dist/ ./cmd/...
         env:
           CGO_ENABLED: "0"
+      - name: Синтаксис скриптов запуска (Windows PowerShell 5.1)
+        if: runner.os == 'Windows'
+        shell: powershell
+        run: |
+          $bad = $null
+          Get-ChildItem deploy/windows/*.ps1 | ForEach-Object {
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$null, [ref]$bad)
+            if ($bad) { $bad | Out-String; exit 1 }
+          }
       - uses: actions/upload-artifact@v4
         with:
           name: startyping-${{ matrix.os }}
