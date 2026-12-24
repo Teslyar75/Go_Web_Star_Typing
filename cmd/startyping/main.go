@@ -1,0 +1,226 @@
+// startyping — сервер Star Typing: сайт, HTTPS, пределы и копии базы на Go, сами уроки — в процессах Python.
+package main
+
+import (
+	"context"
+	"crypto/tls"
+	"database/sql"
+	"errors"
+	"flag"
+	"fmt"
+	"log/slog"
+	"net"
+	"net/http"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"strings"
+	"syscall"
+	"time"
+
+	"golang.org/x/crypto/acme/autocert"
+
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/backup"
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/config"
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/gate"
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/quota"
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/workers"
+)
+
+const usage = `startyping [-config startyping.env] команда
+  serve            запустить сервер (по умолчанию)
+  check            проверить настройки, ничего не запуская
+  backup           сделать копию базы сейчас; сервер можно не останавливать
+  verify  ФАЙЛ     проверить файл базы .db
+  restore ФАЙЛ     поставить базу из копии .db.gz или файла .db; сервер должен быть остановлен
+`
+
+func main() {
+	file := flag.String("config", "startyping.env", "файл настроек")
+	flag.Usage = func() { fmt.Fprint(os.Stderr, usage) }
+	flag.Parse()
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	if err := run(ctx, *file, flag.Arg(0), flag.Arg(1)); err != nil {
+		fmt.Fprintln(os.Stderr, "Ошибка:", err)
+		os.Exit(1)
+	}
+}
+
+func run(ctx context.Context, file, cmd, arg string) error {
+	if cmd == "verify" {
+		n, err := backup.Verify(ctx, arg)
+		if err == nil {
+			fmt.Println("База в порядке, пилотов:", n)
+		}
+		return err
+	}
+	cfg, err := config.Load(file)
+	if err != nil {
+		return err
+	}
+	keeper := &backup.Keeper{DB: cfg.Database(), Dir: cfg.BackupDir, Keep: cfg.BackupKeep, Hour: cfg.BackupHour, Command: cfg.BackupCmd}
+	switch cmd {
+	case "", "serve":
+		return serve(ctx, cfg, keeper)
+	case "check":
+		if err := cfg.Check(); err != nil {
+			return err
+		}
+		fmt.Println("Всё на месте.")
+		return nil
+	case "backup":
+		_, err := keeper.Make(ctx)
+		return err
+	case "restore":
+		l, err := lock(cfg.DataDir)
+		if err != nil {
+			return err
+		}
+		defer l.Close()
+		n, old, err := backup.Restore(ctx, arg, cfg.Database())
+		if err != nil {
+			return err
+		}
+		fmt.Println("База восстановлена, пилотов:", n)
+		if old != "" {
+			fmt.Println("Прежняя сохранена:", old)
+		}
+		return nil
+	}
+	fmt.Fprint(os.Stderr, usage)
+	return fmt.Errorf("нет команды %q", cmd)
+}
+
+// lock не даёт двум серверам работать с одной базой, а восстановлению — идти при работающем сервере.
+// Замок — открытый порт, его адрес записан в папке данных: после сбоя он освобождается сам.
+func lock(dir string) (net.Listener, error) {
+	file := filepath.Join(dir, "server.lock")
+	if b, err := os.ReadFile(file); err == nil {
+		addr, token, _ := strings.Cut(strings.TrimSpace(string(b)), " ")
+		if c, err := net.DialTimeout("tcp", addr, time.Second); err == nil {
+			_ = c.SetReadDeadline(time.Now().Add(time.Second))
+			got := make([]byte, len(token))
+			n, _ := c.Read(got)
+			c.Close()
+			if token != "" && string(got[:n]) == token { // порт мог достаться чужой программе
+				return nil, errors.New("с этой папкой данных уже работает сервер, сначала остановите его")
+			}
+		}
+	}
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		return nil, err
+	}
+	token := fmt.Sprintf("startyping-%d-%d", os.Getpid(), time.Now().UnixNano())
+	go func() {
+		for {
+			c, err := l.Accept()
+			if err != nil {
+				return
+			}
+			_, _ = c.Write([]byte(token))
+			c.Close()
+		}
+	}()
+	return l, os.WriteFile(file, []byte(l.Addr().String()+" "+token), 0o600)
+}
+
+func serve(ctx context.Context, cfg *config.Config, keeper *backup.Keeper) error {
+	if err := cfg.Check(); err != nil {
+		return err
+	}
+	l, err := lock(cfg.DataDir)
+	if err != nil {
+		return err
+	}
+	defer l.Close()
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+
+	keeper.Mark()
+	slog.Info("запускаю процессы Python", "count", cfg.Workers)
+	pool, err := workers.Start(ctx, cfg)
+	if err != nil {
+		cancel()
+		if pool != nil {
+			pool.Wait()
+		}
+		if errors.Is(err, context.Canceled) {
+			return nil
+		}
+		return err
+	}
+	db, err := backup.Open(cfg.Database(), true)
+	if err != nil {
+		return err
+	}
+	defer db.Close()
+	db.SetMaxOpenConns(4)
+	go keeper.Run(ctx)
+
+	problems := func() (bad []string) {
+		c, done := context.WithTimeout(ctx, 5*time.Second)
+		defer done()
+		var one int
+		if err := db.QueryRowContext(c, "SELECT 1 FROM pilots LIMIT 1").Scan(&one); err != nil && !errors.Is(err, sql.ErrNoRows) {
+			bad = append(bad, "база не отвечает")
+		}
+		if keeper.Age() > 50 {
+			bad = append(bad, "копии базы не было больше двух суток")
+		}
+		if free, err := freeSpace(cfg.DataDir); err == nil && free < 0.1 {
+			bad = append(bad, "на диске меньше 10% места")
+		}
+		return bad
+	}
+	handler := gate.New(&gate.Gate{Pool: pool, Quota: quota.New(db, cfg.QuotaMB<<20), Secret: cfg.Secret, Public: cfg.Public(),
+		MaxBody: cfg.BodyMB << 20, NoLimits: cfg.NoLimits, Problems: problems}, os.DirFS(cfg.Dist()))
+	err = listen(ctx, cfg, handler)
+	cancel()
+	pool.Wait()
+	return err
+}
+
+func listen(ctx context.Context, cfg *config.Config, h http.Handler) error {
+	mk := func(addr string, h http.Handler) *http.Server {
+		return &http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 5 * time.Minute,
+			IdleTimeout: 2 * time.Minute, MaxHeaderBytes: 64 << 10, ErrorLog: slog.NewLogLogger(slog.Default().Handler(), slog.LevelDebug)}
+	}
+	var all []*http.Server
+	fails := make(chan error, 2)
+	start := func(s *http.Server, run func() error) {
+		all = append(all, s)
+		go func() {
+			if err := run(); !errors.Is(err, http.ErrServerClosed) {
+				fails <- err
+			}
+		}()
+	}
+	if cfg.Public() {
+		m := &autocert.Manager{Prompt: autocert.AcceptTOS, HostPolicy: autocert.HostWhitelist(cfg.Domain), Email: cfg.Email,
+			Cache: autocert.DirCache(filepath.Join(cfg.DataDir, "certs"))}
+		plain, safe := mk(":80", m.HTTPHandler(nil)), mk(":443", h)
+		safe.TLSConfig = m.TLSConfig()
+		safe.TLSConfig.MinVersion = tls.VersionTLS12
+		start(plain, plain.ListenAndServe)
+		start(safe, func() error { return safe.ListenAndServeTLS("", "") })
+		slog.Info("сервер работает", "address", "https://"+cfg.Domain)
+	} else {
+		s := mk(cfg.Listen, h)
+		start(s, s.ListenAndServe)
+		slog.Info("сервер работает", "address", "http://"+cfg.Listen)
+	}
+	var err error
+	select {
+	case <-ctx.Done():
+	case err = <-fails:
+	}
+	slog.Info("останавливаюсь")
+	quiet, done := context.WithTimeout(context.Background(), 15*time.Second)
+	defer done()
+	for _, s := range all {
+		_ = s.Shutdown(quiet)
+	}
+	return err
+}

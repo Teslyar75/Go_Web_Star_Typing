@@ -1,0 +1,9 @@
+/startyping
+/startyping.exe
+/loadtest
+/loadtest.exe
+/dist/
+/data/
+startyping.env
+*.db
+*.db-*
