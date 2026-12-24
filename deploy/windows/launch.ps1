@@ -88,7 +88,7 @@ if ($Menu) {
     $state = Add-Text "" 104 $soft 9.5
     [void](Add-Text "ПРИЛОЖЕНИЕ" 144 $cyan)
 
-    $y = 174; $rows = @{}; $starts = New-Object System.Collections.ArrayList
+    $y = 174; $rows = @{}; $starts = New-Object System.Collections.ArrayList; $opened = Get-Date
     foreach ($name in $names) {
         $title = if ($Apps.$name.title) { $Apps.$name.title } else { $name }
         $b = New-Object System.Windows.Forms.Button -Property @{ Text = $title; Tag = $name; BackColor = $panel; FlatStyle = "Flat"; TextAlign = "MiddleLeft" }
@@ -99,9 +99,10 @@ if ($Menu) {
         $rows[$name] = Add-Text "" ($y + 46) $soft 9; $y += 74
         $b.Add_Click({
             & $save
-            [void]$starts.Add(@{ at = Get-Date; name = ($this.Text -replace "^.* — ", "") })
+            $start = @{ at = Get-Date; name = ($this.Text -replace "^.* — ", ""); old = $old.Checked; program = [bool]$Apps.($this.Tag).program }
+            [void]$starts.Add($start)
             $rows[$this.Tag].Text = "Открываю..."; $script:until = (Get-Date).AddSeconds(6)
-            Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$self`" -App $($this.Tag)"
+            $start.proc = Start-Process powershell -PassThru -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$self`" -App $($this.Tag)"
         })
         $form.Controls.Add($b)
     }
@@ -115,6 +116,11 @@ if ($Menu) {
         foreach ($p in $ports) { Close-OldServer $p -Quiet }
     })
     $form.Controls.Add($halt)
+    $sum = New-Object System.Windows.Forms.Button -Property @{ Text = "Отчёт"; FlatStyle = "Flat"; ForeColor = "White" }
+    $sum.FlatAppearance.BorderColor = $cyan
+    $sum.SetBounds(240, $bottom + 46, 200, 36)
+    $sum.Add_Click({ Show-Report })
+    $form.Controls.Add($sum)
 
     # Измерения идут в своём потоке (meter.ps1), окно только показывает последние.
     $marks = @{}
@@ -122,7 +128,7 @@ if ($Menu) {
         $mark = if ($Apps.$name.program) { $Apps.$name.arg } else { $Apps.$name.mark }
         if ($mark) { $marks[$name] = $mark.Replace("\", "/") }
     }
-    $shared = [hashtable]::Synchronized(@{ stop = $false; data = $null; points = [System.Collections.ArrayList]::Synchronized((New-Object System.Collections.ArrayList)) })
+    $shared = [hashtable]::Synchronized(@{ stop = $false; data = $null; totals = [hashtable]::Synchronized(@{}); points = [System.Collections.ArrayList]::Synchronized((New-Object System.Collections.ArrayList)) })
     $meter = [PowerShell]::Create().AddScript([IO.File]::ReadAllText((Join-Path $PSScriptRoot "meter.ps1"))).AddArgument($shared).AddArgument($Exe).AddArgument($marks)
     $running = $meter.BeginInvoke()
 
@@ -215,6 +221,58 @@ if ($Menu) {
         $box.Add_MouseMove({ $this.Tag.mouse = $_.X; $this.Invalidate() })
         $box.Add_MouseLeave({ $this.Tag.mouse = -1; $this.Invalidate() })
         $form.Controls.Add($box); $charts += $box
+    }
+    function Get-Report {
+        $out = New-Object System.Collections.ArrayList
+        $add = { param($text) [void]$out.Add($text) }
+        $line = "{0,-26}{1,10}{2,8}{3,14}{4,10}"
+        & $add "ОТЧЁТ STAR TYPING, $((Get-Date).ToString('dd.MM.yyyy HH:mm'))"
+        & $add "Наблюдение с $($opened.ToString('HH:mm')), пока открыто окно запуска"
+        & $add ""
+        & $add ($line -f "", "Процессор", "", "Память, МБ", "")
+        & $add ($line -f "", "в среднем", "пик", "в среднем", "пик")
+        $list = @(@("new", "Новый сервер (Go)"), @("old", "Прежний сервер (Python)")) + @($names | ForEach-Object { , @("app:$_", ($(if ($Apps.$_.title) { $Apps.$_.title } else { $_ }) -replace "^.* — ", "")) }) + @(, @("computer", "Весь компьютер"))
+        $none = @()
+        foreach ($item in $list) {
+            $t = $shared.totals[$item[0]]
+            if ($t) { & $add ($line -f $item[1], ("{0:N1}%" -f ($t.cpu / $t.n)), ("{0:N0}%" -f $t.cpuTop), ("{0:N0}" -f ($t.mb / $t.n)), ("{0:N0}" -f $t.mbTop)) } `
+            elseif ($item[0] -like "app:*") { $none += $item[1] }
+        }
+        if ($none.Count) {
+            & $add ""
+            & $add "Своих процессов не было: $($none -join ', ')."
+            if ($shared.totals.new) { & $add "На новом сервере веб и мобильные работают внутри него." }
+        }
+        & $add ""; & $add "ЗАПУСКИ"
+        if (-not $starts.Count) { & $add "Из этого окна пока ничего не запускали." }
+        foreach ($s in $starts) {
+            $how = if ($s.program) { "программа" } elseif ($s.proc -and $s.proc.HasExited) { "открылось за {0:N0} с" -f ($s.proc.ExitTime - $s.at).TotalSeconds } else { "ещё открывается" }
+            & $add ("{0}  {1,-14}{2,-18}{3}" -f $s.at.ToString("HH:mm:ss"), $s.name, $(if ($s.old) { "прежний сервер" } else { "новый сервер" }), $how)
+        }
+        $d = $shared.data
+        if ($d) { & $add ""; & $add ("Сейчас свободно {0:N1} из {1:N1} ГБ памяти." -f $d.free, $d.total) }
+        $out -join "`r`n"
+    }
+    function Show-Report {
+        $text = Get-Report
+        $dir = Join-Path $PSScriptRoot "reports"
+        [void][IO.Directory]::CreateDirectory($dir)
+        $file = Join-Path $dir "report-$((Get-Date).ToString('yyyy-MM-dd-HHmmss')).txt"
+        [IO.File]::WriteAllText($file, $text, [Text.Encoding]::UTF8)
+        $w = New-Object System.Windows.Forms.Form
+        $w.SuspendLayout()
+        $w.AutoScaleDimensions = New-Object System.Drawing.SizeF 96, 96; $w.AutoScaleMode = "Dpi"
+        $w.Text = "Star Typing - отчёт"; $w.Icon = $form.Icon; $w.BackColor = $dark; $w.StartPosition = "CenterParent"
+        $w.ClientSize = New-Object System.Drawing.Size 660, 470
+        $box = New-Object System.Windows.Forms.TextBox -Property @{ Multiline = $true; ReadOnly = $true; ScrollBars = "Vertical"; BorderStyle = "None"; BackColor = $dark; ForeColor = "White"; Text = $text }
+        $box.Font = New-Object System.Drawing.Font "Consolas", 10.5
+        $box.SetBounds(20, 16, 624, 396); $box.Anchor = "Top,Bottom,Left,Right"
+        $box.Select(0, 0)
+        $saved = New-Object System.Windows.Forms.Label -Property @{ Text = "Сохранён: $file"; ForeColor = $soft; Font = $small; Anchor = "Bottom,Left,Right" }
+        $saved.SetBounds(20, 428, 624, 24)
+        $w.Controls.AddRange(@($box, $saved))
+        $w.ResumeLayout($false)
+        [void]$w.ShowDialog($form); $w.Dispose()
     }
     $timer = New-Object System.Windows.Forms.Timer -Property @{ Interval = 1500 }
     $timer.Add_Tick($look)

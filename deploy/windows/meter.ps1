@@ -91,6 +91,17 @@ while (-not $Shared.stop) {
         $n = if ($key -like "app:*") { 2 } else { 1 }
         $point.cpu[$n] += $result[$key].cpu; $point.mem[$n] += $result[$key].mb / 1024
     }
+    foreach ($key in @($result.Keys)) {   # итоги для отчёта: за всё время, пока окно открыто
+        if ($result[$key] -isnot [hashtable]) { continue }
+        $t = $Shared.totals[$key]
+        if (-not $t) { $t = @{ n = 0; cpu = 0.0; cpuTop = 0.0; mb = 0.0; mbTop = 0.0 }; $Shared.totals[$key] = $t }
+        $t.n++; $t.cpu += $result[$key].cpu; $t.mb += $result[$key].mb
+        $t.cpuTop = [math]::Max($t.cpuTop, $result[$key].cpu); $t.mbTop = [math]::Max($t.mbTop, $result[$key].mb)
+    }
+    $t = $Shared.totals.computer
+    if (-not $t) { $t = @{ n = 0; cpu = 0.0; cpuTop = 0.0; mb = 0.0; mbTop = 0.0 }; $Shared.totals.computer = $t }
+    $t.n++; $t.cpu += $point.cpu[0]; $t.cpuTop = [math]::Max($t.cpuTop, $point.cpu[0])
+    $t.mb += $point.mem[0] * 1024; $t.mbTop = [math]::Max($t.mbTop, $point.mem[0] * 1024)
     [void]$Shared.points.Add($point)
     while ($Shared.points.Count -gt 200) { $Shared.points.RemoveAt(0) }
     $Shared.data = $result
