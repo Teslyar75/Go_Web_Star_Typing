@@ -1,4 +1,4 @@
-﻿# Измерения для окна запуска: раз в 3 секунды кладёт в $Shared процессор, память и время работы.
+﻿# Измерения для окна запуска: раз в 2 секунды кладёт в $Shared процессор, память и время работы.
 # Работает в своём потоке, чтобы окно не подвисало. Память - личный рабочий набор, как в Диспетчере задач.
 param($Shared, [string]$Exe, $Marks)
 $ErrorActionPreference = "SilentlyContinue"
@@ -58,9 +58,9 @@ while (-not $Shared.stop) {
             if ($null -ne $was) { $cpu += $spent - $was } elseif ($clockRuns) { $cpu += $spent }
             $mem += [Meter]::Private($p.ProcessId)
         }
-        $load = [math]::Min(100, [math]::Round(100 * $cpu / $span / $cores))
-        if ($load -gt [int]$peak[$Key]) { $peak[$Key] = $load }
-        @{ cpu = $load; peak = [int]$peak[$Key]; mb = [math]::Round($mem / 1MB); since = ($Procs | Sort-Object CreationDate | Select-Object -First 1).CreationDate }
+        $load = [math]::Min(100, [math]::Round(100 * $cpu / $span / $cores, 1))
+        if ($load -gt [double]$peak[$Key]) { $peak[$Key] = $load }
+        @{ cpu = $load; peak = [double]$peak[$Key]; mb = [math]::Round($mem / 1MB); since = ($Procs | Sort-Object CreationDate | Select-Object -First 1).CreationDate }
     }
     $result = @{}
     $go = Tree @($all | Where-Object { $_.Name -eq "startyping.exe" -and "$($_.ExecutablePath)".Replace("\", "/") -eq $Exe })
@@ -85,6 +85,14 @@ while (-not $Shared.stop) {
     if ($busy -gt 0) { $result.cpu = [math]::Round(100 * ($busy - ($idle - $idle0)) / $busy) }
     $idle0 = $idle; $kernel0 = $kernel; $user0 = $user
     $m = [Meter]::Memory(); $result.total = $m.total / 1GB; $result.free = $m.free / 1GB
+    $point = @{ at = Get-Date; cpu = @([double]$result.cpu, 0.0, 0.0); mem = @(($result.total - $result.free), 0.0, 0.0) }   # компьютер, сервер, приложения
+    foreach ($key in @($result.Keys)) {
+        if ($result[$key] -isnot [hashtable]) { continue }
+        $n = if ($key -like "app:*") { 2 } else { 1 }
+        $point.cpu[$n] += $result[$key].cpu; $point.mem[$n] += $result[$key].mb / 1024
+    }
+    [void]$Shared.points.Add($point)
+    while ($Shared.points.Count -gt 200) { $Shared.points.RemoveAt(0) }
     $Shared.data = $result
-    for ($i = 0; $i -lt 15 -and -not $Shared.stop; $i++) { Start-Sleep -Milliseconds 200 }
+    for ($i = 0; $i -lt 8 -and -not $Shared.stop; $i++) { Start-Sleep -Milliseconds 200 }
 }

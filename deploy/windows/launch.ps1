@@ -66,7 +66,7 @@ if ($Menu) {
     $form.AutoScaleDimensions = New-Object System.Drawing.SizeF 96, 96
     $form.AutoScaleMode = "Dpi"
     $form.Text = "Star Typing - запуск"; $form.Font = New-Object System.Drawing.Font "Segoe UI", 10.5
-    $form.ClientSize = New-Object System.Drawing.Size 460, ($bottom + 104)
+    $form.ClientSize = New-Object System.Drawing.Size 900, ($bottom + 104)
     $form.StartPosition = "CenterScreen"; $form.FormBorderStyle = "FixedSingle"; $form.MaximizeBox = $false
     $form.BackColor = $dark; $form.ForeColor = "White"
     if ($conf.STAMINA_DIR) {
@@ -88,7 +88,7 @@ if ($Menu) {
     $state = Add-Text "" 104 $soft 9.5
     [void](Add-Text "ПРИЛОЖЕНИЕ" 144 $cyan)
 
-    $y = 174; $rows = @{}
+    $y = 174; $rows = @{}; $starts = New-Object System.Collections.ArrayList
     foreach ($name in $names) {
         $title = if ($Apps.$name.title) { $Apps.$name.title } else { $name }
         $b = New-Object System.Windows.Forms.Button -Property @{ Text = $title; Tag = $name; BackColor = $panel; FlatStyle = "Flat"; TextAlign = "MiddleLeft" }
@@ -99,6 +99,7 @@ if ($Menu) {
         $rows[$name] = Add-Text "" ($y + 46) $soft 9; $y += 74
         $b.Add_Click({
             & $save
+            [void]$starts.Add(@{ at = Get-Date; name = $this.Text -replace "^.* — ", "" })
             $rows[$this.Tag].Text = "Открываю..."; $script:until = (Get-Date).AddSeconds(6)
             Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$self`" -App $($this.Tag)"
         })
@@ -121,16 +122,17 @@ if ($Menu) {
         $mark = if ($Apps.$name.program) { $Apps.$name.arg } else { $Apps.$name.mark }
         if ($mark) { $marks[$name] = $mark.Replace("\", "/") }
     }
-    $shared = [hashtable]::Synchronized(@{ stop = $false; data = $null })
+    $shared = [hashtable]::Synchronized(@{ stop = $false; data = $null; points = [System.Collections.ArrayList]::Synchronized((New-Object System.Collections.ArrayList)) })
     $meter = [PowerShell]::Create().AddScript([IO.File]::ReadAllText((Join-Path $PSScriptRoot "meter.ps1"))).AddArgument($shared).AddArgument($Exe).AddArgument($marks)
     $running = $meter.BeginInvoke()
 
     function Format-Use($m) {
         $t = (Get-Date) - $m.since
         $time = if ($t.TotalHours -ge 1) { "{0} ч {1} мин" -f [math]::Floor($t.TotalHours), $t.Minutes } elseif ($t.TotalMinutes -ge 1) { "$([math]::Floor($t.TotalMinutes)) мин" } else { "$([math]::Floor($t.TotalSeconds)) с" }
-        "процессор $($m.cpu)% (пик $($m.peak)%), память $($m.mb) МБ, $time"
+        "процессор $([math]::Round($m.cpu))% (пик $([math]::Round($m.peak))%), память $($m.mb) МБ, $time"
     }
     $look = {
+        foreach ($box in $charts) { $box.Invalidate() }
         $d = $shared.data
         if (-not $d) { $state.Text = "Измеряю..."; return }
         $state.Text = if ($d.new) { "Новый: " + (Format-Use $d.new) } elseif ($d.old) { "Прежний: " + (Format-Use $d.old) } `
@@ -143,6 +145,75 @@ if ($Menu) {
             $rows[$name].Text = if ($use) { "Работает: " + (Format-Use $use) } elseif ($Apps.$name.program) { "Не запущено" } `
                 elseif ($d.new) { "Готово: работает внутри сервера, своей памяти не занимает" } else { "Не запущено" }
         }
+    }
+    # Графики: последние три минуты, вертикальная черта - нажатие кнопки приложения.
+    $series = @(@("Компьютер", 57, 135, 229), @("Сервер", 217, 89, 38), @("Приложения", 25, 158, 112))
+    $pens = @($series | ForEach-Object { New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb($_[1], $_[2], $_[3])), 2 })
+    foreach ($pen in $pens) { $pen.LineJoin = "Round"; $pen.StartCap = "Round"; $pen.EndCap = "Round" }
+    $grid = New-Object System.Drawing.Pen ([System.Drawing.Color]::FromArgb(34, 50, 70))
+    $mark = New-Object System.Drawing.Pen $soft
+    $ink = New-Object System.Drawing.SolidBrush $soft; $bright = [System.Drawing.Brushes]::White
+    $small = New-Object System.Drawing.Font "Segoe UI", 8.5; $head = New-Object System.Drawing.Font "Segoe UI Semibold", 10.5
+    $seconds = 180
+    $charts = @()
+    $paint = {
+        param($box, $e)
+        $g = $e.Graphics; $g.SmoothingMode = "AntiAlias"; $g.TextRenderingHint = "ClearTypeGridFit"
+        $k = $g.DpiX / 96; $cpu = $box.Tag.kind -eq "cpu"
+        $points = @($shared.points.ToArray())
+        $top = if ($cpu) { 100 } elseif ($shared.data) { [double]$shared.data.total } else { 8 }
+        $unit = if ($cpu) { "%" } else { " ГБ" }; $form1 = if ($cpu) { "{0:N0}" } else { "{0:N1}" }
+        $x0 = 40 * $k; $x1 = $box.Width - 8 * $k; $y0 = 54 * $k; $y1 = $box.Height - 22 * $k
+        $end = if ($points.Count) { $points[-1].at } else { Get-Date }
+        $g.DrawString($box.Tag.title, $head, $bright, 0, 0)
+        foreach ($tick in $(if ($cpu) { 0, 50, 100 } else { 0, 2, 4, 6, 8, 12, 16, 24, 32 | Where-Object { $_ -le $top } })) {
+            if (-not $cpu -and $top -gt 12 -and $tick % 8) { continue }
+            $py = $y1 - ($y1 - $y0) * $tick / $top
+            $g.DrawLine($grid, $x0, $py, $x1, $py); $g.DrawString("$tick", $small, $ink, 8 * $k, $py - 8 * $k)
+        }
+        $g.DrawString("3 мин назад", $small, $ink, $x0, $y1 + 3 * $k)
+        $g.DrawString("сейчас", $small, $ink, $x1 - $g.MeasureString("сейчас", $small).Width, $y1 + 3 * $k)
+        foreach ($s in $starts) {
+            $px = $x1 - ($x1 - $x0) * ($end - $s.at).TotalSeconds / $seconds
+            if ($px -lt $x0 -or $px -gt $x1) { continue }
+            $g.DrawLine($mark, $px, $y0, $px, $y1)
+            $w = $g.MeasureString($s.name, $small).Width
+            $g.DrawString($s.name, $small, $bright, [math]::Min($px + 2 * $k, $x1 - $w), $y0)
+        }
+        $seen = @($points | Where-Object { ($end - $_.at).TotalSeconds -le $seconds })
+        for ($n = 0; $n -lt 3 -and $seen.Count -gt 1; $n++) {
+            $line = New-Object 'System.Drawing.PointF[]' $seen.Count
+            for ($i = 0; $i -lt $seen.Count; $i++) {
+                $v = $seen[$i][$box.Tag.kind][$n]
+                $line[$i] = New-Object System.Drawing.PointF ($x1 - ($x1 - $x0) * ($end - $seen[$i].at).TotalSeconds / $seconds), ($y1 - ($y1 - $y0) * [math]::Min($v, $top) / $top)
+            }
+            $g.DrawLines($pens[$n], $line)
+        }
+        if (-not $seen.Count) { return }
+        $pick = $seen[-1]   # под курсором - значения в той точке, иначе последние
+        if ($box.Tag.mouse -ge $x0) {
+            $want = $seconds * ($x1 - $box.Tag.mouse) / ($x1 - $x0)
+            foreach ($q in $seen) { if ([math]::Abs(($end - $q.at).TotalSeconds - $want) -lt [math]::Abs(($end - $pick.at).TotalSeconds - $want)) { $pick = $q } }
+            $px = $x1 - ($x1 - $x0) * ($end - $pick.at).TotalSeconds / $seconds
+            $g.DrawLine($mark, $px, $y0, $px, $y1)
+            $when = $pick.at.ToString("HH:mm:ss"); $g.DrawString($when, $small, $ink, $x1 - $g.MeasureString($when, $small).Width, 2 * $k)
+        }
+        $x = 0
+        for ($n = 0; $n -lt 3; $n++) {
+            $text = "$($series[$n][0]) " + ($form1 -f $pick[$box.Tag.kind][$n]) + $unit
+            $g.DrawLine($pens[$n], $x + 2 * $k, 34 * $k, $x + 14 * $k, 34 * $k)
+            $g.DrawString($text, $small, $bright, $x + 18 * $k, 26 * $k)
+            $x += 24 * $k + $g.MeasureString($text, $small).Width
+        }
+    }
+    $half = [int](($bottom + 104 - 28 - 16) / 2)
+    foreach ($c in @("cpu", "ПРОЦЕССОР"), @("mem", "ОПЕРАТИВНАЯ ПАМЯТЬ")) {
+        $box = New-Object System.Windows.Forms.PictureBox -Property @{ BackColor = $dark; Tag = @{ kind = $c[0]; title = $c[1]; mouse = -1 } }
+        $box.SetBounds(470, 14 + ($half + 16) * $charts.Count, 412, $half)
+        $box.Add_Paint($paint)
+        $box.Add_MouseMove({ $this.Tag.mouse = $_.X; $this.Invalidate() })
+        $box.Add_MouseLeave({ $this.Tag.mouse = -1; $this.Invalidate() })
+        $form.Controls.Add($box); $charts += $box
     }
     $timer = New-Object System.Windows.Forms.Timer -Property @{ Interval = 1500 }
     $timer.Add_Tick($look)
