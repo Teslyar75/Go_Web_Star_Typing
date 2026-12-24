@@ -1,15 +1,60 @@
-﻿# Запуск на компьютере: поднимает сервер, если он ещё не работает, и открывает приложение.
-#   launch.ps1                       сайт
-#   launch.ps1 -Url http://…         мобильное приложение из APPS
-#   launch.ps1 -Program a.exe -Arg f программа для компьютера; сервер догоняет сам
-#   launch.ps1 -Stop                 остановить сервер
-param([string]$Url, [string]$Program, [string]$Arg, [switch]$Stop)
+﻿# Запуск на компьютере. Приложения перечислены в launch.json рядом (образец - launch.example.json).
+#   launch.ps1 -App web    открыть приложение на выбранном сервере, сервер поднимется сам
+#   launch.ps1 -Choose     окно выбора: новый сервер (Go) или прежний (Python)
+#   launch.ps1 -Stop       остановить новый сервер
+param([string]$App = "web", [switch]$Choose, [switch]$Stop)
 $ErrorActionPreference = "Stop"
 $Exe = Join-Path $PSScriptRoot "startyping.exe"
+$ChoiceFile = Join-Path $PSScriptRoot "server-choice.txt"
 
 function Show([string]$Text) {
     Add-Type -AssemblyName System.Windows.Forms
     [void][System.Windows.Forms.MessageBox]::Show($Text, "Star Typing")
+}
+
+function Get-Choice {
+    if ((Test-Path $ChoiceFile) -and (Get-Content $ChoiceFile -TotalCount 1) -eq "old") { return "old" }
+    return "new"
+}
+
+function Get-Server { @(Get-Process startyping -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $Exe }) }
+
+function Stop-Server {
+    foreach ($p in Get-Server) { Stop-Process -Id $p.Id -Force; [void]$p.WaitForExit(5000) }   # процессы Python закроются вместе с ним
+}
+
+if ($Stop) { Stop-Server; exit }
+
+if ($Choose) {
+    Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+    $now = Get-Choice
+    $form = New-Object System.Windows.Forms.Form -Property @{ Text = "Star Typing - выбор сервера"; Font = "Segoe UI, 11"
+        ClientSize = "470,270"; StartPosition = "CenterScreen"; FormBorderStyle = "FixedDialog"; MaximizeBox = $false; MinimizeBox = $false }
+    $new = New-Object System.Windows.Forms.RadioButton -Property @{ Text = "Новый сервер (Go)"; Location = "24,20"; Size = "420,28"; Checked = ($now -eq "new") }
+    $newHint = New-Object System.Windows.Forms.Label -Property @{ Text = "Один на все приложения, открывается быстрее, сам делает копии базы"; Location = "44,48"; Size = "410,44"; ForeColor = "DimGray" }
+    $old = New-Object System.Windows.Forms.RadioButton -Property @{ Text = "Прежний сервер (Python)"; Location = "24,100"; Size = "420,28"; Checked = ($now -eq "old") }
+    $oldHint = New-Object System.Windows.Forms.Label -Property @{ Text = "Как было раньше: свои окна у каждого приложения"; Location = "44,128"; Size = "410,24"; ForeColor = "DimGray" }
+    $note = New-Object System.Windows.Forms.Label -Property @{ Text = "База и прогресс общие. Выбор действует при следующем запуске приложения."; Location = "24,166"; Size = "430,44" }
+    $ok = New-Object System.Windows.Forms.Button -Property @{ Text = "Сохранить"; Location = "214,218"; Size = "115,36"; DialogResult = "OK" }
+    $no = New-Object System.Windows.Forms.Button -Property @{ Text = "Отмена"; Location = "337,218"; Size = "115,36"; DialogResult = "Cancel" }
+    $form.Controls.AddRange(@($new, $newHint, $old, $oldHint, $note, $ok, $no))
+    $form.AcceptButton = $ok; $form.CancelButton = $no; $form.TopMost = $true
+    if ($form.ShowDialog() -eq "OK") {
+        $pick = if ($old.Checked) { "old" } else { "new" }
+        Set-Content $ChoiceFile $pick -Encoding ASCII
+        if ($pick -eq "old") { Stop-Server }   # иначе он держал бы порты прежнего
+    }
+    exit
+}
+
+$item = (Get-Content (Join-Path $PSScriptRoot "launch.json") -Raw -Encoding UTF8 | ConvertFrom-Json).$App
+if (-not $item) { Show "В launch.json нет приложения '$App'."; exit 1 }
+
+if ((Get-Choice) -eq "old") {
+    Stop-Server
+    if ($item.program) { Start-Process $item.program -ArgumentList "`"$($item.arg)`"" -WorkingDirectory (Split-Path $item.arg) }
+    else { Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$($item.old)`"" }
+    exit
 }
 
 $conf = @{}
@@ -19,13 +64,6 @@ foreach ($line in Get-Content (Join-Path $PSScriptRoot "startyping.env") -Encodi
 $listen = @("127.0.0.1:8090")
 if ($conf.LISTEN) { $listen = @($conf.LISTEN -split "\s*,\s*") }
 $Web = $conf.WEB_DIR
-
-function Get-Server { @(Get-Process startyping -ErrorAction SilentlyContinue | Where-Object { $_.Path -eq $Exe }) }
-
-if ($Stop) {
-    foreach ($p in Get-Server) { Stop-Process -Id $p.Id -Force }   # процессы Python закрываются вместе с ним
-    exit
-}
 
 # Прежний запуск этого же сайта держит те же порты и ту же базу: закрываем только его.
 function Close-OldServer([int]$Port) {
@@ -57,7 +95,7 @@ function Start-Helpers {
     }
 }
 
-if ($Program) { Start-Process $Program -ArgumentList "`"$Arg`"" -WorkingDirectory (Split-Path $Arg) }
+if ($item.program) { Start-Process $item.program -ArgumentList "`"$($item.arg)`"" -WorkingDirectory (Split-Path $item.arg) }
 
 if (-not (Get-Server)) {
     $ports = @($listen | ForEach-Object { [int]($_ -split ":")[-1] })
@@ -66,11 +104,11 @@ if (-not (Get-Server)) {
     Start-Helpers
     Start-Process $Exe -WorkingDirectory $PSScriptRoot -WindowStyle Minimized
 }
-if ($Program) { exit }
+if ($item.program) { exit }
 
-if (-not $Url) { $Url = "http://$($listen[-1])/" }
+$Url = $item.url
 for ($i = 0; $i -lt 180; $i++) {
     try { [void](Invoke-WebRequest -UseBasicParsing $Url -TimeoutSec 2); Start-Process $Url; exit } catch { Start-Sleep 1 }
     if ($i -gt 5 -and -not (Get-Server)) { break }
 }
-Show "Сервер не запустился. Запустите startyping.exe из папки $PSScriptRoot - причина будет в окне."
+Show "Сервер не запустился. Запустите startyping.exe из папки $PSScriptRoot - причина будет в окне. Пока можно выбрать прежний сервер."

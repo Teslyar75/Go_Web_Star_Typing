@@ -224,6 +224,12 @@ func listen(ctx context.Context, cfg *config.Config, site func(dir string) http.
 				app.ServeHTTP(w, r)
 			}))
 			start(s, s.ListenAndServe)
+			if port, ok := strings.CutPrefix(a.Addr, "localhost:"); ok {
+				// Windows сначала стучится на ::1 и ждёт отказа. IPv6 бывает выключен, это не ошибка.
+				if l, err := net.Listen("tcp6", "[::1]:"+port); err == nil {
+					start(s, func() error { return s.Serve(l) })
+				}
+			}
 			slog.Info("приложение работает", "address", "http://"+a.Addr, "dir", a.Dir)
 		}
 	}
