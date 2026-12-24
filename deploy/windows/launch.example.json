@@ -2,13 +2,15 @@
   "web": {
     "title": "Веб",
     "url": "http://127.0.0.1:8090/",
-    "old": "C:/launchers/start-web.ps1"
+    "old": "C:/launchers/start-web.ps1",
+    "mark": "C:/web/frontend/node_modules"
   },
   "mylingo": {
     "title": "MyLingoStar",
     "url": "http://localhost:5173/",
     "old": "C:/launchers/start-mylingo.ps1",
-    "oldPort": 5173
+    "oldPort": 5173,
+    "mark": "C:/mylingo/node_modules"
   },
   "desktop": {
     "title": "Десктоп",

@@ -59,14 +59,14 @@ if ($Menu) {
     $dark = [System.Drawing.Color]::FromArgb(8, 14, 26); $panel = [System.Drawing.Color]::FromArgb(18, 34, 54)
     $cyan = [System.Drawing.Color]::FromArgb(0, 229, 255); $soft = [System.Drawing.Color]::FromArgb(160, 180, 200)
     $names = @($Apps.PSObject.Properties | ForEach-Object { $_.Name })
-    $bottom = 178 + 66 * $names.Count
+    $bottom = 174 + 74 * $names.Count
 
     $form = New-Object System.Windows.Forms.Form
     $form.SuspendLayout()
     $form.AutoScaleDimensions = New-Object System.Drawing.SizeF 96, 96
     $form.AutoScaleMode = "Dpi"
     $form.Text = "Star Typing - запуск"; $form.Font = New-Object System.Drawing.Font "Segoe UI", 10.5
-    $form.ClientSize = New-Object System.Drawing.Size 460, ($bottom + 60)
+    $form.ClientSize = New-Object System.Drawing.Size 460, ($bottom + 104)
     $form.StartPosition = "CenterScreen"; $form.FormBorderStyle = "FixedSingle"; $form.MaximizeBox = $false
     $form.BackColor = $dark; $form.ForeColor = "White"
     if ($conf.STAMINA_DIR) {
@@ -88,46 +88,69 @@ if ($Menu) {
     $state = Add-Text "" 104 $soft 9.5
     [void](Add-Text "ПРИЛОЖЕНИЕ" 144 $cyan)
 
-    $y = 174
+    $y = 174; $rows = @{}
     foreach ($name in $names) {
         $title = if ($Apps.$name.title) { $Apps.$name.title } else { $name }
         $b = New-Object System.Windows.Forms.Button -Property @{ Text = $title; Tag = $name; BackColor = $panel; FlatStyle = "Flat"; TextAlign = "MiddleLeft" }
         $b.Padding = New-Object System.Windows.Forms.Padding 14, 0, 0, 0
         $b.Font = New-Object System.Drawing.Font "Segoe UI Semibold", 12
         $b.FlatAppearance.BorderColor = $cyan
-        $b.SetBounds(20, $y, 420, 54); $y += 66
+        $b.SetBounds(20, $y, 420, 44)
+        $rows[$name] = Add-Text "" ($y + 46) $soft 9; $y += 74
         $b.Add_Click({
             & $save
-            $script:note = "Открываю: $($this.Text)..."; $script:until = (Get-Date).AddSeconds(12); $state.Text = $script:note
+            $rows[$this.Tag].Text = "Открываю..."; $script:until = (Get-Date).AddSeconds(6)
             Start-Process powershell -WindowStyle Hidden -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$self`" -App $($this.Tag)"
         })
         $form.Controls.Add($b)
     }
     $halt = New-Object System.Windows.Forms.Button -Property @{ Text = "Остановить сервер"; FlatStyle = "Flat"; ForeColor = $soft }
     $halt.FlatAppearance.BorderColor = $soft
-    $halt.SetBounds(20, $bottom + 6, 200, 36)
+    $computer = Add-Text "" ($bottom + 8) "White" 10
+    $halt.SetBounds(20, $bottom + 46, 200, 36)
     $halt.Add_Click({
-        $script:until = Get-Date
+        $state.Text = "Останавливаю..."; $form.Refresh()
         Stop-Server
         foreach ($p in $ports) { Close-OldServer $p -Quiet }
-        & $look
     })
     $form.Controls.Add($halt)
 
+    # Измерения идут в своём потоке (meter.ps1), окно только показывает последние.
+    $marks = @{}
+    foreach ($name in $names) {
+        $mark = if ($Apps.$name.program) { $Apps.$name.arg } else { $Apps.$name.mark }
+        if ($mark) { $marks[$name] = $mark.Replace("\", "/") }
+    }
+    $shared = [hashtable]::Synchronized(@{ stop = $false; data = $null })
+    $meter = [PowerShell]::Create().AddScript([IO.File]::ReadAllText((Join-Path $PSScriptRoot "meter.ps1"))).AddArgument($shared).AddArgument($Exe).AddArgument($marks)
+    $running = $meter.BeginInvoke()
+
+    function Format-Use($m) {
+        $t = (Get-Date) - $m.since
+        $time = if ($t.TotalHours -ge 1) { "{0} ч {1} мин" -f [math]::Floor($t.TotalHours), $t.Minutes } elseif ($t.TotalMinutes -ge 1) { "$([math]::Floor($t.TotalMinutes)) мин" } else { "$([math]::Floor($t.TotalSeconds)) с" }
+        "процессор $($m.cpu)% (пик $($m.peak)%), память $($m.mb) МБ, $time"
+    }
     $look = {
-        if ($script:until -gt (Get-Date)) { return }
-        $busy = @([System.Net.NetworkInformation.IPGlobalProperties]::GetIPGlobalProperties().GetActiveTcpListeners() | Where-Object { $ports -contains $_.Port }).Count -gt 0
-        $go = @(Get-Server).Count -gt 0
-        $state.Text = if ($go -and $busy) { "Сейчас работает новый сервер" } elseif ($go) { "Новый сервер запускается..." } `
-            elseif ($busy) { "Сейчас работает прежний сервер" } else { "Сервер не запущен - поднимется вместе с приложением" }
-        $halt.Enabled = $go -or $busy
+        $d = $shared.data
+        if (-not $d) { $state.Text = "Измеряю..."; return }
+        $state.Text = if ($d.new) { "Новый: " + (Format-Use $d.new) } elseif ($d.old) { "Прежний: " + (Format-Use $d.old) } `
+            else { "Не запущен - поднимется вместе с приложением" }
+        $halt.Visible = [bool]($d.new -or $d.old)
+        if ($null -ne $d.cpu) { $computer.Text = "Компьютер: процессор {0}%, свободно {1:N1} из {2:N1} ГБ памяти" -f $d.cpu, $d.free, $d.total }
+        foreach ($name in $names) {
+            $use = $d["app:$name"]
+            if (-not $use -and $script:until -gt (Get-Date)) { continue }
+            $rows[$name].Text = if ($use) { "Работает: " + (Format-Use $use) } elseif ($Apps.$name.program) { "Не запущено" } `
+                elseif ($d.new) { "Готово: работает внутри сервера, своей памяти не занимает" } else { "Не запущено" }
+        }
     }
     $timer = New-Object System.Windows.Forms.Timer -Property @{ Interval = 1500 }
     $timer.Add_Tick($look)
     $form.Add_Shown({ & $look; $timer.Start() })
     $form.ResumeLayout($false)
     [void]$form.ShowDialog()
-    $timer.Dispose()
+    $timer.Dispose(); $shared.stop = $true
+    [void]$running.AsyncWaitHandle.WaitOne(3000)
     exit
 }
 
