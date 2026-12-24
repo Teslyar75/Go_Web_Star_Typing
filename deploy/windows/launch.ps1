@@ -116,7 +116,7 @@ if ($Menu) {
         foreach ($p in $ports) { Close-OldServer $p -Quiet }
     })
     $form.Controls.Add($halt)
-    $sum = New-Object System.Windows.Forms.Button -Property @{ Text = "Отчёт"; FlatStyle = "Flat"; ForeColor = "White" }
+    $sum = New-Object System.Windows.Forms.Button -Property @{ Text = "Резюме"; FlatStyle = "Flat"; ForeColor = "White" }
     $sum.FlatAppearance.BorderColor = $cyan
     $sum.SetBounds(240, $bottom + 46, 200, 36)
     $sum.Add_Click({ Show-Report })
@@ -185,7 +185,7 @@ if ($Menu) {
             if ($px -lt $x0 -or $px -gt $x1) { continue }
             $g.DrawLine($mark, $px, $y0, $px, $y1)
             $w = $g.MeasureString($s.name, $small).Width
-            $g.DrawString($s.name, $small, $bright, [math]::Min($px + 2 * $k, $x1 - $w), ($y0 + 14 * $k * ($row++ % 4)))
+            $g.DrawString($s.name, $small, $bright, $(if ($px + $w + 2 * $k -gt $x1) { $px - $w - 2 * $k } else { $px + 2 * $k }), ($y0 + 14 * $k * ($row++ % 4)))
         }
         $seen = @($points | Where-Object { ($end - $_.at).TotalSeconds -le $seconds })
         for ($n = 0; $n -lt 3 -and $seen.Count -gt 1; $n++) {
@@ -226,7 +226,7 @@ if ($Menu) {
         $out = New-Object System.Collections.ArrayList
         $add = { param($text) [void]$out.Add($text) }
         $line = "{0,-26}{1,10}{2,8}{3,14}{4,10}"
-        & $add "ОТЧЁТ STAR TYPING, $((Get-Date).ToString('dd.MM.yyyy HH:mm'))"
+        & $add "РЕЗЮМЕ STAR TYPING, $((Get-Date).ToString('dd.MM.yyyy HH:mm'))"
         & $add "Наблюдение с $($opened.ToString('HH:mm')), пока открыто окно запуска"
         & $add ""
         & $add ($line -f "", "Процессор", "", "Память, МБ", "")
@@ -262,7 +262,7 @@ if ($Menu) {
         $w = New-Object System.Windows.Forms.Form
         $w.SuspendLayout()
         $w.AutoScaleDimensions = New-Object System.Drawing.SizeF 96, 96; $w.AutoScaleMode = "Dpi"
-        $w.Text = "Star Typing - отчёт"; $w.Icon = $form.Icon; $w.BackColor = $dark; $w.StartPosition = "CenterParent"
+        $w.Text = "Star Typing - резюме"; $w.Icon = $form.Icon; $w.BackColor = $dark; $w.StartPosition = "CenterParent"
         $w.ClientSize = New-Object System.Drawing.Size 660, 470
         $box = New-Object System.Windows.Forms.TextBox -Property @{ Multiline = $true; ReadOnly = $true; ScrollBars = "Vertical"; BorderStyle = "None"; BackColor = $dark; ForeColor = "White"; Text = $text }
         $box.Font = New-Object System.Drawing.Font "Consolas", 10.5
