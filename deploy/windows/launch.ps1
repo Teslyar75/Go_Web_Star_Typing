@@ -173,12 +173,13 @@ if ($Menu) {
         }
         $g.DrawString("3 мин назад", $small, $ink, $x0, $y1 + 3 * $k)
         $g.DrawString("сейчас", $small, $ink, $x1 - $g.MeasureString("сейчас", $small).Width, $y1 + 3 * $k)
+        $row = 0
         foreach ($s in $starts) {
             $px = $x1 - ($x1 - $x0) * ($end - $s.at).TotalSeconds / $seconds
             if ($px -lt $x0 -or $px -gt $x1) { continue }
             $g.DrawLine($mark, $px, $y0, $px, $y1)
             $w = $g.MeasureString($s.name, $small).Width
-            $g.DrawString($s.name, $small, $bright, [math]::Min($px + 2 * $k, $x1 - $w), $y0)
+            $g.DrawString($s.name, $small, $bright, [math]::Min($px + 2 * $k, $x1 - $w), ($y0 + 14 * $k * ($row++ % 4)))
         }
         $seen = @($points | Where-Object { ($end - $_.at).TotalSeconds -le $seconds })
         for ($n = 0; $n -lt 3 -and $seen.Count -gt 1; $n++) {
