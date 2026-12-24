@@ -1,5 +1,5 @@
 {
   "web": { "url": "http://127.0.0.1:8090/", "old": "C:/launchers/start-web.ps1" },
-  "mylingo": { "url": "http://localhost:5173/", "old": "C:/launchers/start-mylingo.ps1" },
+  "mylingo": { "url": "http://localhost:5173/", "old": "C:/launchers/start-mylingo.ps1", "oldPort": 5173 },
   "desktop": { "program": "C:/My_Stamina/.venv/Scripts/pythonw.exe", "arg": "C:/My_Stamina/main.py" }
 }

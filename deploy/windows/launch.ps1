@@ -50,21 +50,6 @@ if ($Choose) {
 $item = (Get-Content (Join-Path $PSScriptRoot "launch.json") -Raw -Encoding UTF8 | ConvertFrom-Json).$App
 if (-not $item) { Show "В launch.json нет приложения '$App'."; exit 1 }
 
-if ((Get-Choice) -eq "old") {
-    Stop-Server
-    if ($item.program) { Start-Process $item.program -ArgumentList "`"$($item.arg)`"" -WorkingDirectory (Split-Path $item.arg) }
-    else { Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$($item.old)`"" }
-    exit
-}
-
-$conf = @{}
-foreach ($line in Get-Content (Join-Path $PSScriptRoot "startyping.env") -Encoding UTF8) {
-    if ($line -match '^\s*([A-Z_]+)\s*=\s*(.*?)\s*$') { $conf[$Matches[1]] = $Matches[2] }
-}
-$listen = @("127.0.0.1:8090")
-if ($conf.LISTEN) { $listen = @($conf.LISTEN -split "\s*,\s*") }
-$Web = $conf.WEB_DIR
-
 # Прежний запуск этого же сайта держит те же порты и ту же базу: закрываем только его.
 function Close-OldServer([int]$Port) {
     foreach ($c in @(Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue)) {
@@ -77,6 +62,22 @@ function Close-OldServer([int]$Port) {
         }
     }
 }
+
+if ((Get-Choice) -eq "old") {
+    Stop-Server
+    if ($item.oldPort) { Close-OldServer $item.oldPort }   # мобильные делят порт: прежнюю закрываем
+    if ($item.program) { Start-Process $item.program -ArgumentList "`"$($item.arg)`"" -WorkingDirectory (Split-Path $item.arg) }
+    else { Start-Process powershell -ArgumentList "-NoProfile -ExecutionPolicy Bypass -File `"$($item.old)`"" }
+    exit
+}
+
+$conf = @{}
+foreach ($line in Get-Content (Join-Path $PSScriptRoot "startyping.env") -Encoding UTF8) {
+    if ($line -match '^\s*([A-Z_]+)\s*=\s*(.*?)\s*$') { $conf[$Matches[1]] = $Matches[2] }
+}
+$listen = @("127.0.0.1:8090")
+if ($conf.LISTEN) { $listen = @($conf.LISTEN -split "\s*,\s*") }
+$Web = $conf.WEB_DIR
 
 # Помощники Ориона: шлюз моделей и мост OpenCode. Нет их — Орион отвечает подсказками.
 function Start-Helpers {
