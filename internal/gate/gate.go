@@ -128,7 +128,7 @@ func tooMany(w http.ResponseWriter) {
 }
 
 // foreign: запрос на изменение пришёл с чужого сайта. Приложения Origin не шлют.
-func foreign(r *http.Request) bool {
+func (g *Gate) foreign(r *http.Request) bool {
 	o := r.Header.Get("Origin")
 	if o == "" || r.Method == http.MethodGet || r.Method == http.MethodHead || r.Method == http.MethodOptions {
 		return false
@@ -137,7 +137,13 @@ func foreign(r *http.Request) bool {
 		return false
 	}
 	u, err := url.Parse(o)
-	return err != nil || !strings.EqualFold(u.Host, r.Host)
+	if err != nil {
+		return true
+	}
+	if ip := net.ParseIP(u.Hostname()); !g.Public && (u.Hostname() == "localhost" || ip != nil && ip.IsLoopback()) {
+		return false // на своём компьютере приложения живут на соседних портах
+	}
+	return !strings.EqualFold(u.Host, r.Host)
 }
 
 func (g *Gate) ServeHTTP(w http.ResponseWriter, r *http.Request) {
@@ -181,7 +187,7 @@ func (g *Gate) api(w http.ResponseWriter, r *http.Request) {
 		tooMany(w)
 		return
 	}
-	if foreign(r) {
+	if g.foreign(r) {
 		fail(w, http.StatusForbidden, `"cross-site request"`)
 		return
 	}

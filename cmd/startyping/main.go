@@ -59,7 +59,7 @@ func run(ctx context.Context, file, cmd, arg string) error {
 	if err != nil {
 		return err
 	}
-	keeper := &backup.Keeper{DB: cfg.Database(), Dir: cfg.BackupDir, Keep: cfg.BackupKeep, Hour: cfg.BackupHour, Command: cfg.BackupCmd}
+	keeper := &backup.Keeper{DB: cfg.Database, Dir: cfg.BackupDir, Keep: cfg.BackupKeep, Hour: cfg.BackupHour, Command: cfg.BackupCmd}
 	switch cmd {
 	case "", "serve":
 		return serve(ctx, cfg, keeper)
@@ -78,7 +78,7 @@ func run(ctx context.Context, file, cmd, arg string) error {
 			return err
 		}
 		defer l.Close()
-		n, old, err := backup.Restore(ctx, arg, cfg.Database())
+		n, old, err := backup.Restore(ctx, arg, cfg.Database)
 		if err != nil {
 			return err
 		}
@@ -151,7 +151,7 @@ func serve(ctx context.Context, cfg *config.Config, keeper *backup.Keeper) error
 		}
 		return err
 	}
-	db, err := backup.Open(cfg.Database(), true)
+	db, err := backup.Open(cfg.Database, true)
 	if err != nil {
 		return err
 	}
@@ -174,21 +174,25 @@ func serve(ctx context.Context, cfg *config.Config, keeper *backup.Keeper) error
 		}
 		return bad
 	}
-	handler := gate.New(&gate.Gate{Pool: pool, Quota: quota.New(db, cfg.QuotaMB<<20), Secret: cfg.Secret, Public: cfg.Public(),
-		MaxBody: cfg.BodyMB << 20, NoLimits: cfg.NoLimits, Problems: problems}, os.DirFS(cfg.Dist()))
-	err = listen(ctx, cfg, handler)
+	meter := quota.New(db, cfg.QuotaMB<<20)
+	site := func(dir string) http.Handler {
+		return gate.New(&gate.Gate{Pool: pool, Quota: meter, Secret: cfg.Secret, Public: cfg.Public(),
+			MaxBody: cfg.BodyMB << 20, NoLimits: cfg.NoLimits, Problems: problems}, os.DirFS(dir))
+	}
+	err = listen(ctx, cfg, site)
 	cancel()
 	pool.Wait()
 	return err
 }
 
-func listen(ctx context.Context, cfg *config.Config, h http.Handler) error {
+func listen(ctx context.Context, cfg *config.Config, site func(dir string) http.Handler) error {
+	h := site(cfg.Dist())
 	mk := func(addr string, h http.Handler) *http.Server {
 		return &http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 10 * time.Second, ReadTimeout: 5 * time.Minute,
 			IdleTimeout: 2 * time.Minute, MaxHeaderBytes: 64 << 10, ErrorLog: slog.NewLogLogger(slog.Default().Handler(), slog.LevelDebug)}
 	}
 	var all []*http.Server
-	fails := make(chan error, 2)
+	fails := make(chan error, 2+len(cfg.Listen)+len(cfg.Apps))
 	start := func(s *http.Server, run func() error) {
 		all = append(all, s)
 		go func() {
@@ -207,9 +211,21 @@ func listen(ctx context.Context, cfg *config.Config, h http.Handler) error {
 		start(safe, func() error { return safe.ListenAndServeTLS("", "") })
 		slog.Info("сервер работает", "address", "https://"+cfg.Domain)
 	} else {
-		s := mk(cfg.Listen, h)
-		start(s, s.ListenAndServe)
-		slog.Info("сервер работает", "address", "http://"+cfg.Listen)
+		for _, addr := range cfg.Listen {
+			s := mk(addr, h)
+			start(s, s.ListenAndServe)
+			slog.Info("сервер работает", "address", "http://"+addr)
+		}
+		for _, a := range cfg.Apps {
+			app := site(a.Dir)
+			s := mk(a.Addr, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				// Приложения входят токеном. Cookie у браузера одна на все порты компьютера: чужой вход из неё не берём.
+				r.Header.Del("Cookie")
+				app.ServeHTTP(w, r)
+			}))
+			start(s, s.ListenAndServe)
+			slog.Info("приложение работает", "address", "http://"+a.Addr, "dir", a.Dir)
+		}
 	}
 	var err error
 	select {

@@ -19,9 +19,11 @@ type Config struct {
 	StaminaDir string // чистый клон My_Stamina: словари и движок языков
 	Python     string
 	DataDir    string
-	Domain     string // задан — HTTPS и режим интернета; пусто — локальный режим
-	Email      string // для Let's Encrypt
-	Listen     string // адрес локального режима
+	Domain     string   // задан — HTTPS и режим интернета; пусто — локальный режим
+	Email      string   // для Let's Encrypt
+	Listen     []string // адреса локального режима: сайт отвечает на каждом
+	Apps       []App    // мобильные приложения, собранные для браузера
+	Database   string   // файл базы
 	Workers    int
 	QuotaMB    int64 // место на одного пилота
 	BodyMB     int64 // предел одного запроса
@@ -34,14 +36,25 @@ type Config struct {
 	Extra      map[string]string // остальное уходит в Python как есть: SMTP_HOST, GOOGLE_CLIENT_ID…
 }
 
+// App — готовая сборка приложения на своём адресе; /api там тот же, что у сайта.
+type App struct{ Addr, Dir string }
+
 // Для Python эти значения задаёт сам сервер: из файла их не берём.
-var own = map[string]bool{"DATABASE_URL": true, "SECRET_KEY_FILE": true, "PUBLIC_DOMAIN": true, "PUBLIC_SERVER": true,
+var own = map[string]bool{"DATABASE_URL": true, "PUBLIC_DOMAIN": true, "PUBLIC_SERVER": true,
 	"STAMINA_REPO_ROOT": true, "CI": true, "ALLOW_DEV_SECRET": true}
 
-func (c *Config) Database() string { return filepath.Join(c.DataDir, "star_typing.db") }
-func (c *Config) Dist() string     { return filepath.Join(c.WebDir, "frontend", "dist") }
-func (c *Config) Backend() string  { return filepath.Join(c.WebDir, "backend") }
-func (c *Config) Public() bool     { return c.Domain != "" }
+func (c *Config) Dist() string    { return filepath.Join(c.WebDir, "frontend", "dist") }
+func (c *Config) Backend() string { return filepath.Join(c.WebDir, "backend") }
+func (c *Config) Public() bool    { return c.Domain != "" }
+
+func split(s, sep string) (out []string) {
+	for x := range strings.SplitSeq(s, sep) {
+		if x = strings.TrimSpace(x); x != "" {
+			out = append(out, x)
+		}
+	}
+	return out
+}
 
 func readFile(path string) (map[string]string, error) {
 	out := map[string]string{}
@@ -106,7 +119,7 @@ func Load(path string) (*Config, error) {
 	}
 	c := &Config{
 		WebDir: dir("WEB_DIR", "web"), StaminaDir: dir("STAMINA_DIR", "stamina"), DataDir: dir("DATA_DIR", "data"),
-		Domain: strings.ToLower(get("DOMAIN", "")), Email: get("ACME_EMAIL", ""), Listen: get("LISTEN", "127.0.0.1:8090"),
+		Domain: strings.ToLower(get("DOMAIN", "")), Email: get("ACME_EMAIL", ""), Listen: split(get("LISTEN", "127.0.0.1:8090"), ","),
 		Workers: num("WORKERS", min(4, max(2, runtime.NumCPU())), 1, 32),
 		QuotaMB: int64(num("QUOTA_MB", 200, 1, 100_000)), BodyMB: int64(num("BODY_MB", 25, 1, 1000)),
 		BackupHour: num("BACKUP_HOUR", 4, 0, 23), BackupKeep: num("BACKUP_KEEP", 14, 1, 1000),
@@ -122,7 +135,20 @@ func Load(path string) (*Config, error) {
 		py = filepath.Join(c.Backend(), ".venv", "Scripts", "python.exe")
 	}
 	c.Python = dir("PYTHON", py)
-	key := get("SECRET_KEY", "")
+	c.Database = dir("DATABASE", filepath.Join(c.DataDir, "star_typing.db"))
+	for _, x := range split(get("APPS", ""), ";") {
+		addr, path, ok := strings.Cut(x, "=")
+		if !ok {
+			bad = errors.Join(bad, errors.New("APPS: нужно адрес=папка;адрес=папка"))
+			continue
+		}
+		path = strings.TrimSpace(path)
+		if !filepath.IsAbs(path) {
+			path = filepath.Join(base, path)
+		}
+		c.Apps = append(c.Apps, App{strings.TrimSpace(addr), path})
+	}
+	key, keyFile := get("SECRET_KEY", ""), dir("SECRET_KEY_FILE", filepath.Join(c.DataDir, "jwt_secret"))
 	for k := range own {
 		delete(vals, k)
 	}
@@ -133,7 +159,7 @@ func Load(path string) (*Config, error) {
 	if err := os.MkdirAll(c.DataDir, 0o700); err != nil {
 		return nil, err
 	}
-	c.Secret, err = secret(key, filepath.Join(c.DataDir, "jwt_secret"))
+	c.Secret, err = secret(key, keyFile)
 	return c, err
 }
 
@@ -165,12 +191,16 @@ func secret(key, path string) ([]byte, error) {
 // Check говорит понятными словами, чего не хватает для запуска.
 func (c *Config) Check() error {
 	var bad error
-	for _, x := range []struct{ path, what string }{
+	need := []struct{ path, what string }{
 		{filepath.Join(c.Backend(), "app", "main.py"), "WEB_DIR: нет кода сайта"},
 		{filepath.Join(c.StaminaDir, "stamina", "languages", "core"), "STAMINA_DIR: нет движка языков"},
 		{c.Python, "PYTHON: нет Python с зависимостями сайта"},
 		{filepath.Join(c.Dist(), "index.html"), "сайт не собран: выполните npm ci и npm run build в папке frontend"},
-	} {
+	}
+	for _, a := range c.Apps {
+		need = append(need, struct{ path, what string }{filepath.Join(a.Dir, "index.html"), "APPS: нет сборки приложения"})
+	}
+	for _, x := range need {
 		if _, err := os.Stat(x.path); err != nil {
 			bad = errors.Join(bad, fmt.Errorf("%s (%s)", x.what, x.path))
 		}

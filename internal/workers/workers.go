@@ -113,8 +113,8 @@ func (p *Pool) env(w *Worker) []string {
 	if c.Public() {
 		public = "1"
 	}
-	add("DATABASE_URL", "sqlite:///"+strings.ReplaceAll(c.Database(), `\`, "/"))
-	add("SECRET_KEY", string(c.Secret))
+	add("DATABASE_URL", "sqlite:///"+strings.ReplaceAll(c.Database, `\`, "/"))
+	add("SECRET_KEY", string(c.Secret)) // уже прочитан: файл ключа процессам не нужен
 	add("PUBLIC_SERVER", public)
 	add("PUBLIC_DOMAIN", c.Domain)
 	add("STAMINA_REPO_ROOT", c.StaminaDir)

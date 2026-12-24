@@ -90,6 +90,7 @@ func TestRefusals(t *testing.T) {
 		got  *httptest.ResponseRecorder
 	}{
 		"чужой сайт":       {403, call(g, "POST", "/api/journal", "{}", "Cookie", tok, "Origin", "https://evil.example")},
+		"соседний порт":    {403, call(g, "POST", "/api/journal", "{}", "Cookie", tok, "Origin", "http://localhost:5173")},
 		"большой запрос":   {413, call(g, "POST", "/api/journal", strings.Repeat("a", 1001), "Cookie", tok)},
 		"нет места":        {413, call(g, "POST", "/api/docs", "{}", "Cookie", tok)},
 		"описание API":     {404, call(g, "GET", "/openapi.json", "")},
