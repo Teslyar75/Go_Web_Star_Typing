@@ -7,13 +7,13 @@
 | Репозиторий | Роль |
 |---|---|
 | **[Go_Web_Star_Typing](https://github.com/Teslyar75/Go_Web_Star_Typing)** (этот) | **Ядро и edge-сервер**: HTTPS, лимиты, бэкапы, strangler-fig прокси, Stage N API на Go, общая схема БД. Отсюда же пока собираются веб- и десктоп-команды `startyping serve` / `startyping desktop`. |
-| **[Web_Star_Typing_GO_Version](https://github.com/Teslyar75/Web_Star_Typing_GO_Version)** | Продуктовая **веб**-оболочка на Go (фронт + деплой). Будет тянуть ядро модулем/`replace` или копией пакетов `internal/store`, `internal/api`, `internal/authjwt`. |
+| **[Web_Star_Typing_GO_Version](https://github.com/Teslyar75/Web_Star_Typing_GO_Version)** | Продуктовая **веб**-оболочка на Go (фронт + деплой). Получит ядро на Stage 10, когда пакеты `internal/store`, `internal/api`, `internal/authjwt` будут вынесены в общий модуль. |
 | **[Star_Typing_GO_Version](https://github.com/Teslyar75/Star_Typing_GO_Version)** | Продуктовая **десктоп**-оболочка (нативное окно + офлайн). Тот же бэкенд ядра, UI в окне приложения. |
 | **[GO_New_MyLingoStar-](https://github.com/Teslyar75/GO_New_MyLingoStar-)** | Go-версия мобильного модуля **MyLingoStar** (эталон UI/логики: [New_MyLingoStar](https://github.com/Teslyar75/New_MyLingoStar)). В вебе/десктопе модуль живёт в отсеке «Иностранные языки»; отдельно — как приложение. |
 | [Wed_Star_Typing_Version](https://github.com/Teslyar75/Wed_Star_Typing_Version) | Текущий Python/React эталон контрактов API. |
 | [My_Stamina](https://github.com/Teslyar75/My_Stamina) | Десктопный Python-эталон (PIN, словари, языки). |
 
-Пока три Go-продукта пустые — **источник правды по ядру Stage 1 — этот репозиторий**. Позже пакеты ядра выносятся без ломки контрактов.
+Пока три Go-продукта пустые — **источник правды по ядру Stage 1–3 — этот репозиторий**. Позже пакеты ядра выносятся без ломки контрактов.
 
 ```
                     ┌─────────────────────────────┐
@@ -40,7 +40,46 @@
 | Strangler fig | перенесённое → Go; иначе → Python; без Python → **501** с `not_migrated` | `internal/gate` |
 | Десктоп-режим | `startyping desktop` (Pure Go + UI) | `cmd/startyping`, `internal/desktop` |
 
-PDF/upload/bilingual/glue-fix пока **не** в Go — при включённом Python уходят туда; в `PURE_GO=1` отвечают 501.
+## Stage 2 — журнал, миссии, портал и прогресс ✅
+
+| Область | Маршруты |
+|---|---|
+| Журнал занятий | `POST /api/journal`, `GET /api/journal/days` |
+| Миссии | `GET /api/missions`, `POST /api/missions/{mission_id}/claim`, `GET /api/missions/drills`, `POST /api/missions/drills/{mission_id}/start`, `…/complete`, `GET /api/missions/key-errors`, `POST /api/missions/repair/start` |
+| Портал | `GET /api/portal/stats`, `POST /api/portal/started`, `POST /api/portal/results`, `PUT /api/portal/mt-user`, `POST /api/portal/mt-sync` |
+| Прогресс тренажёров | `GET /api/lounge/trainers/{trainer}/progress`, `…/lessons`, `…/lessons/{lesson_id}`, `POST …/lessons/{lesson_id}/done`, `GET …/references`, `GET/POST /api/lounge/scores` |
+| Достижения | `GET/POST /api/achievements`, `POST /api/achievements/check`, `PUT /api/achievements/rating`, `GET /api/achievements/data` |
+| Импорт текстов | `POST /api/texts/upload`, `/extract`, `/bilingual`, `/glue-fix`, `/pdf/preview`, `/pdf/import` |
+
+`POST /api/sessions` сохраняет статистику клавиш, пишет занятие в журнал и отмечает выполненные миссии.
+Подготовка текста исправляет склеенные слова по встроенным словарям, а `prepare-text` сообщает о таких исправлениях.
+Книги читаются из txt, html, epub, fb2 и PDF. PDF разбирается собственным кодом на Go; на сложной вёрстке пробелы и колонтитулы могут отличаться от pypdf.
+
+## Stage 3 — иностранные языки и MyLingoStar ✅
+
+| Область | Маршруты |
+|---|---|
+| Каталог и интерфейс | `GET /api/languages`, `/api/ui-languages`, `/api/i18n/{code}` |
+| Языки EN/DE/FR/ES/IT | все `/api/languages/{code}/*`: профиль, наборы, CEFR, поиск, отметки, практика, слово дня, повторение (SRS), склад, грамматика, прогресс, настройки, чтение, книга, списки |
+| Английский курс | все `/api/english/*`: словарь и наборы, карточки и SRS, склад, списки, журнал, настройки, книга, словообразование, грамматика, CEFR, глаголы и спряжение, фразовые глаголы, задания практики |
+| Путь обучения | `GET /api/languages/{code}/path`, `GET …/path/{level}/{n}`, `GET …/card`, `POST …/result` |
+| Тренажёры языка | `GET /api/languages/{code}/drills`, `GET …/drills/{name}`, `POST …/drills/{name}/answer` |
+| Обмен с модулем и десктопом | `GET/POST /api/integration/path`, `GET/POST /api/integration/sync` |
+| Карточки для печати | `GET /api/typing-cards/{code}` |
+| Перевод и партнёры | `POST /api/localize`, `GET/POST /api/courses/partners`, `DELETE /api/courses/partners/{partner_id}` |
+| Цитата дня | `GET /api/quotes/daily`, `GET /api/quotes/translate` |
+
+Отдельного адреса `/api/path` в эталоне нет: путь обучения живёт в `/api/languages/{code}/path`, а его прогресс синхронизируется через `/api/integration/path`.
+Полный список перенесённых маршрутов Stage 2–3 проверяет тест `internal/api/coverage_test.go`.
+
+Словари, грамматика и курсы встроены в бинарник (`internal/content/data`, около 17 МБ), поэтому языковой отсек работает без My_Stamina и без сети.
+Переводы в ответах `/api/english`, `/api/languages/{code}` и `/api/typing-cards/{code}` подстраиваются под язык интерфейса (`X-UI-Lang` или cookie `st_ui_lang`). `TRANSLATE_OFFLINE=1` отключает сетевой перевод.
+
+Ограничения Stage 3:
+
+- `POST /api/english/asr` оценивает варианты распознавания, присланные клиентом в поле `alternatives`. Серверного распознавания звука нет, поэтому `GET /api/english/asr/status` отвечает `ok: false`.
+- Группы учителя пока не перенесены, и назначить задание ученику группы можно только при наличии этих таблиц в базе.
+- Ошибки валидации 422 возвращают строку в поле `detail`.
 
 ## Как запускать
 
@@ -53,7 +92,7 @@ go run ./cmd/startyping serve
 
 Перенесённые адреса обслуживает Go; остальные — процессы Python.
 
-### Веб / локально без Python (только Stage 1)
+### Веб / локально без Python (Stage 1–3)
 
 ```bash
 PURE_GO=1 go run ./cmd/startyping serve
@@ -84,39 +123,45 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o dist/startyping.exe ./cmd/st
 
 1. **Один контракт API** — JSON как у Wed_Star_Typing_Version; клиенты (React, tkinter→webview, MyLingoStar) не ветвятся «под Go».
 2. **Одна схема SQLite** — только аддитивные миграции (`ALTER … ADD`, `CREATE IF NOT EXISTS`). Поле `texts.owner_id` не ломает старые базы.
-3. **Ядро в `internal/`** — `store` / `authjwt` / `textproc` / `api` без привязки к HTTP-edge. Веб-edge (`gate`, `workers`, `backup`) остаётся здесь; десктоп и MyLingo могут импортировать только ядро.
+3. **Ядро в `internal/`** — `store` / `authjwt` / `textproc` / `content` / `mylingo` / `api` без привязки к HTTP-edge. Веб-edge (`gate`, `workers`, `backup`) остаётся здесь. Пакеты `internal/` доступны только внутри этого модуля, поэтому на Stage 10 ядро выносится в отдельный Go-модуль.
 4. **MyLingoStar** — тот же `/api` и JWT (`st_token` / Bearer). В полном сервере подключается через `APPS=localhost:5173=apps/mylingo`; cookie на портах приложений отбрасываются (см. ARCHITECTURE.md). Go-модуль позже переедет в `GO_New_MyLingoStar-`, а в отсеке «Иностранные языки» останется встраивание той же сборки.
-5. **Strangler fig** — новый отсек сначала живёт в Python, потом адрес попадает в `api.Handles` и перестаёт проксироваться.
+5. **Strangler fig** — новый отсек сначала живёт в Python, потом адрес попадает в `api.Handles` и перестаёт проксироваться. Маршруты Stage 2+ регистрируются вызовом `on(method, pattern, handler)` в `internal/api` и автоматически учитываются в `api.Handles`.
 
 ## Пошаговый перенос оставшихся отсеков
 
 | Stage | Отсек | Основные префиксы | Заметки |
 |---|---|---|---|
-| **1** ✅ | Пилоты, печать, тексты/полка | `/api/pilots`, `/api/sessions`, `/api/texts`, `/api/library` | этот PR |
-| **2** | Журнал, миссии, прогресс тренажёров | `/api/journal`, `/api/missions`, `/api/lounge` (progress) | общая статистика пилота |
-| **3** | Языки EN/DE/FR/ES/IT + путь | `/api/languages/*`, `/api/path`, drills | стык с My_Stamina dictionaries; точка входа **MyLingoStar** |
+| **1** ✅ | Пилоты, печать, тексты/полка | `/api/pilots`, `/api/sessions`, `/api/texts`, `/api/library` | выполнено |
+| **2** ✅ | Журнал, миссии, портал, прогресс тренажёров | `/api/journal`, `/api/missions`, `/api/portal`, `/api/lounge/trainers`, `/api/lounge/scores`, `/api/achievements`, импорт `/api/texts` | выполнено |
+| **3** ✅ | Языки EN/DE/FR/ES/IT + путь | `/api/languages/*`, `/api/english/*`, `/api/languages/{code}/path`, `/api/integration/*`, `/mobile-module/` | выполнено; точка входа **MyLingoStar** |
 | **4** | Скорочтение / читалка | `/api/speedread`, `/api/reader` | |
 | **5** | Радио | `/api/radio` | долгие внешние запросы уже помечены в gate |
-| **6** | Отдых / IT / Терраформер | `/api/lounge`, `/api/lab`, `/api/terraformer` | |
+| **6** | Отдых / IT / Терраформер | `/api/lounge/terminal`, `/api/lab`, `/api/terraformer` | |
 | **7** | Документы и слайды | `/api/docs`, `/api/slides` | квота уже считает эти таблицы |
 | **8** | Орион / Эфир (comm) | `/api/orion`, `/api/comm` | |
-| **9** | Каталог, импорт, TTS, аккаунты v1 | `/api/catalog`, `/api/import`, `/api/tts`, `/api/v1` | |
+| **9** | Каталог, импорт, TTS, аккаунты v1, учитель | `/api/catalog`, `/api/import`, `/api/tts`, `/api/v1`, `/api/teacher` | |
 | **10** | Вынос оболочек | репозитории Web / Desktop / MyLingo | ядро → общий Go-модуль или git subtree |
 
 ## Мобильный модуль MyLingoStar
 
 - Эталон: `New_MyLingoStar` (Expo/React Native web export).
 - Go-цель: `GO_New_MyLingoStar-`.
-- В полном Star Typing модуль вшит в отсек «Иностранные языки» и ходит на тот же `/api` (пилоты, языки, журнал).
-- После Stage 3 языковое API на Go позволит модулю работать без Python; до этого — прокси или 501 в Pure Go.
+- В полном Star Typing модуль открывается в отсеке «Иностранные языки» по адресу `/mobile-module/` и ходит на тот же `/api` с токеном Bearer.
+- Сборка модуля берётся из `MOBILE_MODULE_DIR`, иначе из `WEB_DIR/frontend/dist/mobile-module` или `WEB_DIR/frontend/public/mobile-module`.
 
-Пакет-заготовка под будущий вынос: `internal/mylingo` (контракты и точки расширения без дублирования пилотов/JWT).
+Пакет `internal/mylingo` содержит:
+
+- раздачу сборки модуля и разбор сообщений протокола v1 между модулем и программой;
+- список учебных маршрутов клиента `mylingo.Routes`; тест проверяет, что все они обслуживаются Go;
+- логику «Пути» обучения и языковых тренажёров (диктант, род, звуки, значения, повторение вслух).
+
+Учебная часть модуля работает на чистом Go. Вспомогательные функции клиента — озвучка `/api/tts`, каталог `/api/catalog/gutenberg` и кабинет учителя `/api/teacher` — относятся к Stage 9.
 
 ## Режим Pure Go vs гибрид
 
 | | `PURE_GO=0` (по умолчанию) | `PURE_GO=1` / `startyping desktop` |
 |---|---|---|
-| Stage 1 API | Go | Go |
+| Stage 1–3 API | Go | Go |
 | Остальной `/api` | Python workers | HTTP 501 `not_migrated` |
 | Статика | `WEB_DIR/frontend/dist` | dist или встроенная заглушка |
 | БД | та же `star_typing.db` | та же |

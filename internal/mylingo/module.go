@@ -61,6 +61,10 @@ func Handler(files fs.FS) http.Handler {
 		} else {
 			w.Header().Set("Cache-Control", "public, max-age=3600")
 		}
+		if name == "index.html" {
+			r = r.Clone(r.Context())
+			r.URL.Path, r.URL.RawPath = MountPath, ""
+		}
 		srv.ServeHTTP(w, r)
 	})
 }
