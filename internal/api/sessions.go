@@ -66,8 +66,24 @@ func (a *API) saveSession(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusInternalServerError, "db")
 		return
 	}
+	c := &ctx{Context: r.Context(), a: a, w: w, r: r, pilot: p, loaded: true}
+	if _, err := c.log(store.StudyEvent{
+		Section: "typing", Lang: row.Lang, Ref: row.Mode,
+		Score: store.Int(s2RoundInt(max(0, min(100, row.Acc)))), OK: store.Bool(row.Acc >= 95),
+		Seconds: store.Float(max(0, min(6*3600, row.Elapsed))),
+		EventID: store.RunID(row.Mode, row.Chars, row.Typed, row.Errors, row.CPM, row.Elapsed),
+	}); err != nil {
+		fail(w, http.StatusInternalServerError, "db")
+		return
+	}
 	xp := store.XPForSession(body.Chars, body.Acc, body.CPM)
 	_ = a.DB.AddXP(r.Context(), p.ID, xp)
+	if len(body.KeyStats) > 0 {
+		if err := s2Tx(c, func(tx *sql.Tx) error { return s2MergeKeyStats(c, tx, p.ID, body.KeyStats) }); err != nil {
+			fail(w, http.StatusInternalServerError, "db")
+			return
+		}
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"id": row.ID, "pilot_id": p.ID, "mode": row.Mode, "lang": row.Lang,
 		"chars": row.Chars, "typed": row.Typed, "errors": row.Errors, "elapsed": row.Elapsed,
@@ -163,11 +179,17 @@ func (a *API) sessionSummary(w http.ResponseWriter, r *http.Request) {
 		xpNext = *hi
 		xpToNext = *hi - p.XP
 	}
+	var done, stars int
+	if err := a.DB.SQL.QueryRowContext(r.Context(), `SELECT COALESCE(SUM(best_stars>0),0), COALESCE(SUM(best_stars),0)
+		FROM drill_progress WHERE pilot_id=?`, p.ID).Scan(&done, &stars); err != nil {
+		fail(w, http.StatusInternalServerError, "db")
+		return
+	}
 	writeJSON(w, http.StatusOK, map[string]any{
 		"flights": len(runs), "total_time": round1(totalTime), "total_chars": totalChars,
 		"best_cpm": round1(best), "avg_cpm_10": round1(avgCPM), "avg_acc_10": round1(avgAcc),
 		"xp": p.XP, "rank": rank, "xp_next": xpNext, "xp_to_next": xpToNext,
-		"missions_done": 0, "missions_total": 20, "mission_stars": 0, "runs": runsOut,
+		"missions_done": done, "missions_total": 20, "mission_stars": stars, "runs": runsOut,
 	})
 }
 
@@ -184,5 +206,5 @@ func (a *API) resetSessions(w http.ResponseWriter, r *http.Request) {
 }
 
 func round1(v float64) float64 {
-	return float64(int(v*10+0.5)) / 10
+	return s2Round(v, 1)
 }
