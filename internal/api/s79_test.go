@@ -292,13 +292,20 @@ func TestS9AccountsTeacherTTSImport(t *testing.T) {
 }
 
 func multipartNamed(h http.Handler, url, filename string, data []byte) *httptest.ResponseRecorder {
+	return multipartNamedTok(h, url, "files", filename, data, "")
+}
+
+func multipartNamedTok(h http.Handler, url, field, filename string, data []byte, tok string) *httptest.ResponseRecorder {
 	var buf bytes.Buffer
 	wri := multipart.NewWriter(&buf)
-	part, _ := wri.CreateFormFile("files", filename)
+	part, _ := wri.CreateFormFile(field, filename)
 	_, _ = part.Write(data)
 	_ = wri.Close()
 	r := httptest.NewRequest("POST", url, &buf)
 	r.Header.Set("Content-Type", wri.FormDataContentType())
+	if tok != "" {
+		r.Header.Set("Authorization", "Bearer "+tok)
+	}
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, r)
 	return w

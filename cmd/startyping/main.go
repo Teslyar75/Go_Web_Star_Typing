@@ -9,7 +9,6 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"io/fs"
 	"log/slog"
 	"net"
 	"net/http"
@@ -29,6 +28,7 @@ import (
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/gate"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/mylingo"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/quota"
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/site"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/store"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/workers"
 )
@@ -149,7 +149,7 @@ func serve(ctx context.Context, cfg *config.Config, keeper *backup.Keeper, openU
 			return err
 		}
 	} else if _, err := os.Stat(filepath.Join(cfg.Dist(), "index.html")); err != nil {
-		slog.Info("frontend/dist нет — раздаю встроенную заглушку")
+		slog.Info("frontend/dist нет — раздаю встроенный интерфейс")
 	}
 	l, err := lock(cfg.DataDir)
 	if err != nil {
@@ -191,10 +191,7 @@ func serve(ctx context.Context, cfg *config.Config, keeper *backup.Keeper, openU
 	if native.DevPilots == "" {
 		native.DevPilots = cfg.Extra["DEV_PILOTS"]
 	}
-	var module http.Handler
-	if files := mylingo.Locate(cfg.MobileDir, cfg.WebDir); files != nil {
-		module = mylingo.Handler(files)
-	}
+	module := mylingo.Handler(mylingo.Locate(cfg.MobileDir, cfg.WebDir))
 
 	problems := func() (bad []string) {
 		c, done := context.WithTimeout(ctx, 5*time.Second)
@@ -212,12 +209,6 @@ func serve(ctx context.Context, cfg *config.Config, keeper *backup.Keeper, openU
 		return bad
 	}
 	meter := quota.New(core.SQL, cfg.QuotaMB<<20)
-	siteFS := func(dir string) fs.FS {
-		if _, err := os.Stat(filepath.Join(dir, "index.html")); err == nil {
-			return os.DirFS(dir)
-		}
-		return desktop.Fallback()
-	}
 	site := func(dir string) http.Handler {
 		g := &gate.Gate{
 			Quota: meter, Secret: cfg.Secret, Public: cfg.Public(),
@@ -230,7 +221,7 @@ func serve(ctx context.Context, cfg *config.Config, keeper *backup.Keeper, openU
 		if pool != nil {
 			g.Pool = pool // не кладём typed-nil в интерфейс
 		}
-		return gate.New(g, siteFS(dir))
+		return gate.New(g, site.Files(dir))
 	}
 	if openUI && len(cfg.Listen) > 0 {
 		go func() {

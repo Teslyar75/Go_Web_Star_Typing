@@ -1,0 +1,1663 @@
+[
+[
+[
+"pwd",
+"/home/orion\n",
+0
+],
+[
+"whoami",
+"orion\n",
+0
+],
+[
+"id",
+"uid=1000(orion) gid=1000(ship) groups=1000(ship),4(adm),27(sudo),999(docker)\n",
+0
+],
+[
+"ls -la",
+"total 12\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"cd /var/log",
+"",
+0
+],
+[
+"ls -la",
+"total 16\n-rw-r--r-- 1 orion ship     193 Nov 21 10:00 app.log\n-rw-r----- 1 root adm      268 Nov 21 10:00 auth.log\n-rw-r--r-- 1 root root       0 Nov 21 10:00 bootstrap.log\n-rw-r----- 1 root adm      321 Nov 21 10:00 syslog\n",
+0
+],
+[
+"cat syslog",
+"[2026-11-21 10:00:00] Module boot ok\n[2026-11-21 10:00:02] orion.service: started\n[2026-11-21 10:00:12] ERROR radio: handshake timeout\n[2026-11-21 10:00:15] lab: constellation loaded (1247 entities)\n[2026-11-21 10:00:20] WARNING disk: /var/lib/docker 78% used\n[2026-11-21 10:01:00] backup: snapshot ship-2026-11-21 taken\n",
+0
+],
+[
+"ls -la",
+"total 16\n-rw-r--r-- 1 orion ship     193 Nov 21 10:00 app.log\n-rw-r----- 1 root adm      268 Nov 21 10:00 auth.log\n-rw-r--r-- 1 root root       0 Nov 21 10:00 bootstrap.log\n-rw-r----- 1 root adm      321 Nov 21 10:00 syslog\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"mkdir -p ~/backup/logs",
+"",
+0
+],
+[
+"cp /var/log/app.log ~/backup/logs/",
+"",
+0
+],
+[
+"mv ~/backup/logs/app.log ~/backup/logs/app.old",
+"",
+0
+],
+[
+"ls -la",
+"total 16\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 backup\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"find /home/orion/ship -name '*.log'",
+"/home/orion/ship/access.log\n/home/orion/ship/logs/base.log\n/home/orion/ship/logs/lab.log\n/home/orion/ship/logs/radio.log\n",
+0
+],
+[
+"grep -r ERROR /home/orion/ship/logs",
+"/home/orion/ship/logs/base.log:ERROR disk\n/home/orion/ship/logs/base.log:ERROR disk\n/home/orion/ship/logs/radio.log:ERROR timeout\n",
+0
+],
+[
+"ls -la",
+"total 12\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+],
+[
+"kill 3777",
+"",
+0
+],
+[
+"kill -9 3777",
+"",
+0
+],
+[
+"ls -la",
+"total 12\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\n",
+0
+]
+],
+[
+[
+"ss -tulpn | grep 8080",
+"LISTEN  0       128    0.0.0.0:8080           0.0.0.0:*      users:((\"python\",pid=2048))\n",
+0
+],
+[
+"curl http://localhost:8080",
+"hello from ship/lab\n",
+0
+],
+[
+"ls -la",
+"total 12\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"systemctl status radio",
+"○ radio.service - Stamina radio module\n     Loaded: loaded (/etc/systemd/system/radio.service; disabled)\n     Active: inactive (dead)\n",
+3
+],
+[
+"sudo systemctl start radio",
+"",
+0
+],
+[
+"sudo systemctl enable radio",
+"",
+0
+],
+[
+"ls -la",
+"total 12\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"chmod u+x /home/orion/ship/deploy.sh",
+"",
+0
+],
+[
+"/home/orion/ship/deploy.sh",
+"deploy started\ndeploy finished\n",
+0
+],
+[
+"ls -la",
+"total 12\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"echo start > ~/report.txt",
+"",
+0
+],
+[
+"echo done >> ~/report.txt",
+"",
+0
+],
+[
+"ls -la",
+"total 16\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\n-rw-r--r-- 1 orion ship      11 Nov 21 10:00 report.txt\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"cut -d' ' -f1 /home/orion/ship/access.log | sort | uniq -c | sort -rn",
+"      4 10.0.0.9\n      3 10.0.0.5\n      2 10.0.0.7\n      1 10.0.0.8\n",
+0
+],
+[
+"ls -la",
+"total 12\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"sed -i 's/info/debug/' /home/orion/ship/config.yml",
+"",
+0
+],
+[
+"awk -F, 'NR > 1 { s += $3 } END { print s }' /home/orion/ship/crew.csv",
+"31400\n",
+0
+],
+[
+"ls -la",
+"total 12\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"tar -czf /tmp/ship-logs.tar.gz /home/orion/ship/logs",
+"",
+0
+],
+[
+"tar -tzf /tmp/ship-logs.tar.gz",
+"home/orion/ship/logs\nhome/orion/ship/logs/base.log\nhome/orion/ship/logs/lab.log\nhome/orion/ship/logs/radio.log\n",
+0
+],
+[
+"df -h",
+"Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1       120G   78G   32G  71% /\n/dev/sdb1       480G  374G   82G  83% /var/lib/docker\n",
+0
+],
+[
+"ls -la",
+"total 12\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"export SHIP=vega",
+"",
+0
+],
+[
+"echo \"$SHIP: $(wc -l < /home/orion/ship/crew.csv)\"",
+"vega: 5\n",
+0
+],
+[
+"ls -la",
+"total 12\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"for f in /home/orion/ship/logs/*.log; do echo \"$f $(grep -c ERROR $f)\"; done",
+"/home/orion/ship/logs/base.log 2\n/home/orion/ship/logs/lab.log 0\n/home/orion/ship/logs/radio.log 1\n",
+0
+],
+[
+"ls -la",
+"total 12\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"echo \"30 2 * * 1-5 /usr/local/bin/backup.sh\" | crontab -",
+"",
+0
+],
+[
+"crontab -l",
+"30 2 * * 1-5 /usr/local/bin/backup.sh\n",
+0
+],
+[
+"ls -la",
+"total 12\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"journalctl -u orion -n 3 --no-pager",
+"Nov 21 10:00:03 ship orion[2048]: Agent ready on port 9000\nNov 21 10:00:12 ship orion[2048]: WARNING disk 78% used\nNov 21 10:01:00 ship orion[2048]: heartbeat ok\n",
+0
+],
+[
+"ls -la",
+"total 12\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"ssh orion@10.0.0.5 uptime",
+"uptime: up 9 days, 4:11\norion@10.0.0.5: 0.11 0.07 0.05\n",
+0
+],
+[
+"ls -la",
+"total 12\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"awk '$4 == 401 { print $1 }' /home/orion/ship/access.log | sort | uniq -c | sort -rn | head -n 1 | awk '{ print $2 }' > ~/attack.txt",
+"",
+0
+],
+[
+"chmod 600 ~/attack.txt",
+"",
+0
+],
+[
+"ls -la",
+"total 16\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw------- 1 orion ship       9 Nov 21 10:00 attack.txt\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"ls -la",
+"total 12\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+]
+],
+[
+[
+"pwd",
+"/home/orion\n",
+0
+],
+[
+"ls",
+"notes.md\nship\n",
+0
+],
+[
+"ls -la",
+"total 12\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 .bashrc\n-rw-r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\ndrwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"ls -lh ship",
+"total 24\n-rw-r--r-- 1 orion ship     242 Nov 21 10:00 access.log\n-rw-r--r-- 1 orion ship      39 Nov 21 10:00 config.yml\n-rw-r--r-- 1 orion ship      88 Nov 21 10:00 crew.csv\ndrwxr-xr-x 1 orion ship    4.0K Nov 21 10:00 data\n-rw-r--r-- 1 orion ship      57 Nov 21 10:00 deploy.sh\ndrwxr-xr-x 1 orion ship    4.0K Nov 21 10:00 logs\n",
+0
+],
+[
+"ls -S ship",
+"access.log\ncrew.csv\ndeploy.sh\nconfig.yml\ndata\nlogs\n",
+0
+],
+[
+"ls nope",
+"ls: cannot access 'nope': No such file or directory\n",
+1
+],
+[
+"ls ship logs",
+"ls: cannot access 'logs': No such file or directory\nship:\naccess.log\nconfig.yml\ncrew.csv\ndata\ndeploy.sh\nlogs\n",
+1
+],
+[
+"cat ship/crew.csv",
+"name,role,salary\nAda,captain,9500\nBoris,engineer,6200\nChen,pilot,7100\nHana,captain,8600\n",
+0
+],
+[
+"cat -n notes.md",
+"     1\t# Заметки\n     2\t- проверить радио\n     3\t- TODO: обновить карту\n     4\t- TODO: бэкап\n",
+0
+],
+[
+"cat ship",
+"cat: ship: Is a directory\n",
+1
+],
+[
+"cat /etc/shadow",
+"cat: /etc/shadow: Permission denied\n",
+1
+],
+[
+"sudo cat /etc/shadow",
+"root:!:20000::::::\norion:$y$j9T$secret:20000::::::\n",
+0
+]
+],
+[
+[
+"head -2 ship/access.log",
+"10.0.0.5 GET /health 200\n10.0.0.9 POST /login 401\n",
+0
+],
+[
+"head -n -8 ship/access.log",
+"head: invalid number of lines: '-n8'\n",
+1
+],
+[
+"tail -3 ship/access.log",
+"10.0.0.9 POST /login 403\n10.0.0.7 GET /map 500\n10.0.0.5 GET /health 200\n",
+0
+],
+[
+"tail -n +9 ship/access.log",
+"10.0.0.7 GET /map 500\n10.0.0.5 GET /health 200\n",
+0
+],
+[
+"tail -n x notes.md",
+"tail: invalid number of lines: 'x'\n",
+1
+]
+],
+[
+[
+"grep ERROR ship/logs/*.log",
+"ship/logs/base.log:ERROR disk\nship/logs/base.log:ERROR disk\nship/logs/radio.log:ERROR timeout\n",
+0
+],
+[
+"grep -r ERROR ship",
+"ship/logs/base.log:ERROR disk\nship/logs/base.log:ERROR disk\nship/logs/radio.log:ERROR timeout\n",
+0
+],
+[
+"grep -c 401 ship/access.log",
+"3\n",
+0
+],
+[
+"grep -n TODO notes.md",
+"3:- TODO: обновить карту\n4:- TODO: бэкап\n",
+0
+],
+[
+"grep -v GET ship/access.log",
+"10.0.0.9 POST /login 401\n10.0.0.9 POST /login 401\n10.0.0.9 POST /login 401\n10.0.0.9 POST /login 403\n",
+0
+],
+[
+"grep -io error -r ship/logs",
+"ship/logs/base.log:ERROR\nship/logs/base.log:ERROR\nship/logs/radio.log:ERROR\n",
+0
+],
+[
+"grep -E '(401|403)' ship/access.log",
+"10.0.0.9 POST /login 401\n10.0.0.9 POST /login 401\n10.0.0.9 POST /login 401\n10.0.0.9 POST /login 403\n",
+0
+],
+[
+"grep -A1 -B1 500 ship/access.log",
+"10.0.0.5 GET /ships 200\n10.0.0.8 GET /map 500\n10.0.0.9 POST /login 403\n10.0.0.7 GET /map 500\n10.0.0.5 GET /health 200\n",
+0
+],
+[
+"grep zzz notes.md",
+"",
+1
+],
+[
+"grep -l ok ship/logs/*",
+"ship/logs/base.log\nship/logs/lab.log\nship/logs/radio.log\n",
+0
+],
+[
+"grep -w ok ship/logs/lab.log",
+"ok\nok\n",
+0
+],
+[
+"grep x nope",
+"grep: nope: No such file or directory\n",
+2
+]
+],
+[
+[
+"cut -d' ' -f1 ship/access.log | sort | uniq -c | sort -rn | head -3",
+"      4 10.0.0.9\n      3 10.0.0.5\n      2 10.0.0.7\n",
+0
+],
+[
+"cut -d, -f1,3 ship/crew.csv",
+"name,salary\nAda,9500\nBoris,6200\nChen,7100\nHana,8600\n",
+0
+],
+[
+"cut -c1-3 ship/crew.csv",
+"nam\nAda\nBor\nChe\nHan\n",
+0
+],
+[
+"sort -t, -k3 -n ship/crew.csv",
+"name,role,salary\nBoris,engineer,6200\nChen,pilot,7100\nHana,captain,8600\nAda,captain,9500\n",
+0
+],
+[
+"sort -t, -k3nr ship/crew.csv",
+"Ada,captain,9500\nHana,captain,8600\nChen,pilot,7100\nBoris,engineer,6200\nname,role,salary\n",
+0
+],
+[
+"sort -u ship/logs/base.log",
+"ERROR disk\nok\n",
+0
+],
+[
+"uniq -d ship/logs/base.log",
+"ERROR disk\n",
+0
+]
+],
+[
+[
+"awk '{print $1}' ship/access.log",
+"10.0.0.5\n10.0.0.9\n10.0.0.9\n10.0.0.7\n10.0.0.9\n10.0.0.5\n10.0.0.8\n10.0.0.9\n10.0.0.7\n10.0.0.5\n",
+0
+],
+[
+"awk -F, 'NR>1 {s+=$3} END {print s}' ship/crew.csv",
+"31400\n",
+0
+],
+[
+"awk -F, 'NR>1 && $3>7000 {print $1, $3}' ship/crew.csv",
+"Ada 9500\nChen 7100\nHana 8600\n",
+0
+],
+[
+"awk '/500/ {n++} END {print \"all: \" n/2}' ship/access.log",
+"all: 1\n",
+0
+],
+[
+"awk '$4 == 401' ship/access.log",
+"10.0.0.9 POST /login 401\n10.0.0.9 POST /login 401\n10.0.0.9 POST /login 401\n",
+0
+],
+[
+"awk -F, '{print $NF, NF, NR}' ship/crew.csv",
+"salary 3 1\n9500 3 2\n6200 3 3\n7100 3 4\n8600 3 5\n",
+0
+],
+[
+"awk 'BEGIN {print \"a\" \"b\"} {foo()}' notes.md",
+"awk: в тренажёре не поддерживается: foo()\n",
+2
+]
+],
+[
+[
+"sed 's/ERROR/WARN/g' ship/logs/base.log",
+"WARN disk\nWARN disk\nok\n",
+0
+],
+[
+"sed -n '2,3p' ship/crew.csv",
+"Ada,captain,9500\nBoris,engineer,6200\n",
+0
+],
+[
+"sed 2d ship/crew.csv",
+"name,role,salary\nBoris,engineer,6200\nChen,pilot,7100\nHana,captain,8600\n",
+0
+],
+[
+"sed '/ok/d' ship/logs/radio.log",
+"ERROR timeout\n",
+0
+],
+[
+"sed -E 's/([a-z]+): (.*)/\\2=\\1/' ship/config.yml",
+"orion=name\n8080=port\nlog_info=level\n",
+0
+],
+[
+"sed -i 's/8080/9090/' ship/config.yml",
+"",
+0
+],
+[
+"cat ship/config.yml",
+"name: orion\nport: 9090\nlog_level: info\n",
+0
+],
+[
+"sed 's/o/[&]/g' ship/logs/lab.log",
+"[o]k\n[o]k\n",
+0
+],
+[
+"sed q notes.md",
+"sed: непонятная команда: q (в тренажёре: s/что/чем/g, 2d, /шаблон/d, -n '1,3p')\n",
+1
+]
+],
+[
+[
+"echo hi > a.txt",
+"",
+0
+],
+[
+"echo two >> a.txt",
+"",
+0
+],
+[
+"cat a.txt",
+"hi\ntwo\n",
+0
+],
+[
+"cat < a.txt",
+"hi\ntwo\n",
+0
+],
+[
+"wc -l a.txt",
+"2 a.txt\n",
+0
+],
+[
+"wc a.txt ship/crew.csv",
+"  2   2   7 a.txt\n  5   5  88 ship/crew.csv\n  7   7  95 total\n",
+0
+],
+[
+"echo -n abc | wc -c",
+"3\n",
+0
+],
+[
+"echo -e 'a\\tb'",
+"a\tb\n",
+0
+],
+[
+"printf '%s-%d\\n' x 5",
+"x-5\n",
+0
+],
+[
+"cat a.txt | tr a-z A-Z",
+"HI\nTWO\n",
+0
+],
+[
+"echo aabb | tr -s ab",
+"ab\n",
+0
+],
+[
+"echo a1b2 | tr -d '0-9'",
+"ab\n",
+0
+],
+[
+"tee b.txt < a.txt",
+"hi\ntwo\n",
+0
+],
+[
+"ls nope 2> err.txt",
+"",
+1
+],
+[
+"cat err.txt",
+"ls: cannot access 'nope': No such file or directory\n",
+0
+],
+[
+"ls nope &> all.txt",
+"",
+1
+],
+[
+"cat all.txt",
+"ls: cannot access 'nope': No such file or directory\n",
+0
+],
+[
+"ls nope 2>&1 | wc -l",
+"1\n",
+0
+],
+[
+"echo x > /etc/hosts",
+"bash: /etc/hosts: Permission denied\n",
+1
+],
+[
+"sudo echo x > /etc/y",
+"bash: /etc/y: Permission denied\n",
+1
+],
+[
+"echo 1 > ship",
+"bash: ship: Is a directory\n",
+1
+]
+],
+[
+[
+"mkdir -p d/e/f",
+"",
+0
+],
+[
+"mkdir d",
+"mkdir: cannot create directory 'd': File exists\n",
+1
+],
+[
+"mkdir q/w",
+"mkdir: q/w: No such file or directory\n",
+1
+],
+[
+"touch d/x",
+"",
+0
+],
+[
+"cp d/x d/y",
+"",
+0
+],
+[
+"cp d dd",
+"cp: -r not specified; omitting directory 'd'\n",
+1
+],
+[
+"cp -r d dd",
+"",
+0
+],
+[
+"ls dd",
+"e\nx\ny\n",
+0
+],
+[
+"mv dd ee",
+"",
+0
+],
+[
+"ls ee",
+"e\nx\ny\n",
+0
+],
+[
+"rm d",
+"rm: cannot remove 'd': Is a directory\n",
+1
+],
+[
+"rm -r d",
+"",
+0
+],
+[
+"ls",
+"ee\nnotes.md\nship\n",
+0
+],
+[
+"rmdir ee",
+"rmdir: failed to remove 'ee': Directory not empty\n",
+1
+],
+[
+"rm -rf zzz",
+"",
+0
+],
+[
+"rm zzz",
+"rm: cannot remove 'zzz': No such file or directory\n",
+1
+],
+[
+"cp a.txt a.txt",
+"cp: a.txt: No such file or directory\n",
+1
+],
+[
+"mv a.txt /etc/",
+"mv: a.txt: No such file or directory\n",
+1
+],
+[
+"rm /",
+"rm: it is dangerous to operate recursively on '/'\n",
+1
+]
+],
+[
+[
+"chmod +x ship/deploy.sh",
+"",
+0
+],
+[
+"./ship/deploy.sh",
+"deploy started\ndeploy finished\n",
+0
+],
+[
+"ship/deploy.sh",
+"deploy started\ndeploy finished\n",
+0
+],
+[
+"chmod 600 notes.md",
+"",
+0
+],
+[
+"ls -l notes.md",
+"-rw------- 1 orion ship     104 Nov 21 10:00 notes.md\n",
+0
+],
+[
+"chmod u-w,go+r notes.md",
+"",
+0
+],
+[
+"ls -l notes.md",
+"-r--r--r-- 1 orion ship     104 Nov 21 10:00 notes.md\n",
+0
+],
+[
+"chmod zz notes.md",
+"chmod: invalid mode: 'zz'\n",
+1
+],
+[
+"chown root notes.md",
+"chown: changing ownership of 'notes.md': Operation not permitted\n",
+1
+],
+[
+"sudo chown root:root notes.md",
+"",
+0
+],
+[
+"ls -l notes.md",
+"-r--r--r-- 1 root root     104 Nov 21 10:00 notes.md\n",
+0
+],
+[
+"stat ship/crew.csv",
+"  File: /home/orion/ship/crew.csv\n  Size: 88\nAccess: (0644/-rw-r--r--)  Uid: orion  Gid: ship\n",
+0
+],
+[
+"chmod 000 a.txt",
+"chmod: a.txt: No such file or directory\n",
+1
+],
+[
+"cat a.txt",
+"cat: a.txt: No such file or directory\n",
+1
+]
+],
+[
+[
+"ps",
+"USER       PID  %CPU  %MEM  COMMAND\norion     1234   0.3   0.4  bash\n",
+0
+],
+[
+"ps aux",
+"USER       PID  %CPU  %MEM  COMMAND\nroot         1   0.0   0.1  /sbin/init\nroot       412   0.1   0.2  /usr/bin/dockerd\nroot       812   0.0   0.1  sshd\norion     1234   0.3   0.4  bash\norion     2048   1.2   2.1  python -m stamina\norion     3777  97.5   8.4  ./runaway --loop\n",
+0
+],
+[
+"pgrep -a python",
+"2048 python -m stamina\n",
+0
+],
+[
+"pgrep zzz",
+"",
+1
+],
+[
+"kill 3777",
+"",
+0
+],
+[
+"pgrep runaway",
+"3777\n",
+0
+],
+[
+"kill -9 3777",
+"",
+0
+],
+[
+"pgrep runaway",
+"",
+1
+],
+[
+"kill 1",
+"bash: kill: (1) - Operation not permitted\n",
+1
+],
+[
+"kill 99999",
+"bash: kill: (99999) - No such process\n",
+1
+],
+[
+"pkill python",
+"",
+0
+],
+[
+"pkill nothing",
+"",
+1
+],
+[
+"kill",
+"kill: usage: kill [-s sigspec | -n signum | -sigspec] pid ...\n",
+1
+]
+],
+[
+[
+"systemctl status orion",
+"● orion.service - Stamina orion module\n     Loaded: loaded (/etc/systemd/system/orion.service; enabled)\n     Active: active (running)\n",
+0
+],
+[
+"systemctl status radio",
+"○ radio.service - Stamina radio module\n     Loaded: loaded (/etc/systemd/system/radio.service; disabled)\n     Active: inactive (dead)\n",
+3
+],
+[
+"systemctl start radio",
+"Failed to start radio.service: Access denied (нужны права root: sudo)\n",
+1
+],
+[
+"sudo systemctl start radio",
+"",
+0
+],
+[
+"systemctl is-active radio",
+"active\n",
+0
+],
+[
+"sudo systemctl enable --now radio",
+"",
+0
+],
+[
+"systemctl is-enabled radio",
+"enabled\n",
+0
+],
+[
+"systemctl list-units",
+"UNIT              LOAD   ACTIVE   SUB\norion.service     loaded active   running\nbase.service      loaded active   running\nradio.service     loaded active   running\nsshd.service      loaded active   running\n",
+0
+],
+[
+"systemctl status zz",
+"Unit zz.service could not be found.\n",
+4
+],
+[
+"sudo systemctl stop base",
+"",
+0
+],
+[
+"systemctl daemon-reload",
+"",
+0
+],
+[
+"systemctl foo orion",
+"Unknown command verb foo.\n",
+1
+]
+],
+[
+[
+"journalctl -u orion -n 2",
+"Nov 21 10:00:12 ship orion[2048]: WARNING disk 78% used\nNov 21 10:01:00 ship orion[2048]: heartbeat ok\n",
+0
+],
+[
+"crontab -l",
+"no crontab for orion\n",
+0
+],
+[
+"echo '0 3 * * * /bin/x' | crontab -",
+"",
+0
+],
+[
+"crontab -l",
+"0 3 * * * /bin/x\n",
+0
+],
+[
+"echo 'bad' | crontab -",
+"crontab: ошибка в строке «bad»: нужно пять полей времени и команда\n",
+1
+],
+[
+"crontab -r",
+"",
+0
+],
+[
+"crontab -e",
+"Редактор crontab в тренажёре не открывается — ставьте задание строкой: echo \"...\" | crontab -\n",
+0
+]
+],
+[
+[
+"X=5",
+"",
+0
+],
+[
+"echo $X \"$X\" '$X' ${X}y",
+"5 5 $X 5y\n",
+0
+],
+[
+"export Y=7",
+"",
+0
+],
+[
+"env",
+"HOME=/home/orion\nUSER=orion\nPATH=/usr/local/bin:/usr/bin:/bin\nSHIP_MODE=patrol\nLOG_LEVEL=info\nY=7\n",
+0
+],
+[
+"echo $?",
+"0\n",
+0
+],
+[
+"false",
+"",
+1
+],
+[
+"echo $?",
+"1\n",
+0
+],
+[
+"unset X",
+"",
+0
+],
+[
+"echo [$X]",
+"[]\n",
+0
+],
+[
+"echo $HOME ~ ~/a",
+"/home/orion /home/orion /home/orion/a\n",
+0
+],
+[
+"echo $(ls ship | wc -l) files",
+"6 files\n",
+0
+],
+[
+"echo {a,b}.txt",
+"a.txt b.txt\n",
+0
+],
+[
+"echo *.md",
+"notes.md\n",
+0
+],
+[
+"echo ship/*.csv",
+"ship/crew.csv\n",
+0
+],
+[
+"echo \"a  b\"   c",
+"a  b c\n",
+0
+],
+[
+"echo a\\ b # c",
+"a b\n",
+0
+]
+],
+[
+[
+"for f in 1 2 3; do echo n$f; done",
+"n1\nn2\nn3\n",
+0
+],
+[
+"for f in ship/logs/*.log; do grep -c ERROR $f; done | sort",
+"0\n1\n2\n",
+0
+],
+[
+"if grep -q ERROR ship/logs/base.log; then echo yes; else echo no; fi",
+"yes\n",
+0
+],
+[
+"if false; then echo a; else echo b; fi",
+"b\n",
+0
+],
+[
+"if [ -f notes.md ]; then echo is; fi",
+"is\n",
+0
+],
+[
+"[ 3 -gt 2 ] && echo gt || echo le",
+"gt\n",
+0
+],
+[
+"test -d ship",
+"",
+0
+],
+[
+" echo $?",
+"0\n",
+0
+],
+[
+"[ a = b ]",
+"",
+1
+],
+[
+"[ x -gt 1 ]",
+"bash: [: x -gt 1: неверное сравнение\n",
+2
+]
+],
+[
+[
+"true && echo ok",
+"ok\n",
+0
+],
+[
+"false || echo alt",
+"alt\n",
+0
+],
+[
+"false && echo no",
+"",
+1
+],
+[
+"cd /tmp && pwd",
+"/tmp\n",
+0
+],
+[
+"cd -",
+"",
+0
+],
+[
+"cd nope",
+"bash: cd: nope: No such file or directory\n",
+1
+],
+[
+"cd notes.md",
+"bash: cd: notes.md: Not a directory\n",
+1
+],
+[
+"cd",
+"",
+0
+],
+[
+"&& ls",
+"bash: syntax error near unexpected token `&&'\n",
+2
+],
+[
+"ls |",
+"bash: syntax error near unexpected token `|'\n",
+2
+],
+[
+"echo \"abc;echo >;zzz;/bin/zz;ship",
+"bash: не закрыта кавычка \"\n",
+2
+]
+],
+[
+[
+"find . -name '*.log'",
+"./ship/access.log\n./ship/logs/base.log\n./ship/logs/lab.log\n./ship/logs/radio.log\n",
+0
+],
+[
+"find ship -type d",
+"ship\nship/data\nship/logs\n",
+0
+],
+[
+"find /var/log -name '*.log' -size -1k",
+"/var/log/app.log\n/var/log/auth.log\n/var/log/bootstrap.log\n",
+0
+],
+[
+"find . -empty",
+"./ship/data\n",
+0
+],
+[
+"find ship -name '*.log' -exec grep -c ok {} \\;",
+"0\n1\n2\n2\n",
+0
+],
+[
+"find ship -maxdepth 1 -type f",
+"ship/access.log\nship/config.yml\nship/crew.csv\nship/deploy.sh\n",
+0
+],
+[
+"find . -zz",
+"find: unknown predicate `-zz'\n",
+1
+],
+[
+"find ship/logs -name 'lab*' -delete",
+"",
+0
+],
+[
+"ls ship/logs",
+"base.log\nradio.log\n",
+0
+],
+[
+"find . -iname 'NOTES*'",
+"./notes.md\n",
+0
+],
+[
+"find . -perm 644 -name '*.md'",
+"./notes.md\n",
+0
+]
+],
+[
+[
+"tar -czf s.tgz ship",
+"",
+0
+],
+[
+"tar -tf s.tgz",
+"ship\nship/access.log\nship/config.yml\nship/crew.csv\nship/data\nship/deploy.sh\nship/logs\nship/logs/base.log\nship/logs/lab.log\nship/logs/radio.log\n",
+0
+],
+[
+"mkdir out",
+"",
+0
+],
+[
+"tar -xzf s.tgz -C out",
+"",
+0
+],
+[
+"ls -R out",
+"ship\n",
+0
+],
+[
+"ls out/ship",
+"access.log\nconfig.yml\ncrew.csv\ndata\ndeploy.sh\nlogs\n",
+0
+],
+[
+"tar xf s.tgz -C nope",
+"tar: nope: Cannot open: No such file or directory\n",
+2
+],
+[
+"tar -c",
+"tar: нужен режим (-c создать, -x распаковать, -t показать) и имя архива -f\n",
+2
+],
+[
+"du -h ship",
+"40K\tship\n",
+0
+],
+[
+"du ship",
+"40\tship\n",
+0
+],
+[
+"diff ship/logs/lab.log ship/logs/base.log",
+"> ERROR disk\n> ERROR disk\n",
+1
+],
+[
+"diff notes.md notes.md",
+"",
+0
+]
+],
+[
+[
+"echo ship | xargs ls",
+"access.log\nconfig.yml\ncrew.csv\ndata\ndeploy.sh\nlogs\n",
+0
+],
+[
+"ls ship/logs | xargs -n echo",
+"bash: -n: command not found\n",
+127
+],
+[
+"which ls zzz",
+"/usr/bin/ls\n",
+1
+],
+[
+"which grep",
+"/usr/bin/grep\n",
+0
+],
+[
+"man ls",
+"NAME\n    ls — справка в тренажёре не открывается,\n    смотрите учебник F2.\n",
+0
+],
+[
+"history",
+"    1  echo ship | xargs ls\n    2  ls ship/logs | xargs -n echo\n    3  which ls zzz\n    4  which grep\n    5  man ls\n    6  history\n",
+0
+],
+[
+"sudo whoami",
+"root\n",
+0
+],
+[
+"whoami",
+"orion\n",
+0
+],
+[
+"id",
+"uid=1000(orion) gid=1000(ship) groups=1000(ship),4(adm),27(sudo),999(docker)\n",
+0
+],
+[
+"sudo id",
+"uid=0(root) gid=0(root) groups=0(root)\n",
+0
+],
+[
+"hostname",
+"ship\n",
+0
+],
+[
+"uname -a",
+"Linux ship 6.8.0-orbital #1 SMP PREEMPT_DYNAMIC x86_64 GNU/Linux\n",
+0
+],
+[
+"uptime",
+" 10:01:12 up 14 days,  3:22,  1 user,  load average: 0.14, 0.09, 0.08\n",
+0
+],
+[
+"date",
+"Sat Nov 21 10:01:12 UTC 2026\n",
+0
+],
+[
+"df -h",
+"Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1       120G   78G   32G  71% /\n/dev/sdb1       480G  374G   82G  83% /var/lib/docker\n",
+0
+],
+[
+"free -h",
+"               total        used        free\nMem:            15Gi        7,1Gi       4,2Gi\nSwap:          2,0Gi          0B       2,0Gi\n",
+0
+],
+[
+"ss -tulpn",
+"State   Recv-Q  Local Address:Port  Peer Address:Port  Process\nLISTEN  0       128    0.0.0.0:8080           0.0.0.0:*      users:((\"python\",pid=2048))\nLISTEN  0       128    0.0.0.0:22             0.0.0.0:*      users:((\"sshd\",pid=812))\n",
+0
+],
+[
+"ping -c 2 vega",
+"PING vega 56(84) bytes of data.\n64 bytes from vega: icmp_seq=1 ttl=117 time=12.4 ms\n64 bytes from vega: icmp_seq=2 ttl=117 time=11.9 ms\n--- 4 packets transmitted, 4 received, 0% packet loss ---\n",
+0
+],
+[
+"curl http://x",
+"hello from ship/lab\n",
+0
+],
+[
+"ssh vega",
+"Welcome to StaminaOS 3.9 (orbital) — vega\nLast login: Sat Nov 21 09:12:44 from 10.0.0.5\n",
+0
+],
+[
+"apt update",
+"All packages are up to date.\n",
+0
+],
+[
+"sudo apt install htop",
+"Reading package lists... Done\nSetting up htop ...\nhtop is already the newest version.\n",
+0
+],
+[
+"vim a",
+"Редактор в тренажёре не запускается — читайте файл через cat.\n",
+0
+],
+[
+"sleep 1",
+"",
+0
+],
+[
+"ip a",
+"2: eth0: <BROADCAST,MULTICAST,UP,LOWER_UP> mtu 1500\n    inet 10.0.0.5/24 brd 10.0.0.255 scope global eth0\n",
+0
+],
+[
+"bash -c 'echo in'",
+"in\n",
+0
+],
+[
+"sh ship/deploy.sh",
+"deploy started\ndeploy finished\n",
+0
+],
+[
+"source ship/deploy.sh",
+"deploy started\ndeploy finished\n",
+0
+],
+[
+"less notes.md",
+"# Заметки\n- проверить радио\n- TODO: обновить карту\n- TODO: бэкап\n",
+0
+],
+[
+"top",
+"top - 10:01:12 up 14 days,  load average: 0.14, 0.09, 0.08\nTasks: 118 total,   1 running, 117 sleeping\nPID USER      %CPU  %MEM  COMMAND\n2048 orion      1.2   2.1  python -m stamina\n",
+0
+]
+],
+[
+[
+"A=$(cat ship/crew.csv | grep captain | wc -l)",
+"",
+0
+],
+[
+"echo \"captains: $A\"",
+"captains: 2\n",
+0
+],
+[
+"echo $(echo $(echo deep))",
+"deep\n",
+0
+],
+[
+"echo 'it'\"'\"'s'",
+"it's\n",
+0
+],
+[
+"ls -l | grep '^d'",
+"drwxr-xr-x 1 orion ship    4096 Nov 21 10:00 ship\n",
+0
+],
+[
+"cat notes.md | grep TODO > t.txt",
+"",
+0
+],
+[
+" wc -l < t.txt",
+"2\n",
+0
+],
+[
+"echo a | cat - ",
+"a\n",
+0
+],
+[
+"cat",
+"cat: ждёт ввод с клавиатуры — укажи файл или подай данные через |\n",
+1
+],
+[
+"grep a",
+"grep: ждёт ввод с клавиатуры — укажи файл или подай данные через |\n",
+1
+],
+[
+"sort",
+"sort: ждёт ввод с клавиатуры — укажи файл или подай данные через |\n",
+1
+],
+[
+"echo x | sudo tee /etc/zz",
+"x\n",
+0
+],
+[
+"ls -l /etc/zz",
+"-rw-r--r-- 1 root root       2 Nov 21 10:00 /etc/zz\n",
+0
+]
+]
+]

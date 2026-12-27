@@ -247,7 +247,7 @@ func (d *DB) SessionAlive(ctx context.Context, sid string, now time.Time) bool {
 	if expires.Valid && !ParseStamp(expires.String).After(now) {
 		return false
 	}
-	if !seen.Valid || now.Sub(ParseStamp(seen.String)) > time.Hour {
+	if !seen.Valid || now.Sub(ParseStamp(seen.String)) > 2*time.Minute { // чаще, чем окно «в сети»
 		_, _ = d.SQL.ExecContext(ctx, `UPDATE account_sessions SET last_seen_at=? WHERE sid=?`, Stamp(now), sid)
 	}
 	return true
