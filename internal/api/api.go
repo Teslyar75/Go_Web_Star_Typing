@@ -41,6 +41,9 @@ func New(db *store.DB, secret []byte, public bool) *API {
 // Handles — этот путь обслуживает чистый Go (strangler fig).
 func Handles(method, p string) bool {
 	p = path.Clean("/" + p)
+	if rt, _ := findRoute(method, p); rt != nil {
+		return true
+	}
 	switch {
 	case under(p, "/api/pilots"):
 		return true
@@ -74,6 +77,10 @@ func under(p string, prefixes ...string) bool {
 
 func (a *API) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	p := path.Clean("/" + r.URL.Path)
+	if rt, params := findRoute(r.Method, p); rt != nil {
+		a.serveRoute(w, r, rt, params)
+		return
+	}
 	switch {
 	case p == "/api/health":
 		writeJSON(w, http.StatusOK, map[string]bool{"ok": true})
@@ -123,31 +130,32 @@ func clearCookie(w http.ResponseWriter) {
 }
 
 func (a *API) optionalPilot(r *http.Request) (*store.Pilot, error) {
-	now := time.Now()
-	var token string
-	if c, err := r.Cookie(authjwt.Cookie); err == nil {
-		token = c.Value
-	}
-	if token == "" {
-		if t, ok := strings.CutPrefix(r.Header.Get("Authorization"), "Bearer "); ok {
-			token = strings.TrimSpace(t)
+	if c, err := r.Cookie(authjwt.Cookie); err == nil && c.Value != "" {
+		if p := a.resolve(r, c.Value); p != nil {
+			return p, nil
 		}
 	}
-	if token == "" {
-		return nil, nil
+	scheme, token, _ := strings.Cut(r.Header.Get("Authorization"), " ")
+	if strings.EqualFold(scheme, "bearer") && strings.TrimSpace(token) != "" {
+		return a.resolve(r, strings.TrimSpace(token)), nil
 	}
+	return nil, nil
+}
+
+func (a *API) resolve(r *http.Request, token string) *store.Pilot {
+	now := time.Now()
 	claims, ok := authjwt.Parse(token, a.Secret, now)
 	if !ok {
-		return nil, nil
+		return nil
 	}
 	p, err := a.DB.PilotByID(r.Context(), claims.PilotID)
-	if err != nil {
-		return nil, nil
+	if err != nil || claims.Epoch != p.AuthEpoch {
+		return nil
 	}
-	if claims.Epoch != p.AuthEpoch {
-		return nil, nil
+	if claims.SID != "" && !a.DB.SessionAlive(r.Context(), claims.SID, now) {
+		return nil
 	}
-	return p, nil
+	return p
 }
 
 func (a *API) requirePilot(w http.ResponseWriter, r *http.Request) *store.Pilot {

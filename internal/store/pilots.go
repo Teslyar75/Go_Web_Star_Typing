@@ -64,8 +64,8 @@ func (d *DB) CountPilots(ctx context.Context) (int, error) {
 func (d *DB) CreatePilot(ctx context.Context, p *Pilot) error {
 	res, err := d.SQL.ExecContext(ctx, `
 		INSERT INTO pilots(callsign, display_name, pin_hash, accent, skin, xp, avatar_data, is_guest, is_teacher,
-			learning_language, interface_language, city, in_rating, auth_epoch)
-		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+			learning_language, interface_language, city, in_rating, auth_epoch, github_login, github_ok, github_checked)
+		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,'',0,0)`,
 		p.Callsign, p.DisplayName, p.PINHash, p.Accent, p.Skin, p.XP, p.AvatarData, boolInt(p.IsGuest), boolInt(p.IsTeacher),
 		p.LearningLanguage, nullDefault(p.InterfaceLanguage, "uk"), p.City, boolInt(p.InRating), p.AuthEpoch)
 	if err != nil {
@@ -134,11 +134,17 @@ func (d *DB) DeletePilot(ctx context.Context, id int64) error {
 		return err
 	}
 	defer tx.Rollback()
-	for _, q := range []string{
-		`DELETE FROM typing_sessions WHERE pilot_id=?`,
-		`DELETE FROM pilot_texts WHERE pilot_id=?`,
-		`DELETE FROM pilots WHERE id=?`,
-	} {
+	// Номер стёртого пилота может достаться новому: стираем все его строки.
+	tables, err := pilotTables(ctx, tx)
+	if err != nil {
+		return err
+	}
+	qs := []string{`DELETE FROM english_list_items WHERE list_id IN (SELECT id FROM english_lists WHERE pilot_id=?)`}
+	for _, t := range tables {
+		qs = append(qs, `DELETE FROM "`+t+`" WHERE pilot_id=?`)
+	}
+	qs = append(qs, `DELETE FROM pilots WHERE id=?`)
+	for _, q := range qs {
 		if _, err := tx.ExecContext(ctx, q, id); err != nil {
 			return err
 		}
@@ -205,4 +211,22 @@ func nullDefault(s, def string) string {
 		return def
 	}
 	return s
+}
+
+func pilotTables(ctx context.Context, tx *sql.Tx) ([]string, error) {
+	rows, err := tx.QueryContext(ctx, `SELECT m.name FROM sqlite_master m, pragma_table_info(m.name) c
+		WHERE m.type='table' AND c.name='pilot_id'`)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+	var out []string
+	for rows.Next() {
+		var n string
+		if err := rows.Scan(&n); err != nil {
+			return nil, err
+		}
+		out = append(out, n)
+	}
+	return out, rows.Err()
 }

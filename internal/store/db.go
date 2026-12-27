@@ -4,10 +4,12 @@ package store
 import (
 	"context"
 	"database/sql"
+	_ "embed"
 	"fmt"
 	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	_ "modernc.org/sqlite"
@@ -24,7 +26,7 @@ func Open(path string) (*DB, error) {
 		return nil, err
 	}
 	u := url.URL{Scheme: "file", Opaque: (&url.URL{Path: filepath.ToSlash(path)}).EscapedPath()}
-	q := url.Values{"_pragma": {"busy_timeout(30000)", "foreign_keys(1)", "journal_mode(WAL)"}}
+	q := url.Values{"_pragma": {"busy_timeout(30000)", "journal_mode(WAL)"}}
 	u.RawQuery = q.Encode()
 	sqlDB, err := sql.Open("sqlite", u.String())
 	if err != nil {
@@ -138,7 +140,6 @@ func (d *DB) Migrate(ctx context.Context) error {
 		)`,
 		`CREATE INDEX IF NOT EXISTS ix_typing_sessions_pilot ON typing_sessions(pilot_id)`,
 		`CREATE INDEX IF NOT EXISTS ix_pilot_texts_pilot ON pilot_texts(pilot_id)`,
-		`CREATE INDEX IF NOT EXISTS ix_texts_owner ON texts(owner_id)`,
 	}
 	for _, s := range stmts {
 		if _, err := d.SQL.ExecContext(ctx, s); err != nil {
@@ -162,9 +163,26 @@ func (d *DB) Migrate(ctx context.Context) error {
 		{"texts", "is_public", "BOOLEAN DEFAULT 0"},
 		{"texts", "owner_id", "INTEGER DEFAULT 0"},
 	}
+	var indexes []string
+	for _, line := range strings.Split(strings.TrimSpace(schema), "\n") {
+		if strings.HasPrefix(line, "CREATE TABLE") {
+			if _, err := d.SQL.ExecContext(ctx, line); err != nil {
+				return fmt.Errorf("migrate: %w", err)
+			}
+			continue
+		}
+		indexes = append(indexes, line)
+	}
+	cols = append(cols, extraColumns...)
 	for _, c := range cols {
 		if err := addColumn(ctx, d.SQL, c.table, c.col, c.def); err != nil {
 			return err
+		}
+	}
+	indexes = append(indexes, `CREATE INDEX IF NOT EXISTS ix_texts_owner ON texts(owner_id)`)
+	for _, line := range indexes {
+		if _, err := d.SQL.ExecContext(ctx, line); err != nil {
+			return fmt.Errorf("migrate index: %w", err)
 		}
 	}
 	// Старые приватные тексты без владельца: берём первого с полки.
@@ -184,6 +202,7 @@ func addColumn(ctx context.Context, db *sql.DB, table, col, def string) error {
 		return err
 	}
 	defer rows.Close()
+	found := false
 	for rows.Next() {
 		var cid int
 		var name, ctype string
@@ -193,9 +212,56 @@ func addColumn(ctx context.Context, db *sql.DB, table, col, def string) error {
 			return err
 		}
 		if name == col {
-			return nil
+			found = true
 		}
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	rows.Close()
+	if found {
+		return nil
 	}
 	_, err = db.ExecContext(ctx, fmt.Sprintf("ALTER TABLE %s ADD COLUMN %s %s", table, col, def))
 	return err
+}
+
+// schema — таблицы Stage 2–3 в том же виде, что создаёт SQLAlchemy эталона.
+//
+//go:embed schema.sql
+var schema string
+
+var extraColumns = []struct{ table, col, def string }{
+	{"card_progress", "bin", "VARCHAR(32) DEFAULT 'inbox'"},
+	{"card_progress", "english_xp", "INTEGER DEFAULT 0"},
+	{"vocab_words", "slug", "VARCHAR(80) DEFAULT ''"},
+	{"vocab_words", "rank", "INTEGER DEFAULT 0"},
+	{"vocab_words", "meta", "TEXT DEFAULT ''"},
+	{"card_progress", "known", "INTEGER DEFAULT 0"},
+	{"card_progress", "my_tr", "VARCHAR(256) DEFAULT ''"},
+	{"card_progress", "mark", "VARCHAR(16) DEFAULT ''"},
+	{"card_progress", "returned_at", "BIGINT DEFAULT 0"},
+	{"language_word_progress", "mark", "VARCHAR(16) DEFAULT ''"},
+	{"language_word_progress", "returned_at", "BIGINT DEFAULT 0"},
+	{"verb_marks", "returned_at", "BIGINT DEFAULT 0"},
+	{"card_progress", "wh_state", "VARCHAR(16) DEFAULT ''"},
+	{"card_progress", "wh_runs", "INTEGER DEFAULT 0"},
+	{"card_progress", "wh_goal", "INTEGER DEFAULT 2"},
+	{"card_progress", "wh_stars", "INTEGER DEFAULT 0"},
+	{"card_progress", "wh_run", "TEXT DEFAULT ''"},
+	{"card_progress", "wh_avg", "FLOAT DEFAULT 0"},
+	{"card_progress", "wh_q", "TEXT DEFAULT ''"},
+	{"practice_tasks", "items", "TEXT DEFAULT '[]'"},
+	{"practice_reps", "item_key", "VARCHAR(48) DEFAULT ''"},
+	{"practice_reps", "checked", "INTEGER DEFAULT 0"},
+	{"practice_reps", "misses", "INTEGER DEFAULT 0"},
+	{"practice_reps", "streak", "INTEGER DEFAULT 0"},
+	{"practice_tasks", "lang", "VARCHAR(8) DEFAULT 'en'"},
+	{"practice_tasks", "group_id", "INTEGER DEFAULT 0"},
+	{"practice_tasks", "batch", "VARCHAR(32) DEFAULT ''"},
+	{"practice_tasks", "kind", "VARCHAR(12) DEFAULT 'homework'"},
+	{"practice_tasks", "review", "VARCHAR(12) DEFAULT ''"},
+	{"practice_tasks", "review_note", "VARCHAR(400) DEFAULT ''"},
+	{"practice_task_events", "done_at", "TIMESTAMP"},
+	{"practice_task_events", "day", "VARCHAR(10) DEFAULT ''"},
 }
