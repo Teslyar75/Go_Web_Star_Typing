@@ -13,7 +13,7 @@
 | [Wed_Star_Typing_Version](https://github.com/Teslyar75/Wed_Star_Typing_Version) | Текущий Python/React эталон контрактов API. |
 | [My_Stamina](https://github.com/Teslyar75/My_Stamina) | Десктопный Python-эталон (PIN, словари, языки). |
 
-Пока три Go-продукта пустые — **источник правды по ядру Stage 1–3 — этот репозиторий**. Позже пакеты ядра выносятся без ломки контрактов.
+Пока три Go-продукта пустые — **источник правды по ядру Stage 1–6 — этот репозиторий**. Позже пакеты ядра выносятся без ломки контрактов.
 
 ```
                     ┌─────────────────────────────┐
@@ -81,6 +81,40 @@
 - Группы учителя пока не перенесены, и назначить задание ученику группы можно только при наличии этих таблиц в базе.
 - Ошибки валидации 422 возвращают строку в поле `detail`.
 
+## Stage 4 — скорочтение и читалка ✅
+
+| Область | Маршруты |
+|---|---|
+| Результаты скорочтения | `POST/GET /api/speedread/results` |
+| Перевод слов / кадров | `GET /api/reader/word-tr`, `POST /api/reader/word-tr-batch` |
+| Двуязычный просмотр | `GET /api/reader/{text_id}/bilingual` |
+| Фоновый перевод сегментов | `POST /api/reader/translate`, `GET /api/reader/translate/status` |
+
+Результаты скорочтения пишутся в `speed_results` с изоляцией по `pilot_id` и дают XP (+3 для `rsvp`, +2 иначе). Читалка использует `translations` и ACL текстов (`CanRead` / `CanWrite`); позиция чтения уже в `/api/library/{text_id}/position` (Stage 1).
+
+## Stage 5 — радиорубка ✅
+
+| Область | Маршруты |
+|---|---|
+| Now playing (ICY) | `GET /api/radio/nowplaying` |
+| Каталог станций | `GET /api/radio/stations/top`, `/stations/search` |
+| Метаданные | `GET /api/radio/meta/countries`, `/languages`, `/tags` |
+| Избранное пилота | `GET/PUT /api/radio/favs` |
+
+Избранное хранится в `pilot_radio_favs` (до 40 станций, полная замена списка). Внешние запросы к Radio Browser и ICY идут с таймаутами; ICY защищён от SSRF (`host_is_public`). Префикс `/api/radio` помечен как long в `gate`.
+
+## Stage 6 — отдых, IT-тренажёры, лаборатория, терраформер ✅
+
+| Область | Маршруты |
+|---|---|
+| Терминал Linux/Docker/PowerShell | `GET/POST /api/lounge/terminal/{kind}/state\|reference\|exec\|reset` |
+| Лаборатория | `GET /api/lab/visual`, `/fragment`, `/neighborhood`, `/meta`; snapshot + NDJSON stream |
+| Терраформер | `GET /api/terraformer`, `PUT /blueprint`, `PUT /choice` |
+
+Симуляторы терминала живут в `internal/term` (без CGO). Прогресс — `terminal_progress` с `owner_key` (`pilot:{id}` / `guest`). Лаборатория строит граф из уже перенесённых таблиц пилота. Терраформер хранит чертёж и выбор робота в `terraformer_state` / `terraformer_archive`.
+
+Полный список маршрутов Stage 4–6 проверяет тест `TestStage46Coverage`.
+
 ## Как запускать
 
 ### Веб (с Python, как раньше + ядро Go)
@@ -92,7 +126,7 @@ go run ./cmd/startyping serve
 
 Перенесённые адреса обслуживает Go; остальные — процессы Python.
 
-### Веб / локально без Python (Stage 1–3)
+### Веб / локально без Python (Stage 1–6)
 
 ```bash
 PURE_GO=1 go run ./cmd/startyping serve
@@ -134,9 +168,9 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o dist/startyping.exe ./cmd/st
 | **1** ✅ | Пилоты, печать, тексты/полка | `/api/pilots`, `/api/sessions`, `/api/texts`, `/api/library` | выполнено |
 | **2** ✅ | Журнал, миссии, портал, прогресс тренажёров | `/api/journal`, `/api/missions`, `/api/portal`, `/api/lounge/trainers`, `/api/lounge/scores`, `/api/achievements`, импорт `/api/texts` | выполнено |
 | **3** ✅ | Языки EN/DE/FR/ES/IT + путь | `/api/languages/*`, `/api/english/*`, `/api/languages/{code}/path`, `/api/integration/*`, `/mobile-module/` | выполнено; точка входа **MyLingoStar** |
-| **4** | Скорочтение / читалка | `/api/speedread`, `/api/reader` | |
-| **5** | Радио | `/api/radio` | долгие внешние запросы уже помечены в gate |
-| **6** | Отдых / IT / Терраформер | `/api/lounge/terminal`, `/api/lab`, `/api/terraformer` | |
+| **4** ✅ | Скорочтение / читалка | `/api/speedread`, `/api/reader` | выполнено |
+| **5** ✅ | Радио | `/api/radio` | выполнено; long в gate |
+| **6** ✅ | Отдых / IT / Терраформер | `/api/lounge/terminal`, `/api/lab`, `/api/terraformer` | выполнено |
 | **7** | Документы и слайды | `/api/docs`, `/api/slides` | квота уже считает эти таблицы |
 | **8** | Орион / Эфир (comm) | `/api/orion`, `/api/comm` | |
 | **9** | Каталог, импорт, TTS, аккаунты v1, учитель | `/api/catalog`, `/api/import`, `/api/tts`, `/api/v1`, `/api/teacher` | |
@@ -161,7 +195,7 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o dist/startyping.exe ./cmd/st
 
 | | `PURE_GO=0` (по умолчанию) | `PURE_GO=1` / `startyping desktop` |
 |---|---|---|
-| Stage 1–3 API | Go | Go |
+| Stage 1–6 API | Go | Go |
 | Остальной `/api` | Python workers | HTTP 501 `not_migrated` |
 | Статика | `WEB_DIR/frontend/dist` | dist или встроенная заглушка |
 | БД | та же `star_typing.db` | та же |
