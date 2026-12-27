@@ -145,7 +145,7 @@ func TestGuestLoginAndUnmigrated(t *testing.T) {
 	if call(h, "GET", "/healthz", "").Code != 200 {
 		t.Fatal("healthz")
 	}
-	if w := call(h, "GET", "/api/radio/stations", ""); w.Code != 501 {
+	if w := call(h, "GET", "/api/orion/ping", ""); w.Code != 501 {
 		t.Fatalf("want 501, got %d %s", w.Code, w.Body.String())
 	}
 }
@@ -192,7 +192,7 @@ func TestHandlesMatcher(t *testing.T) {
 			t.Fatal(p)
 		}
 	}
-	if api.Handles(http.MethodGet, "/api/radio") {
-		t.Fatal("radio not migrated")
+	if !api.Handles(http.MethodGet, "/api/radio/favs") {
+		t.Fatal("radio favs should be migrated")
 	}
 }

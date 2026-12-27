@@ -2,7 +2,7 @@
 
 ```
 посетитель ──HTTPS──> Go (cmd/startyping) ──┬── файлы сайта (frontend/dist)
-                                            ├── /api/* Stage 1–3 ──> чистый Go (internal/api + store)
+                                            ├── /api/* Stage 1–6 ──> чистый Go (internal/api + store)
                                             └── /api/* остальное ──> Python 0…N-1 (если не PURE_GO)
                                                  Go ──(квота, копии)──────────────────┘ SQLite
 ```
@@ -14,7 +14,8 @@
 |---|---|
 | `cmd/startyping` | `serve` / `desktop`, HTTPS, замок папки данных |
 | `internal/config` | `startyping.env`; `PURE_GO`, `DESKTOP_DATA_DIR` |
-| `internal/api` | API Stage 1–3 на чистом Go (пилоты, печать, тексты, журнал, миссии, языки) |
+| `internal/api` | API Stage 1–6 на чистом Go (пилоты, печать, тексты, языки, скорочтение, радио, терминал, lab, terraformer) |
+| `internal/term` | Симуляторы Linux/Docker/PowerShell для `/api/lounge/terminal` |
 | `internal/store` | SQLite + безопасные миграции (`texts.owner_id`) |
 | `internal/authjwt` | JWT HS256 и PIN (bcrypt / desktop pbkdf2), как у Python |
 | `internal/textproc` | подготовка текста к набору, сегментация, чтение книг и PDF |
@@ -54,7 +55,7 @@
 ## Процессы
 
 При `PURE_GO=1` Python не запускается. Иначе процесс 0 создаёт таблицы Python-слоя и досеивает словарь; Go-ядро
-само создаёт/дополняет таблицы Stage 1–3 при старте (`store.Migrate`).
+само создаёт/дополняет таблицы Stage 1–6 при старте (`store.Migrate`).
 
 ## Данные
 

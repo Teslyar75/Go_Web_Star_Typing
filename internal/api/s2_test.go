@@ -239,7 +239,7 @@ func TestS2LoungeScores(t *testing.T) {
 	}
 	s2Eq(t, a.obj("GET", "/api/sessions/summary", nil)["xp"], 4)
 	s2Eq(t, b.obj("GET", "/api/sessions/summary", nil)["xp"], 0)
-	if api.Handles("GET", "/api/lounge/terminal/linux/state") {
-		t.Fatal("terminal routes must stay alone")
+	if !api.Handles("GET", "/api/lounge/terminal/linux/state") {
+		t.Fatal("terminal routes should be handled in Go (Stage 6)")
 	}
 }

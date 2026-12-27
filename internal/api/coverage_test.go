@@ -199,7 +199,52 @@ func TestStage23Coverage(t *testing.T) {
 			t.Errorf("not handled: %s", line)
 		}
 	}
-	if api.Handles("GET", "/api/lounge/terminal/x/state") {
-		t.Error("terminal belongs to Stage 6")
+}
+
+const stage46Routes = `POST /api/speedread/results
+GET /api/speedread/results
+GET /api/reader/word-tr
+POST /api/reader/word-tr-batch
+POST /api/reader/translate
+GET /api/reader/translate/status
+GET /api/reader/{text_id}/bilingual
+GET /api/radio/nowplaying
+GET /api/radio/stations/top
+GET /api/radio/stations/search
+GET /api/radio/meta/countries
+GET /api/radio/meta/languages
+GET /api/radio/meta/tags
+GET /api/radio/favs
+PUT /api/radio/favs
+GET /api/lounge/terminal/{kind}/state
+GET /api/lounge/terminal/{kind}/reference
+POST /api/lounge/terminal/{kind}/exec
+POST /api/lounge/terminal/{kind}/reset
+GET /api/lab/visual
+GET /api/lab/fragment
+GET /api/lab/neighborhood
+POST /api/lab/snapshot
+GET /api/lab/snapshot/{token}
+DELETE /api/lab/snapshot/{token}
+GET /api/lab/snapshot-stream
+GET /api/lab/meta
+GET /api/terraformer
+PUT /api/terraformer/blueprint
+PUT /api/terraformer/choice`
+
+func TestStage46Coverage(t *testing.T) {
+	param := regexp.MustCompile(`\{[^}]+\}`)
+	for _, line := range strings.Split(stage46Routes, "\n") {
+		method, path, _ := strings.Cut(line, " ")
+		sample := path
+		switch {
+		case strings.Contains(path, "{kind}"):
+			sample = param.ReplaceAllString(path, "linux")
+		default:
+			sample = param.ReplaceAllString(path, "1")
+		}
+		if !api.Handles(method, sample) {
+			t.Errorf("not handled: %s", line)
+		}
 	}
 }
