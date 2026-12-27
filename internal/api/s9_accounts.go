@@ -42,6 +42,7 @@ func init() {
 	on("POST", "/api/v1/auth/password", s9AuthPassword)
 	on("GET", "/api/v1/me/summary", s9MeSummary)
 	on("GET", "/api/v1/leaderboard", s9Leaderboard)
+	on("GET", "/api/v1/accounts/count", s9AccountsCount)
 	on("GET", "/api/v1/github", s9GithubState)
 	on("POST", "/api/v1/github/start", s9GithubStart)
 	on("POST", "/api/v1/github/finish", s9GithubFinish)
@@ -1066,4 +1067,22 @@ func s9GithubUnlink(c *ctx) (any, error) {
 	_ = c.exec(`UPDATE pilots SET github_login='', github_ok=0 WHERE id=?`, p.ID)
 	_ = c.exec(`DELETE FROM github_logins WHERE pilot_id=?`, p.ID)
 	return c.githubState()
+}
+
+// s9AccountsCount — счётчик в окне входа: всего с аккаунтом и сейчас в сети. Только числа, вход не нужен.
+func s9AccountsCount(c *ctx) (any, error) {
+	if !orionRateOK("count:"+c.client(), 60, time.Minute) {
+		return nil, herr(429, "rate_limited")
+	}
+	const alive = ` FROM accounts a WHERE a.deleted_at IS NULL AND a.is_guest=0`
+	all, err := c.count(`SELECT COUNT(*)` + alive)
+	if err != nil {
+		return nil, err
+	}
+	online, err := c.count(`SELECT COUNT(*)`+alive+` AND EXISTS(SELECT 1 FROM account_sessions s WHERE s.account_id=a.id AND s.revoked_at IS NULL AND s.last_seen_at>=?)`,
+		store.Stamp(time.Now().Add(-5*time.Minute)))
+	if err != nil {
+		return nil, err
+	}
+	return M{"accounts": all, "online": online}, nil
 }

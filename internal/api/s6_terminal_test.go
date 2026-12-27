@@ -27,9 +27,10 @@ func TestTerminalGuestState(t *testing.T) {
 func TestTerminalPilotsIsolated(t *testing.T) {
 	h := setup(t)
 	a, b := pilot(t, h, "TermA"), pilot(t, h, "TermB")
-	r1 := a.obj("POST", "/api/lounge/terminal/linux/exec", J{"cmd": "id", "mission_id": "mission_1"})
-	if r1["solved"] != true {
-		t.Fatal(r1)
+	a.obj("POST", "/api/lounge/terminal/linux/mission", J{"mission_id": "mission_1"})
+	var r1 map[string]any
+	for _, cmd := range termAnswer(t, "linux", "mission_1") {
+		r1 = a.obj("POST", "/api/lounge/terminal/linux/exec", J{"cmd": cmd, "mission_id": "mission_1"})
 	}
 	if len(s2L(r1["completed_ids"])) != 1 {
 		t.Fatal(r1)

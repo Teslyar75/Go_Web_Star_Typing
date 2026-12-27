@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/content"
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/mylingo"
 )
 
 type tcWord struct {
@@ -232,6 +233,82 @@ func (c *ctx) tcPlugin(code string) (*tcData, error) {
 	return d, nil
 }
 
+// next — номер первого непройденного урока.
+func (p *pathPilot) next(ls []mylingo.Lesson) int {
+	infos := make([]mylingo.Info, len(ls))
+	for i, l := range ls {
+		infos[i] = p.view.Lesson(l)
+	}
+	return mylingo.NextOf(infos)
+}
+
+// tcLesson — урок «Пути», на котором стоит пилот, и его слова с примерами.
+// Место в «Пути» браузер присылает сам; без него — первый непройденный урок первого уровня.
+func (c *ctx) tcLesson(code, level string, n int) (M, []tcWord, error) {
+	levels, err := pathLevels(code)
+	if err != nil || len(levels) == 0 {
+		return nil, nil, nil //nolint:nilerr // у языка нет материалов
+	}
+	open := false
+	for _, l := range levels {
+		open = open || l == level
+	}
+	if open {
+		g, err := c.pathGate(code, level)
+		if err != nil {
+			return nil, nil, err
+		}
+		open = truthy(g["unlocked"])
+	}
+	if !open {
+		level, n = levels[0], 0
+	}
+	ls, err := pathLessons(code, level)
+	if err != nil || len(ls) == 0 {
+		return nil, nil, nil //nolint:nilerr // то же
+	}
+	if n < 1 || n > len(ls) {
+		p, err := c.pathPilot(code, ls)
+		if err != nil {
+			return nil, nil, err
+		}
+		n = max(0, p.next(ls)) + 1
+	}
+	lesson := ls[n-1]
+	var out []tcWord
+	seen := map[string]bool{}
+	for _, b := range lesson.Blocks {
+		for _, it := range b.Items {
+			if seen[it.Key] || it.Kind == "grammar" {
+				continue
+			}
+			seen[it.Key] = true
+			var ss [][2]string
+			if it.Kind == "verb" {
+				v := epFindVerb(it.SourceID)
+				if v == nil {
+					v = &epVerb{Lemma: it.SourceID}
+				}
+				for _, t := range epVerbTenses(v) {
+					if ex := obj(t["example"]); truthy(ex["en"]) {
+						ss = append(ss, [2]string{str(ex["en"]), str(ex["ru"])})
+					}
+				}
+			} else {
+				for _, e := range it.Examples {
+					ss = append(ss, [2]string{e.EN, e.RU})
+				}
+			}
+			if len(ss) > 0 {
+				out = append(out, tcWord{orS(it.Slug, it.Key), it.Label, 0, ss})
+			}
+		}
+	}
+	info := pathTopic(lesson)
+	info["level"], info["count"] = level, len(out)
+	return info, out, nil
+}
+
 func init() {
 	on("GET", "/api/typing-cards/{code}", func(c *ctx) (any, error) {
 		code := c.param("code")
@@ -251,6 +328,11 @@ func init() {
 		lim, err := c.qr("limit", 20, 1, 100)
 		if err != nil {
 			return nil, err
+		}
+		level := c.q("level")
+		n, err := c.qr("n", 0, 0, 1<<30)
+		if err != nil || rlen(level) > 8 {
+			return nil, herr(422, "invalid lesson")
 		}
 		var d *tcData
 		if code == "en" {
@@ -299,7 +381,11 @@ func init() {
 			groups[k], names[k] = l.slugs, l.name
 		}
 		source := c.qs("source", "study")
-		if _, ok := groups[source]; !ok {
+		lesson, lessonWords, err := c.tcLesson(code, level, n)
+		if err != nil {
+			return nil, err
+		}
+		if _, ok := groups[source]; !ok && !(source == "lesson" && len(lessonWords) > 0) {
 			source = "study"
 		}
 		var all []string
@@ -315,6 +401,9 @@ func init() {
 			if w, ok := have[s]; ok {
 				chosen = append(chosen, w)
 			}
+		}
+		if source == "lesson" {
+			chosen = lessonWords
 		}
 		if source == "unknown" || source == "known" || source == "warehouse" {
 			sort.SliceStable(chosen, func(i, j int) bool {
@@ -345,6 +434,10 @@ func init() {
 			}
 			sources = append(sources, M{"id": id, "name": names[id], "count": n})
 		}
-		return M{"lang": code, "source": source, "sources": sources, "total": len(rows), "offset": off, "items": page(rows, off, lim)}, nil
+		var about any
+		if len(lessonWords) > 0 {
+			about = lesson
+		}
+		return M{"lang": code, "source": source, "lesson": about, "sources": sources, "total": len(rows), "offset": off, "items": page(rows, off, lim)}, nil
 	})
 }

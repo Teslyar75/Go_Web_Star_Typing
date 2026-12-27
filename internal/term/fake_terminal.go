@@ -252,7 +252,7 @@ func (ft *FakeTerminal) linux(head string, args []string, cmd string) string {
 		return fmt.Sprintf("PING %s 56(84) bytes of data.\n", target) +
 			fmt.Sprintf("64 bytes from %s: icmp_seq=1 ttl=117 time=12.4 ms\n", target) +
 			fmt.Sprintf("64 bytes from %s: icmp_seq=2 ttl=117 time=11.9 ms\n", target) +
-			"--- 4 packets transmitted, 4 received, 0%% packet loss ---\n"
+			"--- 4 packets transmitted, 4 received, 0% packet loss ---\n"
 	case "curl", "wget":
 		if containsStr(args, "-o") && strings.Contains(strings.Join(args, " "), "/dev/null") {
 			return "200\n"
@@ -410,9 +410,9 @@ func (ft *FakeTerminal) ls(args []string) string {
 	var entries []DirEntry
 	if e, ok := DirContents[target]; ok {
 		entries = e
-	} else if _, ok := FileContents[target]; ok || ft.Meta[target] != nil {
+	} else if _, ok := fileContents[target]; ok || ft.Meta[target] != nil {
 		pathMeta := ft.fileMeta(target, false)
-		body := strings.Join(FileContents[target], "\n")
+		body := strings.Join(fileContents[target], "\n")
 		base := target
 		if idx := strings.LastIndex(target, "/"); idx >= 0 {
 			base = target[idx+1:]
@@ -450,7 +450,7 @@ func (ft *FakeTerminal) cd(args []string) string {
 		ft.Cwd = target
 		return ""
 	}
-	if _, ok := FileContents[target]; ok {
+	if _, ok := fileContents[target]; ok {
 		return fmt.Sprintf("bash: cd: %s: Not a directory\n", arg0)
 	}
 	return fmt.Sprintf("bash: cd: %s: No such file or directory\n", arg0)
@@ -467,7 +467,7 @@ func (ft *FakeTerminal) cat(args []string) string {
 		return ""
 	}
 	path := ft.resolve(paths[0])
-	if lines, ok := FileContents[path]; ok {
+	if lines, ok := fileContents[path]; ok {
 		return strings.Join(lines, "\n") + "\n"
 	}
 	return fmt.Sprintf("cat: %s: No such file or directory\n", paths[0])
@@ -497,7 +497,7 @@ func (ft *FakeTerminal) headTail(args []string, last bool) string {
 		return ""
 	}
 	path := ft.resolve(paths[0])
-	lines, ok := FileContents[path]
+	lines, ok := fileContents[path]
 	if !ok {
 		verb := "head"
 		if last {
@@ -544,17 +544,17 @@ func (ft *FakeTerminal) grep(args []string) string {
 	if len(paths) > 0 {
 		for _, p := range paths {
 			resolved := ft.resolve(p)
-			if lines, ok := FileContents[resolved]; ok {
+			if lines, ok := fileContents[resolved]; ok {
 				textLines = append(textLines, lines...)
 			} else if _, ok := ft.Meta[resolved]; ok {
-				textLines = append(textLines, FileContents[resolved]...)
+				textLines = append(textLines, fileContents[resolved]...)
 			} else {
 				return fmt.Sprintf("grep: %s: No such file or directory\n", p)
 			}
 		}
 	} else {
-		for resolved := range FileContents {
-			textLines = append(textLines, FileContents[resolved]...)
+		for resolved := range fileContents {
+			textLines = append(textLines, fileContents[resolved]...)
 		}
 	}
 	ignoreCase := false
@@ -614,8 +614,8 @@ func (ft *FakeTerminal) find(args []string) string {
 		re = regexp.MustCompile(`.*`)
 	}
 	var found []string
-	allPaths := make([]string, 0, len(FileContents)+len(DirContents))
-	for p := range FileContents {
+	allPaths := make([]string, 0, len(fileContents)+len(DirContents))
+	for p := range fileContents {
 		allPaths = append(allPaths, p)
 	}
 	for p := range DirContents {
@@ -663,7 +663,7 @@ func (ft *FakeTerminal) wc(args []string) string {
 		return ""
 	}
 	path := ft.resolve(paths[0])
-	lines := FileContents[path]
+	lines := fileContents[path]
 	words := 0
 	chars := 0
 	for _, line := range lines {
@@ -985,14 +985,14 @@ func (ft *FakeTerminal) fsChange(head string, args []string) string {
 				DirContents[path] = []DirEntry{}
 			}
 		} else {
-			if _, ok := FileContents[path]; !ok {
-				FileContents[path] = []string{}
+			if _, ok := fileContents[path]; !ok {
+				fileContents[path] = []string{}
 			}
 		}
 		return ""
 	case "rm", "rmdir":
 		path := ft.resolve(values[len(values)-1])
-		delete(FileContents, path)
+		delete(fileContents, path)
 		delete(ft.Meta, path)
 		return ""
 	default:
@@ -1202,7 +1202,7 @@ func (ft *FakeTerminal) psGetContent(args []string) string {
 		}
 	}
 	_ = strings.Trim(path, "\"'")
-	lines := FileContents["/var/log/app.log"]
+	lines := fileContents["/var/log/app.log"]
 	if tail > 0 {
 		if tail > len(lines) {
 			tail = len(lines)

@@ -229,3 +229,7 @@ func orEmpty(v any, def string) string {
 	}
 	return s
 }
+
+type errString string
+
+func (e errString) Error() string { return string(e) }

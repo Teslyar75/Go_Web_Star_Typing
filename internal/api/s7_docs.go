@@ -7,13 +7,14 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/docfmt"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/store"
 )
 
 const (
 	docsTitleMax    = 512
 	docsBodyMax     = 1_500_000
-	docsImportMax   = 8_000_000
+	docsImportMax   = 24_000_000
 	docsVersionKeep = 20
 )
 
@@ -32,15 +33,11 @@ func init() {
 	on("POST", "/api/docs/{doc_id}/restore", s7DocsRestore)
 }
 
-func docsWords(body string) int {
-	if strings.TrimSpace(body) == "" {
-		return 0
-	}
-	return len(strings.Fields(body))
-}
+func docsWords(body string) int { return len(strings.Fields(docsVisible(body))) }
 
-func docsOut(r M) M {
+func (c *ctx) docsOut(r M) M {
 	return M{
+		"kind": orEmpty(str(r["kind"]), "text"), "schemes": c.docsSchemeKeys(r),
 		"id": r["id"], "title": r["title"], "body": r["body"], "rev": r["rev"],
 		"words":      docsWords(str(r["body"])),
 		"deleted_at": isoTime(r["deleted_at"]), "created_at": isoTime(r["created_at"]), "updated_at": isoTime(r["updated_at"]),
@@ -48,12 +45,12 @@ func docsOut(r M) M {
 }
 
 func docsListItem(r M) M {
-	snip := collapseSpace(str(r["body"]))
+	snip := collapseSpace(docsVisible(str(r["body"])))
 	if utf8.RuneCountInString(snip) > 120 {
 		snip = string([]rune(snip)[:120])
 	}
 	return M{
-		"id": r["id"], "title": r["title"], "rev": r["rev"], "words": docsWords(str(r["body"])), "snippet": snip,
+		"id": r["id"], "title": r["title"], "rev": r["rev"], "kind": orEmpty(str(r["kind"]), "text"), "words": docsWords(str(r["body"])), "snippet": snip,
 		"deleted_at": isoTime(r["deleted_at"]), "created_at": isoTime(r["created_at"]), "updated_at": isoTime(r["updated_at"]),
 	}
 }
@@ -104,7 +101,7 @@ func (c *ctx) docsSnapshot(row M, force bool) error {
 			return err
 		}
 	}
-	return nil
+	return c.docsSweep(row)
 }
 
 func s7DocsTemplates(c *ctx) (any, error) {
@@ -168,9 +165,13 @@ func s7DocsList(c *ctx) (any, error) {
 	q := strings.TrimSpace(c.q("q"))
 	if q != "" {
 		words := strings.Fields(strings.ToLower(q))
+		inside, err := c.docsSchemeWords()
+		if err != nil {
+			return nil, err
+		}
 		var hit []M
 		for _, r := range keep {
-			hay := strings.ToLower(str(r["title"]) + "\n" + str(r["body"]))
+			hay := strings.ToLower(str(r["title"]) + "\n" + docsVisible(str(r["body"])) + "\n" + inside(r))
 			ok := true
 			for _, w := range words {
 				if !strings.Contains(hay, w) {
@@ -204,16 +205,14 @@ func s7DocsCreate(c *ctx) (any, error) {
 	if utf8.RuneCountInString(body) > docsBodyMax {
 		return nil, herr(422, "body too large")
 	}
-	now := nowStamp()
-	id, err := c.insert(`INSERT INTO pilot_docs(pilot_id, title, body, rev, created_at, updated_at) VALUES(?,?,?,1,?,?)`, c.pid(), title, body, now, now)
+	row, err := c.docsNew(title, body, "text")
 	if err != nil {
 		return nil, err
 	}
-	row, err := c.row(`SELECT * FROM pilot_docs WHERE id=?`, id)
-	if err != nil {
-		return nil, err
+	if err := c.docsAdopt(row, body); err != nil {
+		return nil, c.docsDrop(row, err)
 	}
-	return docsOut(row), nil
+	return c.docsOut(row), nil
 }
 
 func s7DocsImport(c *ctx) (any, error) {
@@ -232,24 +231,26 @@ func s7DocsImport(c *ctx) (any, error) {
 	if name == "" {
 		name = "doc.txt"
 	}
-	title, body, err := docsImportBytes(name, files[0].data)
+	title, content, kind, err := docfmt.Read(name, files[0].data)
 	if err != nil {
-		return nil, herr(400, err.Error())
+		return nil, herr(400, "import failed: "+cut(err.Error(), 200))
 	}
-	if len(body) > docsBodyMax {
-		return nil, herr(413, "body too large")
-	}
-	now := nowStamp()
-	id, err := c.insert(`INSERT INTO pilot_docs(pilot_id, title, body, rev, created_at, updated_at) VALUES(?,?,?,1,?,?)`,
-		c.pid(), cut(title, docsTitleMax), body, now, now)
+	row, err := c.docsNew(cut(title, docsTitleMax), "", kind)
 	if err != nil {
 		return nil, err
 	}
-	row, err := c.row(`SELECT * FROM pilot_docs WHERE id=?`, id)
-	if err != nil {
-		return nil, err
+	body, err := c.docsFromContent(row, content)
+	if err == nil && utf8.RuneCountInString(body) > docsBodyMax {
+		err = herr(413, "body too large")
 	}
-	return docsOut(row), nil
+	if err == nil {
+		err = c.exec(`UPDATE pilot_docs SET body=? WHERE id=?`, body, row["id"])
+	}
+	if err != nil {
+		return nil, c.docsDrop(row, err)
+	}
+	row["body"] = body
+	return c.docsOut(row), nil
 }
 
 func s7DocsGet(c *ctx) (any, error) {
@@ -257,7 +258,7 @@ func s7DocsGet(c *ctx) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return docsOut(row), nil
+	return c.docsOut(row), nil
 }
 
 func s7DocsSave(c *ctx) (any, error) {
@@ -274,7 +275,7 @@ func s7DocsSave(c *ctx) (any, error) {
 		return nil, herr(422, "invalid rev")
 	}
 	if rev != integer(row["rev"]) {
-		return nil, herr(409, M{"code": "conflict", "doc": docsOut(row)})
+		return nil, herr(409, M{"code": "conflict", "doc": c.docsOut(row)})
 	}
 	title := cut(strings.TrimSpace(str(b["title"])), docsTitleMax)
 	body := str(b["body"])
@@ -284,6 +285,14 @@ func s7DocsSave(c *ctx) (any, error) {
 	if err := c.docsSnapshot(row, false); err != nil {
 		return nil, err
 	}
+	if err := c.docsAdopt(row, body); err != nil {
+		return nil, err
+	}
+	if p, ok := b["scheme"].(map[string]any); ok {
+		if body, err = c.docsReplaceScheme(row, body, str(p["key"]), p["data"]); err != nil {
+			return nil, err
+		}
+	}
 	if err := c.exec(`UPDATE pilot_docs SET title=?, body=?, rev=?, updated_at=? WHERE id=? AND pilot_id=?`,
 		title, body, integer(row["rev"])+1, nowStamp(), row["id"], c.pid()); err != nil {
 		return nil, err
@@ -292,7 +301,7 @@ func s7DocsSave(c *ctx) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return docsOut(row), nil
+	return c.docsOut(row), nil
 }
 
 func s7DocsTrash(c *ctx) (any, error) {
@@ -313,7 +322,7 @@ func s7DocsRestoreTrash(c *ctx) (any, error) {
 		return nil, err
 	}
 	if str(row["deleted_at"]) == "" {
-		return docsOut(row), nil
+		return c.docsOut(row), nil
 	}
 	if err := c.exec(`UPDATE pilot_docs SET deleted_at=NULL, updated_at=? WHERE id=? AND pilot_id=?`, nowStamp(), row["id"], c.pid()); err != nil {
 		return nil, err
@@ -322,7 +331,7 @@ func s7DocsRestoreTrash(c *ctx) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return docsOut(row), nil
+	return c.docsOut(row), nil
 }
 
 func s7DocsPurge(c *ctx) (any, error) {
@@ -334,6 +343,9 @@ func s7DocsPurge(c *ctx) (any, error) {
 		return nil, herr(400, "purge: only from trash")
 	}
 	if err := c.exec(`DELETE FROM pilot_doc_versions WHERE doc_id=? AND pilot_id=?`, row["id"], c.pid()); err != nil {
+		return nil, err
+	}
+	if err := c.exec(`DELETE FROM pilot_doc_files WHERE doc_id=? AND pilot_id=?`, row["id"], c.pid()); err != nil {
 		return nil, err
 	}
 	if err := c.exec(`DELETE FROM pilot_docs WHERE id=? AND pilot_id=?`, row["id"], c.pid()); err != nil {
@@ -356,26 +368,42 @@ func s7DocsExport(c *ctx) (any, error) {
 		return nil, err
 	}
 	kind := strings.ToLower(c.qs("fmt", "md"))
-	title, body := str(row["title"]), str(row["body"])
-	var data []byte
-	mime, ext := "text/markdown; charset=utf-8", "md"
-	hdr := map[string]string{}
 	switch kind {
-	case "pdf":
-		data, mime, ext = docsExportHTML(title, body), "text/html; charset=utf-8", "html"
-		hdr["X-Docs-Export-Note"] = "pdf-via-print"
-	case "txt":
-		data, mime, ext = docsExportTXT(title, body), "text/plain; charset=utf-8", "txt"
-	case "md":
-		data = docsExportMD(title, body)
-	case "html":
-		data, mime, ext = docsExportHTML(title, body), "text/html; charset=utf-8", "html"
-	case "docx":
-		data, mime, ext = docsExportDOCX(title, body), "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"
-	case "stdoc":
-		data, mime, ext = docsExportSTDOC(title, body, str(isoTime(row["created_at"])), str(isoTime(row["updated_at"]))), "application/zip", "stdoc"
+	case "txt", "md", "html", "docx", "stdoc", "pdf":
 	default:
 		return nil, herr(400, "fmt must be one of txt md html docx stdoc pdf")
+	}
+	title := str(row["title"])
+	content, err := c.docsContent(row)
+	if err != nil {
+		return nil, err
+	}
+	var data []byte
+	mime, ext := "text/html; charset=utf-8", "html"
+	hdr := map[string]string{}
+	switch kind {
+	case "pdf": // ближайшее на странице — печать в PDF
+		data, err = docfmt.HTML(title, content)
+		hdr["X-Docs-Export-Note"] = "pdf-via-print"
+	case "html":
+		data, err = docfmt.HTML(title, content)
+	case "txt":
+		data, mime, ext = docfmt.TXT(title, content), "text/plain; charset=utf-8", "txt"
+	case "md":
+		var zipped bool
+		mime, ext = "text/markdown; charset=utf-8", "md"
+		if data, zipped, err = docfmt.MD(title, content); zipped { // с картинками — архив
+			mime, ext = "application/zip", "zip"
+		}
+	case "docx":
+		mime, ext = "application/vnd.openxmlformats-officedocument.wordprocessingml.document", "docx"
+		data, err = docfmt.DOCX(title, content)
+	case "stdoc":
+		mime, ext = "application/zip", "stdoc"
+		data, err = docfmt.STDOC(title, content, store.ParseStamp(str(row["created_at"])), store.ParseStamp(str(row["updated_at"])), str(row["kind"]))
+	}
+	if err != nil {
+		return nil, err
 	}
 	hdr["Content-Disposition"] = "attachment; filename*=UTF-8''" + url.PathEscape(docsSafeName(title, ext))
 	writeBytes(c, 200, mime, data, hdr)
@@ -426,5 +454,5 @@ func s7DocsRestore(c *ctx) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	return docsOut(row), nil
+	return c.docsOut(row), nil
 }

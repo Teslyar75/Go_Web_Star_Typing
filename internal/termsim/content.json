@@ -1,0 +1,2948 @@
+{
+ "linux": {
+  "panel_title": "УЧЕБНИК LINUX · КОМАНДЫ",
+  "sim_hint": "✓ выполняется в тренажёре",
+  "real_hint": "· только в настоящем Linux",
+  "missions": [
+   {
+    "id": "mission_1",
+    "title": "Миссия 1: Первые шаги в Bash",
+    "subtitle": "Где я и кто я",
+    "desc": "Bash — оболочка: читает строку, запускает программу, показывает вывод. Перед любым делом на сервере выясни, где ты находишься и с какими правами. Группа sudo даёт право выполнять команды от имени root, docker — управлять контейнерами.",
+    "hint": "Задание: узнай текущую папку, имя пользователя и свои группы.",
+    "tips": [
+     "Текущая папка: print working directory.",
+     "Имя — whoami, группы и номера — id."
+    ],
+    "expected": [
+     "pwd",
+     "whoami",
+     "id"
+    ],
+    "after": "Половина аварий — команда, выполненная не в той папке или не на том сервере.",
+    "need": [
+     "\\bpwd\\b",
+     "\\bwhoami\\b",
+     "\\b(id|groups)\\b"
+    ],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_2",
+    "title": "Миссия 2: Файлы и каталоги",
+    "subtitle": "ls, cd, cat",
+    "desc": "Путь от корня начинается с `/` (`/var/log`), относительный — от текущей папки (`logs/a.log`). `..` — на уровень выше, `~` — домашняя папка. `ls -la` показывает права, владельца, размер и скрытые файлы (с точкой).",
+    "hint": "Задание: перейди в /var/log, выведи список файлов подробно и прочитай syslog.",
+    "tips": [
+     "cd ПУТЬ, затем ls с ключами -la.",
+     "Содержимое файла выводит cat."
+    ],
+    "expected": [
+     "cd /var/log",
+     "ls -la",
+     "cat syslog"
+    ],
+    "after": "Журналы системы лежат в /var/log, настройки — в /etc, программы — в /usr/bin, временное — в /tmp.",
+    "need": [
+     "\\bls\\b.*-\\w*l",
+     "\\b(cat|less|tail|head)\\b"
+    ],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_3",
+    "title": "Миссия 3: Создать, скопировать, удалить",
+    "subtitle": "mkdir, cp, mv, rm",
+    "desc": "`mkdir -p a/b` создаёт всю цепочку папок. `cp файл куда`, папку — `cp -r`. `mv` и переносит, и переименовывает. `rm` удаляет навсегда: корзины нет, `rm -r` удаляет папку целиком.",
+    "hint": "Задание: в домашней папке создай backup/logs, скопируй туда /var/log/app.log и переименуй копию в app.old.",
+    "tips": [
+     "mkdir -p ~/backup/logs",
+     "cp ЧТО КУДА, затем mv СТАРОЕ НОВОЕ"
+    ],
+    "expected": [
+     "mkdir -p ~/backup/logs",
+     "cp /var/log/app.log ~/backup/logs/",
+     "mv ~/backup/logs/app.log ~/backup/logs/app.old"
+    ],
+    "after": "Перед rm с маской сначала выполни ls с той же маской: увидишь, что именно удалится.",
+    "need": [],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_4",
+    "title": "Миссия 4: Поиск и фильтрация",
+    "subtitle": "find ищет файлы, grep — строки",
+    "desc": "`find папка -name '*.log'` ищет файлы по имени (маску бери в кавычки), `-type f`, `-size +1M`, `-mtime -1`. `grep шаблон файл` печатает подходящие строки: `-i` без учёта регистра, `-n` с номерами, `-r` по всей папке, `-v` наоборот.",
+    "hint": "Задание: найди все файлы .log внутри /home/orion/ship, затем одной командой — все строки с ERROR в папке /home/orion/ship/logs.",
+    "tips": [
+     "find ПАПКА -name МАСКА",
+     "Рекурсивный поиск текста: grep -r"
+    ],
+    "expected": [
+     "find /home/orion/ship -name '*.log'",
+     "grep -r ERROR /home/orion/ship/logs"
+    ],
+    "after": "grep сообщает и кодом возврата: 0 — нашёл, 1 — нет. На этом строят проверки в скриптах.",
+    "need": [
+     "\\bfind\\b.*-name",
+     "\\bgrep\\b"
+    ],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_5",
+    "title": "Миссия 5: Процессы",
+    "subtitle": "ps, kill — найти и остановить",
+    "desc": "`ps aux` — все процессы: PID, процессор, память, команда. `kill PID` вежливо просит завершиться (SIGTERM): программа успеет сохранить данные. `kill -9` (SIGKILL) убивает мгновенно — это последнее средство.",
+    "hint": "Задание: какой-то процесс грузит процессор на 97%. Найди его и останови. Просьбу он проигнорирует.",
+    "tips": [
+     "Смотри столбец %CPU в ps aux.",
+     "Сначала kill PID, проверь ps; если жив — kill -9 PID."
+    ],
+    "expected": [
+     "ps aux",
+     "kill 3777",
+     "kill -9 3777"
+    ],
+    "after": "kill -9 не даёт закрыть файлы и соединения. Начинай с обычного kill и жди несколько секунд.",
+    "need": [
+     "\\b(ps|top|pgrep)\\b",
+     "\\bp?kill\\b"
+    ],
+    "setup": [],
+    "xp": 60
+   },
+   {
+    "id": "mission_6",
+    "title": "Миссия 6: Сеть",
+    "subtitle": "Кто слушает порт",
+    "desc": "`ss -tulpn`: t — TCP, u — UDP, l — слушающие, p — процесс, n — числа вместо имён. 0.0.0.0:8080 — доступно отовсюду, 127.0.0.1:8080 — только с этой машины. `ping` проверяет узел, `curl` — сам сервис.",
+    "hint": "Задание: выясни, какой процесс слушает порт 8080, и проверь ответ по адресу http://localhost:8080.",
+    "tips": [
+     "ss -tulpn (можно отфильтровать grep)",
+     "HTTP-запрос делает curl."
+    ],
+    "expected": [
+     "ss -tulpn | grep 8080",
+     "curl http://localhost:8080"
+    ],
+    "after": "Узел может отвечать на ping, а сервис — нет, и наоборот: ping часто закрыт. Проверяй именно тот порт, который нужен.",
+    "need": [
+     "\\b(ss|netstat)\\b",
+     "\\b(curl|wget)\\b.*8080"
+    ],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_7",
+    "title": "Миссия 7: Службы systemd",
+    "subtitle": "status, start, enable",
+    "desc": "Служба — программа, за которой следит systemd. `start`/`stop`/`restart` действуют сейчас, `enable` включает запуск при загрузке. Это разные вещи: можно запустить и забыть включить. Менять состояние может только root — через sudo.",
+    "hint": "Задание: служба radio не работает. Проверь её состояние, запусти и включи автозапуск.",
+    "tips": [
+     "systemctl status radio",
+     "Нужны права: sudo systemctl …",
+     "Сразу и то и другое: sudo systemctl enable --now radio"
+    ],
+    "expected": [
+     "systemctl status radio",
+     "sudo systemctl start radio",
+     "sudo systemctl enable radio"
+    ],
+    "after": "После правки файла службы выполни systemctl daemon-reload, иначе systemd запустит старую версию.",
+    "need": [
+     "systemctl"
+    ],
+    "setup": [],
+    "xp": 60
+   },
+   {
+    "id": "mission_8",
+    "title": "Миссия 8: Права доступа",
+    "subtitle": "chmod и sudo",
+    "desc": "Права — три тройки: владелец, группа, остальные. r = 4, w = 2, x = 1: 640 — это rw- r-- ---. Буквами: `chmod u+x файл`, `chmod o-r файл`. Скрипт без права x не запустится.",
+    "hint": "Задание: сделай /home/orion/ship/deploy.sh исполняемым для владельца и запусти его.",
+    "tips": [
+     "chmod u+x ФАЙЛ",
+     "Запуск по пути: /home/orion/ship/deploy.sh или ./deploy.sh из его папки"
+    ],
+    "expected": [
+     "chmod u+x /home/orion/ship/deploy.sh",
+     "/home/orion/ship/deploy.sh"
+    ],
+    "after": "chmod 777 «чтобы заработало» открывает файл на запись всем. Дай ровно то право, которого не хватает.",
+    "need": [
+     "\\bchmod\\b"
+    ],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_9",
+    "title": "Миссия 9: Перенаправления",
+    "subtitle": "> >> 2> и tee",
+    "desc": "`>` пишет вывод в файл, **стирая** прежнее, `>>` дописывает. `2>` — поток ошибок, `2>/dev/null` выбрасывает их, `2>&1` соединяет с выводом. `sudo echo x > /etc/f` не сработает: файл открывает твоя оболочка, а не sudo. Помогает `echo x | sudo tee /etc/f`.",
+    "hint": "Задание: запиши в ~/report.txt строку start, затем допиши вторую строку done, не стерев первую.",
+    "tips": [
+     "Первый раз — >, второй — >>."
+    ],
+    "expected": [
+     "echo start > ~/report.txt",
+     "echo done >> ~/report.txt"
+    ],
+    "after": "Одна лишняя «>» вместо «>>» стирает файл. Для важных файлов сначала сделай копию.",
+    "need": [
+     ">>"
+    ],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_10",
+    "title": "Миссия 10: Конвейеры",
+    "subtitle": "Маленькие программы вместе",
+    "desc": "`|` отдаёт вывод левой команды на вход правой. Классика подсчёта: `sort | uniq -c | sort -rn` — uniq склеивает только **соседние** одинаковые строки, поэтому перед ним нужен sort. `cut -d' ' -f1` берёт первый столбец, `wc -l` считает строки.",
+    "hint": "Задание: в /home/orion/ship/access.log первый столбец — IP. Выведи число запросов с каждого адреса, самые частые сверху.",
+    "tips": [
+     "Возьми столбец: cut -d' ' -f1 ФАЙЛ",
+     "Дальше sort | uniq -c | sort -rn"
+    ],
+    "expected": [
+     "cut -d' ' -f1 /home/orion/ship/access.log | sort | uniq -c | sort -rn"
+    ],
+    "after": "Строй конвейер по одному звену, каждый раз глядя на результат.",
+    "need": [
+     "\\|"
+    ],
+    "setup": [],
+    "xp": 70
+   },
+   {
+    "id": "mission_11",
+    "title": "Миссия 11: sed и awk",
+    "subtitle": "Правка и столбцы",
+    "desc": "`sed 's/что/чем/g' файл` заменяет и печатает результат; `-i` меняет сам файл. `awk '{ print $1 }'` работает со столбцами, `-F,` задаёт разделитель, `awk '$4 >= 500'` отбирает строки, `{ s += $3 } END { print s }` складывает.",
+    "hint": "Задание: в /home/orion/ship/config.yml поменяй log_level с info на debug (в самом файле); затем посчитай сумму третьего столбца crew.csv без заголовка.",
+    "tips": [
+     "sed -i 's/info/debug/' ФАЙЛ",
+     "awk -F, 'NR > 1 { s += $3 } END { print s }' ФАЙЛ"
+    ],
+    "expected": [
+     "sed -i 's/info/debug/' /home/orion/ship/config.yml",
+     "awk -F, 'NR > 1 { s += $3 } END { print s }' /home/orion/ship/crew.csv"
+    ],
+    "after": "Сначала запусти sed без -i и посмотри на вывод, и только потом меняй файл.",
+    "need": [],
+    "setup": [],
+    "xp": 80
+   },
+   {
+    "id": "mission_12",
+    "title": "Миссия 12: Архивы и место на диске",
+    "subtitle": "tar, df, du",
+    "desc": "`tar -czf архив.tar.gz папка`: c — создать, z — сжать, f — имя файла. x — распаковать, t — показать содержимое. `df -h` — свободное место по дискам, `du -sh папка` — сколько занимает папка.",
+    "hint": "Задание: упакуй /home/orion/ship/logs в /tmp/ship-logs.tar.gz, проверь содержимое архива и посмотри место на дисках.",
+    "tips": [
+     "tar -czf ИМЯ ПАПКА",
+     "Содержимое: tar -tzf ИМЯ",
+     "Место: df -h"
+    ],
+    "expected": [
+     "tar -czf /tmp/ship-logs.tar.gz /home/orion/ship/logs",
+     "tar -tzf /tmp/ship-logs.tar.gz",
+     "df -h"
+    ],
+    "after": "Архив, из которого ни разу не восстанавливались, — ещё не резервная копия.",
+    "need": [
+     "tar\\s+-?\\w*c",
+     "tar\\s+-?\\w*t",
+     "\\bdf\\b"
+    ],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_13",
+    "title": "Миссия 13: Переменные и окружение",
+    "subtitle": "$NAME, export, $( )",
+    "desc": "`NAME=значение` без пробелов вокруг `=`. `$NAME` подставляет значение; в двойных кавычках подставляется, в одинарных — нет. `export` передаёт переменную запускаемым программам. `$(команда)` вставляет вывод команды. `$?` — код возврата последней.",
+    "hint": "Задание: создай переменную SHIP со значением vega, сделай её видимой для программ и выведи строку: vega: N, где N — число строк в /home/orion/ship/crew.csv (через $( )).",
+    "tips": [
+     "export SHIP=vega",
+     "echo \"$SHIP: $(wc -l < ФАЙЛ)\""
+    ],
+    "expected": [
+     "export SHIP=vega",
+     "echo \"$SHIP: $(wc -l < /home/orion/ship/crew.csv)\""
+    ],
+    "after": "Всегда бери переменные в кавычки: \"$FILE\". Иначе имя с пробелом распадётся на два слова.",
+    "need": [
+     "\\$\\("
+    ],
+    "setup": [],
+    "xp": 60
+   },
+   {
+    "id": "mission_14",
+    "title": "Миссия 14: Скрипты: цикл и условие",
+    "subtitle": "for, if, &&, ||",
+    "desc": "`for f in *.log; do …; done` повторяет для каждого файла. `if [ -f файл ]; then …; else …; fi` проверяет условие: -f — файл, -d — папка, `[ $n -gt 5 ]` — сравнение чисел. `a && b` — b только при успехе a, `a || b` — только при неудаче.",
+    "hint": "Задание: одной строкой для каждого файла /home/orion/ship/logs/*.log выведи его имя и число строк с ERROR.",
+    "tips": [
+     "for f in МАСКА; do echo \"$f …\"; done",
+     "Число строк с ERROR: $(grep -c ERROR \"$f\")"
+    ],
+    "expected": [
+     "for f in /home/orion/ship/logs/*.log; do echo \"$f $(grep -c ERROR $f)\"; done"
+    ],
+    "after": "В файле-скрипте первой строкой пиши #!/bin/bash, второй — set -euo pipefail: он остановится на первой ошибке.",
+    "need": [
+     "\\bfor\\b.*\\bdo\\b"
+    ],
+    "setup": [],
+    "xp": 80
+   },
+   {
+    "id": "mission_15",
+    "title": "Миссия 15: Планировщик cron",
+    "subtitle": "Задания по расписанию",
+    "desc": "Пять полей: минута, час, день месяца, месяц, день недели. `*` — любое, `*/5` — каждые пять, `1-5` — с понедельника по пятницу. `0 3 * * *` — каждый день в 03:00. `crontab -l` показывает задания, `crontab -e` открывает редактор; здесь ставим строкой через `| crontab -`.",
+    "hint": "Задание: поставь запуск /usr/local/bin/backup.sh по будням в 02:30 и проверь список заданий.",
+    "tips": [
+     "Минуты 30, часы 2, дни недели 1-5.",
+     "echo \"РАСПИСАНИЕ КОМАНДА\" | crontab -"
+    ],
+    "expected": [
+     "echo \"30 2 * * 1-5 /usr/local/bin/backup.sh\" | crontab -",
+     "crontab -l"
+    ],
+    "after": "cron запускает с коротким PATH и без твоих настроек: пиши полные пути и направляй вывод в журнал.",
+    "need": [
+     "crontab -l"
+    ],
+    "setup": [],
+    "xp": 60
+   },
+   {
+    "id": "mission_16",
+    "title": "Миссия 16: Журнал службы",
+    "subtitle": "journalctl",
+    "desc": "`journalctl -u служба` — журнал одной службы, `-n 20` — последние строки, `-f` — следить вживую, `--since '1 hour ago'` — за период, `-p err` — только ошибки.",
+    "hint": "Задание: выведи последние 3 записи журнала службы orion.",
+    "tips": [
+     "journalctl -u ИМЯ -n ЧИСЛО"
+    ],
+    "expected": [
+     "journalctl -u orion -n 3 --no-pager"
+    ],
+    "after": "Служба не стартует? systemctl status, затем journalctl -u с временем последнего запуска.",
+    "need": [
+     "journalctl.*-u"
+    ],
+    "setup": [],
+    "xp": 40
+   },
+   {
+    "id": "mission_17",
+    "title": "Миссия 17: Удалённый узел",
+    "subtitle": "ssh и scp",
+    "desc": "`ssh пользователь@узел` открывает оболочку там, `ssh узел команда` выполняет одну команду и возвращается. Вместо пароля — ключ: `ssh-keygen -t ed25519`, открытую часть (.pub) кладут на сервер. `scp файл узел:путь` копирует.",
+    "hint": "Задание: узнай uptime узла orion@10.0.0.5, не открывая там сеанс.",
+    "tips": [
+     "Команда пишется после адреса."
+    ],
+    "expected": [
+     "ssh orion@10.0.0.5 uptime"
+    ],
+    "after": "Закрытый ключ (файл без .pub) никогда никуда не копируют.",
+    "need": [
+     "ssh .*uptime"
+    ],
+    "setup": [],
+    "xp": 40
+   },
+   {
+    "id": "mission_18",
+    "title": "Миссия 18: Экзамен: кто ломится в систему",
+    "subtitle": "Расследование по журналу",
+    "desc": "Настоящая задача дежурного: по журналу найти источник атаки, записать вывод и закрыть отчёт от посторонних. Готового рецепта нет — собери конвейер из того, что уже знаешь.",
+    "hint": "Задание: в /home/orion/ship/access.log найди IP, с которого больше всего ответов 401; запиши в ~/attack.txt только этот IP; сделай файл доступным только владельцу (чтение и запись).",
+    "tips": [
+     "Отбери строки с 401: grep ' 401$' или awk '$4 == 401'.",
+     "Самый частый: … | sort | uniq -c | sort -rn | head -n 1",
+     "Только IP из «3 10.0.0.9»: awk '{ print $2 }'. Права — 600."
+    ],
+    "expected": [
+     "awk '$4 == 401 { print $1 }' /home/orion/ship/access.log | sort | uniq -c | sort -rn | head -n 1 | awk '{ print $2 }' > ~/attack.txt",
+     "chmod 600 ~/attack.txt"
+    ],
+    "after": "Ты прошёл путь от pwd до расследования. Закрепи на настоящей системе: в Windows её даёт WSL (wsl --install).",
+    "need": [
+     "\\|"
+    ],
+    "setup": [],
+    "xp": 120
+   },
+   {
+    "id": "sandbox",
+    "title": "Свободный полёт",
+    "subtitle": "Попробуй любые команды из учебника",
+    "desc": "Все миссии освоены. Включи режим песочницы (галочка ниже) и экспериментируй свободно — миссии не проверяются.",
+    "hint": "Задание: включи галочку «Песочница · без миссий» и попробуй `ls -la /var/log | head -n 3`",
+    "tips": [],
+    "expected": [],
+    "after": "",
+    "need": [],
+    "setup": [],
+    "xp": 30
+   }
+  ],
+  "topics": [
+   {
+    "id": "basics",
+    "title": "Основы Linux",
+    "blurb": "Bash-терминал: команда — это программа из PATH, опции идут через дефис.",
+    "theory": [
+     "Команда — это файл-программа; оболочка ищет её по списку путей PATH.",
+     "Пробел разделяет команду и аргументы: ls -la /var/log — команда, флаг, путь.",
+     "Регистр важен: LS и ls — разные вещи; в Linux почти всё в нижнем регистре."
+    ],
+    "commands": [
+     {
+      "cmd": "pwd",
+      "desc": "Текущий рабочий каталог. То же, что «где я сейчас».",
+      "example": "pwd",
+      "sim": true
+     },
+     {
+      "cmd": "whoami",
+      "desc": "Кто я? Пользователь, от чьего имени идёт работа.",
+      "example": "whoami",
+      "sim": true
+     },
+     {
+      "cmd": "id",
+      "desc": "uid, gid и группы. По группам видно, есть ли права на docker и sudo.",
+      "example": "id",
+      "sim": true
+     },
+     {
+      "cmd": "uname -a",
+      "desc": "Ядро, архитектура, версия сборки.",
+      "example": "uname -a",
+      "sim": true
+     },
+     {
+      "cmd": "cat /etc/os-release",
+      "desc": "Имя дистрибутива и версия — из файла, а не из памяти.",
+      "example": "cat /etc/os-release",
+      "sim": true
+     },
+     {
+      "cmd": "hostname",
+      "desc": "Имя машины в сети. На борту — ship.",
+      "example": "hostname",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "files",
+    "title": "Файлы и поиск",
+    "blurb": "Навигация и чтение: ls, cd, cat, find, grep. Путь / — корень, ~ — домашний каталог.",
+    "theory": [
+     "Путь начинается с / — абсолютный; без / — относительно текущего каталога.",
+     "find ищет файлы по имени и времени, grep ищет текст внутри файлов.",
+     "Две команды через && выполнятся подряд, если первая не упала."
+    ],
+    "commands": [
+     {
+      "cmd": "ls -la",
+      "desc": "Список файлов: права, владелец, размер, дата. Флаг -a показывает скрытые.",
+      "example": "ls -la /var/log",
+      "sim": true
+     },
+     {
+      "cmd": "cd /var/log",
+      "desc": "Сменить каталог. cd без аргументов — домой, cd - — назад.",
+      "example": "cd /var/log",
+      "sim": true
+     },
+     {
+      "cmd": "cat /var/log/syslog",
+      "desc": "Прочитать файл целиком. Для длинных — head, tail или less.",
+      "example": "cat /var/log/syslog",
+      "sim": true
+     },
+     {
+      "cmd": "head -n 5 /var/log/syslog",
+      "desc": "Первые строки файла: быстро понять формат.",
+      "example": "head -n 5 /var/log/syslog",
+      "sim": true
+     },
+     {
+      "cmd": "tail -n 20 /var/log/syslog",
+      "desc": "Последние строки — то, что случилось только что.",
+      "example": "tail -n 20 /var/log/syslog",
+      "sim": true
+     },
+     {
+      "cmd": "find /var/log -name '*.log'",
+      "desc": "Найти файлы по имени, возрасту (-mtime), размеру (-size).",
+      "example": "find /var/log -name '*.log'",
+      "sim": true
+     },
+     {
+      "cmd": "grep -i error /var/log/syslog",
+      "desc": "Поиск строк по образцу. -i — без учёта регистра, -n — с номером строки.",
+      "example": "grep -i error /var/log/syslog",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "processes",
+    "title": "Процессы",
+    "blurb": "Что запущено и кто ест процессор: ps, top, kill, nice. У каждого процесса есть PID.",
+    "theory": [
+     "PID — номер процесса, по нему работают kill и systemctl.",
+     "STAT: S — спит, R — работает, Z — зомби, s — лидер сессии.",
+     "%CPU выше 100% значит, что процесс занял несколько ядер."
+    ],
+    "commands": [
+     {
+      "cmd": "ps aux",
+      "desc": "Все процессы: USER, PID, %CPU, %MEM, STAT, COMMAND.",
+      "example": "ps aux",
+      "sim": true
+     },
+     {
+      "cmd": "top",
+      "desc": "Живой мониторинг: обновляется сам, q — выход.",
+      "example": "top",
+      "sim": true
+     },
+     {
+      "cmd": "kill -9 1234",
+      "desc": "Завершить процесс по PID. -15 (по умолчанию) — вежливо, -9 — жёстко.",
+      "example": "kill -9 1234",
+      "sim": true
+     },
+     {
+      "cmd": "nice -n 10 tail -f /var/log/syslog",
+      "desc": "Запустить с низким приоритетом, чтобы не мешать остальным.",
+      "example": "nice -n 10 tail -f /var/log/syslog",
+      "sim": false
+     }
+    ]
+   },
+   {
+    "id": "network",
+    "title": "Сеть",
+    "blurb": "Порты, адреса и HTTP: ss, ping, curl. Сначала — кто слушает порт, потом — доступен ли он.",
+    "theory": [
+     "0.0.0.0:8080 — порт открыт на всех интерфейсах; 127.0.0.1:8080 — только локально.",
+     "Порт занят — новая служба не стартует; ищите владельца через ss -tulpn.",
+     "ping проверяет ICMP, curl — настоящий HTTP; это разные проверки."
+    ],
+    "commands": [
+     {
+      "cmd": "ss -tulpn",
+      "desc": "Слушающие TCP/UDP сокеты: адрес, порт, процесс.",
+      "example": "ss -tulpn",
+      "sim": true
+     },
+     {
+      "cmd": "netstat -tulpn",
+      "desc": "То же самое, классический вариант из net-tools.",
+      "example": "netstat -tulpn",
+      "sim": true
+     },
+     {
+      "cmd": "ping -c 4 8.8.8.8",
+      "desc": "4 пакета до адреса — есть ли связь и какая задержка.",
+      "example": "ping -c 4 8.8.8.8",
+      "sim": true
+     },
+     {
+      "cmd": "curl -s -o /dev/null -w '%{http_code}' http://localhost:8080/health",
+      "desc": "HTTP-запрос, в вывод — только код ответа (200, 502 …).",
+      "example": "curl -s http://localhost:8080/health",
+      "sim": true
+     },
+     {
+      "cmd": "ip a",
+      "desc": "Адреса интерфейсов: какой у машины IP в этой сети.",
+      "example": "ip a",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "services",
+    "title": "Службы и сервисы",
+    "blurb": "systemctl управляет службами systemd: status, start, stop, restart, enable.",
+    "theory": [
+     "active (running) — работает; inactive (dead) — остановлена; failed — упала.",
+     "enable — про автозапуск, start — про «сейчас»; это разные вещи.",
+     "Службу удобно проверять парой: status + journalctl -u."
+    ],
+    "commands": [
+     {
+      "cmd": "systemctl status orion",
+      "desc": "Состояние службы: loaded, active (running), PID, память.",
+      "example": "systemctl status orion",
+      "sim": true
+     },
+     {
+      "cmd": "systemctl list-units --type=service",
+      "desc": "Все службы: имя, статус, описание.",
+      "example": "systemctl list-units --type=service",
+      "sim": true
+     },
+     {
+      "cmd": "sudo systemctl restart orion",
+      "desc": "Перезапуск: stop + start одной командой.",
+      "example": "sudo systemctl restart orion",
+      "sim": true
+     },
+     {
+      "cmd": "sudo systemctl enable orion",
+      "desc": "Включить автозапуск при загрузке. disable — выключить.",
+      "example": "sudo systemctl enable orion",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "permissions",
+    "title": "Права и владельцы",
+    "blurb": "У файла есть владелец, группа и три тройки прав: владелец, группа, остальные.",
+    "theory": [
+     "Три тройки: владелец, группа, остальные. r=4, w=2, x=1 — складываются в цифру.",
+     "644 — читают все, пишет владелец; 600 — только владелец; 755 — программа.",
+     "Менять владельца может только root, поэтому chown идёт через sudo."
+    ],
+    "commands": [
+     {
+      "cmd": "ls -la /var/log/syslog",
+      "desc": "Первая колонка — права: -rw-r----- это 640.",
+      "example": "ls -la /var/log/syslog",
+      "sim": true
+     },
+     {
+      "cmd": "sudo chmod 640 /var/log/syslog",
+      "desc": "Права числом: 6 = rw-, 4 = r--, 0 = ---.",
+      "example": "sudo chmod 640 /var/log/syslog",
+      "sim": true
+     },
+     {
+      "cmd": "chmod +x deploy.sh",
+      "desc": "Добавить бит выполнения — без него скрипт не запустится.",
+      "example": "chmod +x deploy.sh",
+      "sim": false
+     },
+     {
+      "cmd": "sudo chown orion:ship /var/log/syslog",
+      "desc": "Сменить владельца и группу: user:group.",
+      "example": "sudo chown orion:ship /var/log/syslog",
+      "sim": true
+     },
+     {
+      "cmd": "sudo cat /etc/shadow",
+      "desc": "Выполнить команду с правами root. Просит пароль.",
+      "example": "sudo cat /etc/shadow",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "archives",
+    "title": "Архивы и пакеты",
+    "blurb": "Сжать, распаковать, посмотреть место и поставить пакет: tar, df, du, apt.",
+    "theory": [
+     "tar сам не сжимает — z (gzip) или J (xz) делают архив компактным.",
+     "Буквы флагов tar: c — создать, x — распаковать, t — посмотреть, f — файл архива.",
+     "df показывает диски, du — каталоги; «место кончилось» ищут этой парой."
+    ],
+    "commands": [
+     {
+      "cmd": "tar -czf /tmp/logs.tar.gz /var/log",
+      "desc": "Создать gzip-архив: c — создать, z — gzip, f — файл.",
+      "example": "tar -czf /tmp/logs.tar.gz /var/log",
+      "sim": true
+     },
+     {
+      "cmd": "tar -xzf /tmp/logs.tar.gz -C /tmp",
+      "desc": "Распаковать: x вместо c, -C — куда распаковывать.",
+      "example": "tar -xzf /tmp/logs.tar.gz -C /tmp",
+      "sim": true
+     },
+     {
+      "cmd": "df -h",
+      "desc": "Сколько места на дисках в человекочитаемом виде.",
+      "example": "df -h",
+      "sim": true
+     },
+     {
+      "cmd": "du -sh /var/lib/docker",
+      "desc": "Сколько занимает каталог: -s — итог, -h — с единицами.",
+      "example": "du -sh /var/lib/docker",
+      "sim": true
+     },
+     {
+      "cmd": "sudo apt update && sudo apt install htop",
+      "desc": "Debian/Ubuntu: обновить список пакетов и поставить программу.",
+      "example": "sudo apt install htop",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "logs",
+    "title": "Журналы и планировщик",
+    "blurb": "Что случилось и что случится по расписанию: journalctl, tail -f, crontab.",
+    "theory": [
+     "Пять полей cron: минута 0-59, час 0-23, день, месяц, день недели.",
+     "0 3 * * * — каждый день в 03:00; */15 * * * * — каждые 15 минут.",
+     "Журнал службы (journalctl -u) точнее файла: там видно и причину падения."
+    ],
+    "commands": [
+     {
+      "cmd": "journalctl -u orion -n 20 --no-pager",
+      "desc": "Журнал службы: последние 20 строк без интерактивного просмотрщика.",
+      "example": "journalctl -u orion -n 20 --no-pager",
+      "sim": true
+     },
+     {
+      "cmd": "journalctl -u orion -f",
+      "desc": "Следить за журналом в реальном времени, как tail -f.",
+      "example": "journalctl -u orion -f",
+      "sim": false
+     },
+     {
+      "cmd": "tail -f /var/log/syslog",
+      "desc": "Живой хвост файла журнала. Ctrl+C — выход.",
+      "example": "tail -f /var/log/syslog",
+      "sim": false
+     },
+     {
+      "cmd": "crontab -l",
+      "desc": "Показать свои задания планировщика.",
+      "example": "crontab -l",
+      "sim": true
+     },
+     {
+      "cmd": "echo '0 3 * * * /usr/local/bin/backup.sh' | crontab -",
+      "desc": "Поставить задание: минута, час, день, месяц, день недели, команда.",
+      "example": "echo '0 3 * * * /usr/local/bin/backup.sh' | crontab -",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "pipelines",
+    "title": "Конвейеры и текст",
+    "blurb": "Главная сила оболочки: вывод одной команды идёт на вход другой через |.",
+    "theory": [
+     "| соединяет команды: stdout левой становится stdin правой.",
+     "> перезаписывает файл, >> дописывает, 2> отправляет туда ошибки.",
+     "Конвейер читается слева направо: сначала источник, потом фильтры."
+    ],
+    "commands": [
+     {
+      "cmd": "grep -i error /var/log/syslog | wc -l",
+      "desc": "Сколько строк с ошибками: wc -l считает строки.",
+      "example": "grep -i error /var/log/syslog | wc -l",
+      "sim": true
+     },
+     {
+      "cmd": "grep -i error /var/log/syslog | sort -u",
+      "desc": "Убрать повторы: sort -u сортирует и склеивает одинаковые строки.",
+      "example": "grep -i error /var/log/syslog | sort -u",
+      "sim": true
+     },
+     {
+      "cmd": "cat /var/log/syslog | head -n 3",
+      "desc": "Первые строки после фильтра — удобно для проверки.",
+      "example": "cat /var/log/syslog | head -n 3",
+      "sim": true
+     },
+     {
+      "cmd": "ps aux | grep python",
+      "desc": "Найти процесс по имени среди всего списка.",
+      "example": "ps aux | grep python",
+      "sim": true
+     },
+     {
+      "cmd": "ls -la /var/log | tee /tmp/listing.txt",
+      "desc": "Показать на экране и одновременно записать в файл.",
+      "example": "ls -la /var/log | tee /tmp/listing.txt",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "remote",
+    "title": "Удалённый доступ",
+    "blurb": "ssh, ключи и передача файлов: как попасть на соседний узел без пароля.",
+    "theory": [
+     "Ключ ed25519 короче и надёжнее RSA; пароль после настройки не нужен.",
+     "Публичный ключ кладут в ~/.ssh/authorized_keys на удалённой машине.",
+     "scp и rsync идут поверх ssh, поэтому работают с теми же ключами."
+    ],
+    "commands": [
+     {
+      "cmd": "ssh orion@10.0.0.5",
+      "desc": "Войти на удалённую машину. Первый раз спросит про отпечаток ключа.",
+      "example": "ssh orion@10.0.0.5",
+      "sim": true
+     },
+     {
+      "cmd": "ssh orion@10.0.0.5 uptime",
+      "desc": "Выполнить одну команду удалённо и выйти — без интерактивной сессии.",
+      "example": "ssh orion@10.0.0.5 uptime",
+      "sim": true
+     },
+     {
+      "cmd": "ssh-keygen -t ed25519 -C 'orion@ship'",
+      "desc": "Создать пару ключей: приватный остаётся, публичный копируют на сервер.",
+      "example": "ssh-keygen -t ed25519 -C 'orion@ship'",
+      "sim": true
+     },
+     {
+      "cmd": "scp /tmp/logs.tar.gz orion@10.0.0.5:/tmp/",
+      "desc": "Скопировать файл по ssh. Обратный порядок аргументов — забрать файл.",
+      "example": "scp /tmp/logs.tar.gz orion@10.0.0.5:/tmp/",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "text",
+    "title": "Обработка текста",
+    "blurb": "Программы, из которых собирают конвейеры: столбцы, замены, подсчёт.",
+    "theory": [
+     "uniq склеивает только соседние повторы: перед ним всегда sort.",
+     "sort сравнивает строки: для чисел нужен ключ -n, иначе 10 окажется раньше 9.",
+     "В awk $1 — первый столбец, $0 — вся строка, NR — номер строки, NF — число столбцов."
+    ],
+    "commands": [
+     {
+      "cmd": "cut -d' ' -f1 /home/orion/ship/access.log",
+      "desc": "Первый столбец при разделителе «пробел».",
+      "example": "cut -d' ' -f1 /home/orion/ship/access.log",
+      "sim": true
+     },
+     {
+      "cmd": "cut -d' ' -f1 /home/orion/ship/access.log | sort | uniq -c | sort -rn",
+      "desc": "Сколько раз встретилось каждое значение, частые сверху.",
+      "example": "cut -d' ' -f1 /home/orion/ship/access.log | sort | uniq -c | sort -rn",
+      "sim": true
+     },
+     {
+      "cmd": "awk '$4 >= 400 { print $1, $3 }' /home/orion/ship/access.log",
+      "desc": "Строки, где четвёртый столбец от 400; печатает первый и третий.",
+      "example": "awk '$4 >= 400 { print $1, $3 }' /home/orion/ship/access.log",
+      "sim": true
+     },
+     {
+      "cmd": "awk -F, 'NR > 1 { s += $3 } END { print s }' /home/orion/ship/crew.csv",
+      "desc": "Сумма третьего столбца CSV без заголовка.",
+      "example": "awk -F, 'NR > 1 { s += $3 } END { print s }' /home/orion/ship/crew.csv",
+      "sim": true
+     },
+     {
+      "cmd": "sed 's/info/debug/g' /home/orion/ship/config.yml",
+      "desc": "Замена в выводе; с -i — в самом файле.",
+      "example": "sed 's/info/debug/g' /home/orion/ship/config.yml",
+      "sim": true
+     },
+     {
+      "cmd": "sed -n '1,3p' /home/orion/ship/access.log",
+      "desc": "Только строки с первой по третью.",
+      "example": "sed -n '1,3p' /home/orion/ship/access.log",
+      "sim": true
+     },
+     {
+      "cmd": "tr a-z A-Z < /home/orion/ship/config.yml",
+      "desc": "Посимвольная замена: в верхний регистр.",
+      "example": "tr a-z A-Z < /home/orion/ship/config.yml",
+      "sim": true
+     },
+     {
+      "cmd": "tail -n +2 /home/orion/ship/crew.csv | sort -t, -k3 -nr",
+      "desc": "Без заголовка, по третьему столбцу как по числу, по убыванию.",
+      "example": "tail -n +2 /home/orion/ship/crew.csv | sort -t, -k3 -nr",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "scripts",
+    "title": "Скрипты Bash",
+    "blurb": "Переменные, условия и циклы: повторить действие для многих файлов.",
+    "theory": [
+     "Код возврата 0 — успех, любой другой — ошибка; последний лежит в $?.",
+     "Переменные бери в кавычки: \"$f\" — иначе имя с пробелом распадётся на два слова.",
+     "Начало надёжного скрипта: #!/bin/bash и set -euo pipefail."
+    ],
+    "commands": [
+     {
+      "cmd": "SHIP=vega; echo \"Корабль: $SHIP\"",
+      "desc": "Переменная: без пробелов вокруг =. В двойных кавычках подставляется.",
+      "example": "SHIP=vega; echo \"Корабль: $SHIP\"",
+      "sim": true
+     },
+     {
+      "cmd": "echo \"Строк: $(wc -l < /home/orion/ship/crew.csv)\"",
+      "desc": "$(...) подставляет вывод команды.",
+      "example": "echo \"Строк: $(wc -l < /home/orion/ship/crew.csv)\"",
+      "sim": true
+     },
+     {
+      "cmd": "for f in /home/orion/ship/logs/*.log; do echo \"$f\"; done",
+      "desc": "Цикл по файлам, подошедшим под маску.",
+      "example": "for f in /home/orion/ship/logs/*.log; do echo \"$f\"; done",
+      "sim": true
+     },
+     {
+      "cmd": "if [ -f /home/orion/ship/crew.csv ]; then echo есть; else echo нет; fi",
+      "desc": "Условие: -f — файл, -d — папка, -gt — больше.",
+      "example": "if [ -f /home/orion/ship/crew.csv ]; then echo есть; else echo нет; fi",
+      "sim": true
+     },
+     {
+      "cmd": "grep -q ERROR /home/orion/ship/logs/lab.log && echo плохо || echo чисто",
+      "desc": "&& — при успехе, || — при неудаче; grep -q только сообщает результат.",
+      "example": "grep -q ERROR /home/orion/ship/logs/lab.log && echo плохо || echo чисто",
+      "sim": true
+     },
+     {
+      "cmd": "bash /home/orion/ship/deploy.sh",
+      "desc": "Выполнить скрипт, даже если у него нет права x.",
+      "example": "bash /home/orion/ship/deploy.sh",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "redirects",
+    "title": "Перенаправления",
+    "blurb": "Куда идёт вывод: в файл, в другую программу или в никуда.",
+    "theory": [
+     "У программы два потока вывода: 1 — обычный, 2 — ошибки. По конвейеру идёт только первый.",
+     "sudo echo x > файл не поможет: файл открывает твоя оболочка, а не sudo."
+    ],
+    "commands": [
+     {
+      "cmd": "echo start > /tmp/report.txt",
+      "desc": "Записать вывод в файл, стерев прежнее.",
+      "example": "echo start > /tmp/report.txt",
+      "sim": true
+     },
+     {
+      "cmd": "echo done >> /tmp/report.txt",
+      "desc": "Дописать в конец файла.",
+      "example": "echo done >> /tmp/report.txt",
+      "sim": true
+     },
+     {
+      "cmd": "ls /nope 2> /tmp/err.txt",
+      "desc": "Поток ошибок — в файл.",
+      "example": "ls /nope 2> /tmp/err.txt",
+      "sim": true
+     },
+     {
+      "cmd": "ls /nope 2>/dev/null || echo нет",
+      "desc": "Ошибки выбросить, реагировать по коду возврата.",
+      "example": "ls /nope 2>/dev/null || echo нет",
+      "sim": true
+     },
+     {
+      "cmd": "echo 10.0.0.7 lyra | sudo tee -a /etc/hosts",
+      "desc": "Дописать в файл, доступный только root.",
+      "example": "echo 10.0.0.7 lyra | sudo tee -a /etc/hosts",
+      "sim": true
+     }
+    ]
+   }
+  ]
+ },
+ "docker": {
+  "panel_title": "УЧЕБНИК DOCKER · КОМАНДЫ",
+  "sim_hint": "✓ выполняется в тренажёре",
+  "real_hint": "· только в настоящем Docker",
+  "missions": [
+   {
+    "id": "mission_1",
+    "title": "Миссия 1: Первые шаги",
+    "subtitle": "Запусти контейнер и проверь, что он работает",
+    "desc": "Docker — это платформа для запуска приложений в изолированных контейнерах.\nПервая команда — `docker run`. Флаг `-d` запускает в фоне (detached).",
+    "hint": "Задание: запусти контейнер из образа ship/radio в фоновом режиме.",
+    "tips": [
+     "Запускает контейнер `docker run`, фоновый режим — флаг `-d`.",
+     "Образ пишут последним: docker run -d ОБРАЗ"
+    ],
+    "need": [],
+    "expected": [
+     "docker run -d ship/radio"
+    ],
+    "after": "Без -d контейнер занял бы терминал и остановился вместе с ним.",
+    "xp": 50
+   },
+   {
+    "id": "mission_2",
+    "title": "Миссия 2: Порты и имена",
+    "subtitle": "Опубликуй порт и задай имя контейнеру",
+    "desc": "Флаг `-p HOST:CONTAINER` пробрасывает порт с хоста в контейнер.\nФлаг `--name` задаёт понятное имя вместо случайного ID.",
+    "hint": "Задание: запусти ship/orion в фоне с именем my_orion, чтобы порт 9000 хоста вёл на порт 9000 контейнера.",
+    "tips": [
+     "Порядок в -p: сначала порт хоста, потом порт контейнера.",
+     "docker run -d -p ХОСТ:КОНТЕЙНЕР --name ИМЯ ОБРАЗ"
+    ],
+    "need": [],
+    "expected": [
+     "docker run -d -p 9000:9000 --name my_orion ship/orion"
+    ],
+    "after": "Все флаги идут до образа: всё, что после него, — уже команда внутри контейнера.",
+    "xp": 50
+   },
+   {
+    "id": "mission_3",
+    "title": "Миссия 3: Список контейнеров",
+    "subtitle": "Посмотри, какие контейнеры запущены",
+    "desc": "Команда `docker ps` показывает запущенные контейнеры.\nФлаг `-a` (или `--all`) показывает все, включая остановленные.",
+    "hint": "Задание: выведи список работающих контейнеров и найди в нём my_orion.",
+    "tips": [
+     "Команда как в Linux для процессов — ps."
+    ],
+    "setup": [
+     "docker run -d -p 9000:9000 --name my_orion ship/orion"
+    ],
+    "need": [
+     "docker (ps|container ls)"
+    ],
+    "expected": [
+     "docker ps"
+    ],
+    "after": "Пустой список при «запущенном» контейнере значит, что он уже упал: смотри docker ps -a и логи.",
+    "xp": 30
+   },
+   {
+    "id": "mission_4",
+    "title": "Миссия 4: Логи контейнера",
+    "subtitle": "Посмотри вывод работы контейнера",
+    "desc": "Команда `docker logs <container>` показывает stdout/stderr контейнера.\nМожно использовать имя или ID контейнера.",
+    "hint": "Задание: посмотри, что написал в журнал контейнер my_orion.",
+    "tips": [
+     "docker logs ИМЯ"
+    ],
+    "setup": [
+     "docker run -d -p 9000:9000 --name my_orion ship/orion"
+    ],
+    "need": [
+     "docker (container )?logs\\b.*my_orion"
+    ],
+    "expected": [
+     "docker logs my_orion"
+    ],
+    "after": "Первый вопрос при любой поломке: что в логах? Флаг -f следит за ними вживую.",
+    "xp": 30
+   },
+   {
+    "id": "mission_5",
+    "title": "Миссия 5: Остановка и удаление",
+    "subtitle": "Останови контейнер и удали его",
+    "desc": "`docker stop <container>` — мягкая остановка (SIGTERM, затем SIGKILL).\n`docker rm <container>` — удаляет остановленный контейнер.\nФлаг `-f` (force) позволяет удалить запущенный контейнер сразу.",
+    "hint": "Задание: останови my_orion и затем удали его.",
+    "tips": [
+     "Две команды: stop, потом rm.",
+     "Работающий контейнер rm не удалит без -f."
+    ],
+    "setup": [
+     "docker run -d -p 9000:9000 --name my_orion ship/orion"
+    ],
+    "need": [
+     "docker (container )?(stop|rm -f|rm --force)"
+    ],
+    "expected": [
+     "docker stop my_orion",
+     "docker rm my_orion"
+    ],
+    "after": "stop даёт программе 10 секунд на корректное завершение, kill и rm -f — нет.",
+    "xp": 50
+   },
+   {
+    "id": "mission_6",
+    "title": "Миссия 6: Образы и тома",
+    "subtitle": "Посмотри локальные образы и создай том для данных",
+    "desc": "`docker images` — список локальных образов.\n`docker volume create <name>` — создаёт именованный том для персистентных данных.\nТома выживают после удаления контейнеров.",
+    "hint": "Задание: выведи список образов, затем создай том ship_data.",
+    "tips": [
+     "Образы — `docker images`, том — `docker volume create`."
+    ],
+    "need": [
+     "docker (images|image ls)",
+     "docker volume create ship_data"
+    ],
+    "expected": [
+     "docker images",
+     "docker volume create ship_data"
+    ],
+    "after": "Образ — шаблон только для чтения, контейнер — его запущенный экземпляр, том — данные, которые живут отдельно.",
+    "xp": 40
+   },
+   {
+    "id": "mission_7",
+    "title": "Миссия 7: Сети и Docker Compose",
+    "subtitle": "Создай сеть и запусти стек через compose",
+    "desc": "`docker network create <name>` — создаёт пользовательскую сеть.\n`docker compose up -d` — запускает сервисы из compose.yml в фоне.\nСервисы в одной сети видят друг друга по имени сервиса.",
+    "hint": "Задание: создай сеть shipnet, затем запусти в фоне через compose сервисы orion, lab и base.",
+    "tips": [
+     "docker network create ИМЯ",
+     "docker compose up с флагом -d и именами сервисов."
+    ],
+    "need": [
+     "docker compose up"
+    ],
+    "expected": [
+     "docker network create shipnet",
+     "docker compose up -d orion lab base"
+    ],
+    "after": "Compose описывает весь стенд одним файлом: его можно поднять на любой машине одинаково.",
+    "xp": 60
+   },
+   {
+    "id": "mission_8",
+    "title": "Миссия 8: Очистка и приведение в порядок",
+    "subtitle": "Удали всё лишнее одной командой",
+    "desc": "`docker system prune` — удаляет остановленные контейнеры, неиспользуемые образы, тома и сети.\nФлаг `-a` удаляет также неиспользуемые образы (не только dangling).\n`--volumes` удаляет неиспользуемые тома.",
+    "hint": "Задание: удали всё неиспользуемое одной командой.",
+    "tips": [
+     "Команда уровня system."
+    ],
+    "need": [
+     "docker system prune"
+    ],
+    "expected": [
+     "docker system prune"
+    ],
+    "after": "prune не трогает работающие контейнеры. С --volumes он удалит и данные — проверь дважды.",
+    "xp": 50
+   },
+   {
+    "id": "mission_9",
+    "title": "Миссия 9: Данные в томе",
+    "subtitle": "Том переживает контейнер",
+    "desc": "Файлы внутри контейнера исчезают вместе с ним. Том хранится отдельно и монтируется внутрь:\n`-v имя:/путь`. Имя — это том, а путь вида `./папка:/путь` — папка хоста (bind mount).",
+    "hint": "Задание: создай том radio_data и запусти в фоне ship/radio с именем radio_store так, чтобы том был виден внутри как /data.",
+    "tips": [
+     "docker volume create ИМЯ",
+     "Флаг монтирования: -v ТОМ:/ПУТЬ"
+    ],
+    "expected": [
+     "docker volume create radio_data",
+     "docker run -d -v radio_data:/data --name radio_store ship/radio"
+    ],
+    "after": "Базы данных всегда держат в томах: контейнер можно пересоздать с новой версией, а данные останутся.",
+    "need": [],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_10",
+    "title": "Миссия 10: Переменные окружения",
+    "subtitle": "-e передаёт настройку внутрь контейнера",
+    "desc": "Один и тот же образ работает в тестах и в бою — меняются только настройки.\n`-e KEY=VALUE` задаёт переменную, `--env-file .env` берёт их из файла.",
+    "hint": "Задание: запусти в фоне ship/radio с именем radio_fm и переменной LOG_LEVEL=debug, затем проверь изнутри контейнера, что она дошла.",
+    "tips": [
+     "-e LOG_LEVEL=debug",
+     "Команду внутри работающего контейнера выполняет docker exec ИМЯ КОМАНДА, переменные выводит env."
+    ],
+    "expected": [
+     "docker run -d -e LOG_LEVEL=debug --name radio_fm ship/radio",
+     "docker exec radio_fm env"
+    ],
+    "after": "Пароли так передают только на своей машине: их видно в docker inspect. В бою — секреты.",
+    "need": [
+     "docker (compose )?(exec|inspect)"
+    ],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_11",
+    "title": "Миссия 11: Порт и диагностика",
+    "subtitle": "Куда ведёт проброс",
+    "desc": "Сайт «не открывается»? Проверь по порядку: контейнер работает, порт проброшен, приложение слушает.\nПорт хоста может отличаться от порта внутри: 8090:8080.",
+    "hint": "Задание: запусти в фоне ship/radio с именем radio_web так, чтобы порт 8090 хоста вёл на 8080 контейнера, и выведи его проброс.",
+    "tips": [
+     "-p ХОСТ:КОНТЕЙНЕР",
+     "Проброс показывает docker port ИМЯ."
+    ],
+    "expected": [
+     "docker run -d -p 8090:8080 --name radio_web ship/radio",
+     "docker port radio_web"
+    ],
+    "after": "Приложение внутри должно слушать 0.0.0.0: если оно слушает 127.0.0.1, проброс не поможет.",
+    "need": [
+     "docker (port|ps|inspect|container ls)"
+    ],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_12",
+    "title": "Миссия 12: Сборка образа",
+    "subtitle": "Dockerfile → образ",
+    "desc": "Dockerfile — рецепт: FROM (основа), WORKDIR (папка), COPY (файлы), RUN (команда при сборке), CMD (что запустить).\n`docker build -t имя:тег .` — точка в конце это контекст: папка, файлы которой доступны COPY.",
+    "hint": "Задание: прочитай Dockerfile в текущей папке и собери из него образ ship/app с тегом 1.0.",
+    "tips": [
+     "Файл выводит cat Dockerfile.",
+     "Имя и тег — флаг -t. Не забудь точку в конце."
+    ],
+    "expected": [
+     "cat Dockerfile",
+     "docker build -t ship/app:1.0 ."
+    ],
+    "after": "Каждая инструкция — слой с кэшем. Редко меняющееся (зависимости) ставь выше, код — ниже: сборка ускорится в разы.",
+    "need": [
+     "cat .*Dockerfile"
+    ],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_13",
+    "title": "Миссия 13: Свернуть проект",
+    "subtitle": "docker compose ps и down",
+    "desc": "`compose ps` показывает сервисы проекта, `compose logs` — их журналы.\n`compose down` останавливает и удаляет контейнеры и сеть; тома остаются, если не добавить -v.",
+    "hint": "Задание: посмотри состояние сервисов compose-проекта и сверни его.",
+    "tips": [
+     "Обе команды начинаются с docker compose."
+    ],
+    "expected": [
+     "docker compose ps",
+     "docker compose down"
+    ],
+    "after": "down -v удалит и тома с данными. На рабочей базе это необратимо.",
+    "need": [
+     "docker compose ps",
+     "docker compose down"
+    ],
+    "setup": [
+     "docker compose up -d"
+    ],
+    "xp": 50
+   },
+   {
+    "id": "mission_14",
+    "title": "Миссия 14: Общая сеть",
+    "subtitle": "Контейнеры находят друг друга по имени",
+    "desc": "В стандартной сети bridge имена не работают. В своей сети Docker сам отвечает на имена контейнеров:\nприложение обращается к базе как к `db`, а не к IP-адресу, который меняется.",
+    "hint": "Задание: создай сеть appnet; запусти в ней db (образ ship/base) и web (образ ship/radio), оба в фоне; проверь из web, что db отвечает на ping.",
+    "tips": [
+     "Сеть при запуске: --network appnet",
+     "Проверка: docker exec web ping -c 1 db"
+    ],
+    "expected": [
+     "docker network create appnet",
+     "docker run -d --name db --network appnet ship/base",
+     "docker run -d --name web --network appnet ship/radio",
+     "docker exec web ping -c 1 db"
+    ],
+    "after": "Порт базы наружу пробрасывать не нужно: внутри сети контейнеры видят его напрямую. Так безопаснее.",
+    "need": [
+     "docker exec .*web (ping|curl)"
+    ],
+    "setup": [],
+    "xp": 70
+   },
+   {
+    "id": "mission_15",
+    "title": "Миссия 15: Осмотр контейнера",
+    "subtitle": "inspect — полная правда",
+    "desc": "`docker inspect` выдаёт всё о контейнере в JSON: сети, тома, переменные, код выхода.\nОдно поле достают шаблоном: `docker inspect -f '{{.State.Status}}' имя`.",
+    "hint": "Задание: запусти ship/lab в фоне с именем lab_box и перезапуском unless-stopped; выведи через inspect имя его политики перезапуска.",
+    "tips": [
+     "Политика: --restart unless-stopped",
+     "Поле: .HostConfig.RestartPolicy.Name"
+    ],
+    "expected": [
+     "docker run -d --name lab_box --restart unless-stopped ship/lab",
+     "docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' lab_box"
+    ],
+    "after": "Без политики перезапуска сервис не поднимется после перезагрузки сервера.",
+    "need": [
+     "docker inspect"
+    ],
+    "setup": [],
+    "xp": 60
+   },
+   {
+    "id": "mission_16",
+    "title": "Миссия 16: Почему он упал",
+    "subtitle": "Код выхода и журнал",
+    "desc": "Упавшего контейнера нет в `docker ps` — его показывает `docker ps -a`.\nКод 0 — завершился сам, 1 — ошибка программы, 137 — убит (часто не хватило памяти), 127 — команда не найдена.",
+    "hint": "Задание: контейнер probe не работает. Найди его среди остановленных, прочитай последние 3 строки журнала и запусти снова.",
+    "tips": [
+     "docker ps -a",
+     "docker logs --tail 3 probe",
+     "docker start probe"
+    ],
+    "expected": [
+     "docker ps -a",
+     "docker logs --tail 3 probe",
+     "docker start probe"
+    ],
+    "after": "Порядок всегда один: ps -a → код выхода → logs → inspect. Не пересоздавай, пока не прочитал журнал: он исчезнет.",
+    "need": [
+     "docker ps .*-\\w*a|docker ps --all|docker ps .*--filter",
+     "docker logs",
+     "docker (start|restart)"
+    ],
+    "setup": [
+     "docker run -d --name probe ship/scanner",
+     "docker kill probe"
+    ],
+    "xp": 70
+   },
+   {
+    "id": "mission_17",
+    "title": "Миссия 17: Версия и публикация",
+    "subtitle": "tag и push",
+    "desc": "Имя образа: `реестр/имя:тег`. Тег `latest` — не «самый новый», а просто имя по умолчанию.\nДля выпуска ставят точную версию: так всегда ясно, что запущено, и можно откатиться.",
+    "hint": "Задание: дай образу ship/app:1.0 ещё одно имя registry.local/app:1.0 и отправь его в реестр.",
+    "tips": [
+     "docker tag СТАРОЕ НОВОЕ",
+     "docker push НОВОЕ"
+    ],
+    "expected": [
+     "docker tag ship/app:1.0 registry.local/app:1.0",
+     "docker push registry.local/app:1.0"
+    ],
+    "after": "tag ничего не копирует: это второе имя тех же слоёв.",
+    "need": [
+     "docker (image )?push registry\\.local/app:1\\.0"
+    ],
+    "setup": [
+     "docker build -t ship/app:1.0 ."
+    ],
+    "xp": 50
+   },
+   {
+    "id": "mission_18",
+    "title": "Миссия 18: Экзамен: поднять сервис",
+    "subtitle": "Без подсказок в тексте",
+    "desc": "Собери всё вместе: сеть, том, переменные, порт, политику перезапуска.\nПроверяется результат, а не порядок команд.",
+    "hint": "Задание: сеть prod. Контейнер pg: образ ship/base, том pg_data в /var/lib/data, в сети prod. Контейнер site: образ ship/orion, сеть prod, порт 80 хоста на 9000, DB_HOST=pg, перезапуск always. Убедись, что site видит pg.",
+    "tips": [
+     "Начни с сети, потом pg, потом site.",
+     "Флаги pg: -d --name --network -v. Флаги site: ещё -p, -e, --restart.",
+     "Проверка: docker exec site ping -c 1 pg"
+    ],
+    "expected": [
+     "docker network create prod",
+     "docker run -d --name pg --network prod -v pg_data:/var/lib/data ship/base",
+     "docker run -d --name site --network prod -p 80:9000 -e DB_HOST=pg --restart always ship/orion",
+     "docker exec site ping -c 1 pg"
+    ],
+    "after": "Теперь запиши то же в compose.yml (пример: cat compose.yml) — и весь стенд поднимется одной командой.",
+    "need": [
+     "docker exec .*site (ping|curl)"
+    ],
+    "setup": [],
+    "xp": 120
+   },
+   {
+    "id": "sandbox",
+    "title": "Свободный полёт",
+    "subtitle": "Попробуй любые команды из учебника",
+    "desc": "Все миссии освоены. Включи режим песочницы (галочка ниже) и экспериментируй свободно — миссии не проверяются.",
+    "hint": "Задание: включи галочку «Песочница · без миссий» и попробуй `docker run -d ship/lab`",
+    "tips": [],
+    "expected": [],
+    "after": "",
+    "need": [],
+    "setup": [],
+    "xp": 30
+   }
+  ],
+  "topics": [
+   {
+    "id": "basics",
+    "title": "Основы",
+    "blurb": "Образ — это шаблон, контейнер — его запущенный экземпляр. Реестр (Docker Hub) хранит образы, локальный диск — тоже.",
+    "theory": [
+     "Образ — шаблон, контейнер — его запущенный экземпляр; удалили контейнер — образ остался.",
+     "Имя образа: репозиторий/имя:тег. Без тега подставляется latest.",
+     "docker --help — список команд, docker run --help — флаги конкретной."
+    ],
+    "commands": [
+     {
+      "cmd": "docker version",
+      "desc": "Версии клиента и демона. Если демон не отвечает — Docker не запущен.",
+      "example": "docker version",
+      "sim": true
+     },
+     {
+      "cmd": "docker info",
+      "desc": "Всё о среде: сколько контейнеров и образов, драйвер хранилища, ядер, памяти, корневой каталог.",
+      "example": "docker info",
+      "sim": false
+     },
+     {
+      "cmd": "docker --help",
+      "desc": "Список команд. Справка по конкретной: docker run --help.",
+      "example": "docker run --help",
+      "sim": false
+     },
+     {
+      "cmd": "docker search nginx",
+      "desc": "Поиск образов в Docker Hub без браузера.",
+      "example": "docker search nginx",
+      "sim": false
+     },
+     {
+      "cmd": "docker login",
+      "desc": "Вход в реестр. Нужен, чтобы скачивать приватные образы и публиковать свои.",
+      "example": "docker login",
+      "sim": false
+     },
+     {
+      "cmd": "docker logout",
+      "desc": "Выход из реестра — убрать учётные данные с машины.",
+      "example": "docker logout",
+      "sim": false
+     },
+     {
+      "cmd": "docker context ls",
+      "desc": "Список контекстов: локальный демон, удалённый сервер, Docker Desktop.",
+      "example": "docker context ls",
+      "sim": false
+     }
+    ]
+   },
+   {
+    "id": "containers",
+    "title": "Контейнеры",
+    "blurb": "Жизненный цикл: создать → запустить → посмотреть → остановить → удалить. Имя контейнера задаётся флагом --name, иначе Docker придумает своё.",
+    "theory": [
+     "Жизненный цикл: create → start → running → stop → exited → rm.",
+     "-d отпускает терминал: контейнер живёт в фоне, -it даёт оболочку.",
+     "--name задаёт имя, иначе Docker выдаёт случайное вида ship_1a2b3c4d."
+    ],
+    "commands": [
+     {
+      "cmd": "docker run ship/radio",
+      "desc": "Создать контейнер из образа и запустить на переднем плане. Вывод идёт в терминал, Ctrl+C его останавливает.",
+      "example": "docker run ship/radio",
+      "sim": true
+     },
+     {
+      "cmd": "docker run -d ship/radio",
+      "desc": "Запуск в фоне (detached). Вернёт ID и отдаст терминал. Так запускают сервисы.",
+      "example": "docker run -d ship/radio",
+      "sim": true
+     },
+     {
+      "cmd": "docker run -it ship/base sh",
+      "desc": "Интерактивно, с терминалом: -i держит ввод, -t даёт псевдотерминал. Так заходят внутрь и смотрят, что там.",
+      "example": "docker run -it ship/base sh",
+      "sim": true
+     },
+     {
+      "cmd": "docker run --rm ship/scanner",
+      "desc": "--rm удаляет контейнер сразу после остановки: одноразовый запуск без мусора.",
+      "example": "docker run --rm ship/scanner",
+      "sim": true
+     },
+     {
+      "cmd": "docker run -p 9000:9000 ship/orion",
+      "desc": "Проброс порта: слева порт хоста, справа порт внутри контейнера. Без -p контейнер снаружи не виден.",
+      "example": "docker run -d -p 9000:9000 ship/orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker run --name my_orion ship/orion",
+      "desc": "Понятное имя вместо случайного. Имя уникально: занятое вызовет ошибку.",
+      "example": "docker run -d --name my_orion ship/orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker run -e MODE=test ship/lab",
+      "desc": "Переменная окружения внутри контейнера. Их можно перечислять: -e A=1 -e B=2.",
+      "example": "docker run -e MODE=test ship/lab",
+      "sim": true
+     },
+     {
+      "cmd": "docker ps",
+      "desc": "Запущенные контейнеры: ID, образ, команда, статус, порты, имя.",
+      "example": "docker ps",
+      "sim": true
+     },
+     {
+      "cmd": "docker ps -a",
+      "desc": "Все контейнеры, включая остановленные. Здесь видно, почему упал.",
+      "example": "docker ps -a",
+      "sim": true
+     },
+     {
+      "cmd": "docker start my_orion",
+      "desc": "Запустить существующий контейнер заново — быстрее, чем создавать новый.",
+      "example": "docker start my_orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker stop my_orion",
+      "desc": "Мягкая остановка: SIGTERM, через 10 секунд SIGKILL. Флаг -t 30 даёт больше времени.",
+      "example": "docker stop my_orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker restart my_orion",
+      "desc": "Остановить и сразу запустить: перечитать конфиг, не теряя контейнер.",
+      "example": "docker restart my_orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker kill my_orion",
+      "desc": "Жёсткое убийство сигналом (по умолчанию SIGKILL), без ожидания.",
+      "example": "docker kill my_orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker rm my_orion",
+      "desc": "Удалить остановленный контейнер. Запущенный не удалится — сначала stop или rm -f.",
+      "example": "docker rm my_orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker rm -f my_orion",
+      "desc": "Остановить и удалить одной командой.",
+      "example": "docker rm -f my_orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker logs my_orion",
+      "desc": "Вывод контейнера (stdout/stderr) по имени или ID.",
+      "example": "docker logs my_orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker logs -f --tail 50 my_orion",
+      "desc": "Следить за логами в реальном времени, начиная с последних 50 строк.",
+      "example": "docker logs -f --tail 50 my_orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker exec -it my_orion sh",
+      "desc": "Зайти в работающий контейнер отдельным процессом. Классика: exec -it <имя> bash.",
+      "example": "docker exec -it my_orion sh",
+      "sim": true
+     },
+     {
+      "cmd": "docker inspect my_orion",
+      "desc": "Полная карточка в JSON: сеть, тома, переменные, точки монтирования.",
+      "example": "docker inspect my_orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker inspect -f '{{.State.Status}}' my_orion",
+      "desc": "Достать одно поле из JSON шаблоном, без чтения простыни.",
+      "example": "docker inspect -f '{{.State.Status}}' my_orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker port my_orion",
+      "desc": "Какие порты контейнера и куда опубликованы на хосте.",
+      "example": "docker port my_orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker stats",
+      "desc": "Живые CPU, память, сеть и диск по контейнерам. --no-stream — один снимок.",
+      "example": "docker stats --no-stream",
+      "sim": true
+     },
+     {
+      "cmd": "docker top my_orion",
+      "desc": "Процессы внутри контейнера — как обычный ps хоста.",
+      "example": "docker top my_orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker cp my_orion:/app/log.txt .",
+      "desc": "Копировать файлы между контейнером и хостом в обе стороны.",
+      "example": "docker cp my_orion:/app/log.txt .",
+      "sim": true
+     },
+     {
+      "cmd": "docker rename old_name new_name",
+      "desc": "Переименовать контейнер, не пересоздавая его.",
+      "example": "docker rename my_orion orion_2",
+      "sim": true
+     },
+     {
+      "cmd": "docker diff my_orion",
+      "desc": "Что изменилось в файловой системе контейнера относительно образа.",
+      "example": "docker diff my_orion",
+      "sim": false
+     }
+    ]
+   },
+   {
+    "id": "images",
+    "title": "Образы",
+    "blurb": "Образ собирается из Dockerfile или скачивается из реестра. Тег — это версия: ship/radio:1.2. Без тега берётся latest.",
+    "theory": [
+     "Образ собирается слоями из Dockerfile; каждый слой кешируется.",
+     "Правка раннего слоя сбрасывает кеш всех последующих — слои идут по порядку.",
+     "Тег latest — не «самый свежий», а просто имя по умолчанию: лучше ставить версию."
+    ],
+    "commands": [
+     {
+      "cmd": "docker images",
+      "desc": "Локальные образы: репозиторий, тег, ID, размер, когда создан.",
+      "example": "docker images",
+      "sim": true
+     },
+     {
+      "cmd": "docker pull ship/radio",
+      "desc": "Скачать образ (или обновить) из реестра. Слои кешируются.",
+      "example": "docker pull ship/radio:latest",
+      "sim": true
+     },
+     {
+      "cmd": "docker build -t ship/radio:1.0 .",
+      "desc": "Собрать образ из Dockerfile в текущем каталоге. -t задаёт имя и тег, точка — контекст сборки.",
+      "example": "docker build -t ship/radio:1.0 .",
+      "sim": true
+     },
+     {
+      "cmd": "docker build --no-cache -t ship/radio .",
+      "desc": "Собрать заново, не доверяя кешу слоёв. Медленнее, зато честно.",
+      "example": "docker build --no-cache -t ship/radio .",
+      "sim": true
+     },
+     {
+      "cmd": "docker tag ship/radio:1.0 ship/radio:latest",
+      "desc": "Второе имя для того же образа. Так готовят версию к публикации.",
+      "example": "docker tag ship/radio:1.0 ship/radio:latest",
+      "sim": true
+     },
+     {
+      "cmd": "docker push ship/radio:1.0",
+      "desc": "Отправить образ в реестр. Нужен docker login и права на репозиторий.",
+      "example": "docker push ship/radio:1.0",
+      "sim": true
+     },
+     {
+      "cmd": "docker rmi ship/radio",
+      "desc": "Удалить образ. Занятый контейнером образ не удалится, пока не rm контейнер.",
+      "example": "docker rmi ship/radio:1.0",
+      "sim": false
+     },
+     {
+      "cmd": "docker rmi -f ship/radio",
+      "desc": "Удалить образ вместе с его тегами, даже если он не один.",
+      "example": "docker rmi -f ship/radio:1.0",
+      "sim": true
+     },
+     {
+      "cmd": "docker history ship/radio",
+      "desc": "Слои образа: какая инструкция Dockerfile сколько весит.",
+      "example": "docker history ship/radio",
+      "sim": true
+     },
+     {
+      "cmd": "docker inspect ship/radio",
+      "desc": "Метаданные образа: переменные, порты, команда запуска, слои.",
+      "example": "docker inspect ship/radio",
+      "sim": true
+     },
+     {
+      "cmd": "docker commit my_orion ship/radio:snapshot",
+      "desc": "Зафиксировать изменения контейнера в новый образ. Для опытов годится, для сборки — Dockerfile.",
+      "example": "docker commit my_orion ship/radio:snapshot",
+      "sim": false
+     },
+     {
+      "cmd": "docker save -o radio.tar ship/radio",
+      "desc": "Сохранить образ в файл — перенести на машину без реестра.",
+      "example": "docker save -o radio.tar ship/radio",
+      "sim": false
+     },
+     {
+      "cmd": "docker load -i radio.tar",
+      "desc": "Загрузить образ из файла, созданного docker save.",
+      "example": "docker load -i radio.tar",
+      "sim": false
+     }
+    ]
+   },
+   {
+    "id": "volumes",
+    "title": "Тома и данные",
+    "blurb": "Контейнер эфемерен: удалили — данные внутри пропали. Тома живут отдельно и переживают контейнеры.",
+    "theory": [
+     "Том живёт на хосте и переживает контейнер; данные внутри слоя — нет.",
+     "-v имя:/путь — именованный том, -v /хост:/путь — привязка к каталогу хоста.",
+     "Тома нельзя удалить, пока их держит хотя бы один контейнер."
+    ],
+    "commands": [
+     {
+      "cmd": "docker volume create ship_data",
+      "desc": "Создать именованный том. Docker сам выберет место на диске.",
+      "example": "docker volume create ship_data",
+      "sim": true
+     },
+     {
+      "cmd": "docker volume ls",
+      "desc": "Список томов: именованные и анонимные (длинные хеши).",
+      "example": "docker volume ls",
+      "sim": true
+     },
+     {
+      "cmd": "docker volume inspect ship_data",
+      "desc": "Где том лежит на хосте (Mountpoint) и какие у него метки.",
+      "example": "docker volume inspect ship_data",
+      "sim": true
+     },
+     {
+      "cmd": "docker volume rm ship_data",
+      "desc": "Удалить том. Занятый контейнером том не удалится.",
+      "example": "docker volume rm ship_data",
+      "sim": true
+     },
+     {
+      "cmd": "docker run -v ship_data:/data ship/lab",
+      "desc": "Подключить том к каталогу контейнера. Всё, что записано в /data, останется после удаления контейнера.",
+      "example": "docker run -d -v ship_data:/data ship/lab",
+      "sim": true
+     },
+     {
+      "cmd": "docker run -v ./config:/app/config:ro ship/lab",
+      "desc": "Смонтировать каталог хоста. :ro — только чтение, контейнер не испортит файлы.",
+      "example": "docker run -v ./config:/app/config:ro ship/lab",
+      "sim": true
+     },
+     {
+      "cmd": "docker run --mount type=volume,src=ship_data,dst=/data ship/lab",
+      "desc": "Подробная форма монтирования — понятнее и строже, чем короткая -v.",
+      "example": "docker run --mount type=volume,src=ship_data,dst=/data ship/lab",
+      "sim": true
+     },
+     {
+      "cmd": "docker volume prune",
+      "desc": "Удалить неиспользуемые тома. Осторожно: данные исчезнут без вопросов.",
+      "example": "docker volume prune",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "networks",
+    "title": "Сети",
+    "blurb": "В пользовательской сети контейнеры видны друг другу по имени — это и есть сервис-дискавери Docker.",
+    "theory": [
+     "Своя сеть даёт DNS по имени контейнера: base доступен как base, а не по IP.",
+     "Сеть по умолчанию bridge — без такого DNS: только IP, и тот меняется.",
+     "Порт нужен снаружи только для входа с хоста; внутри сети хватает имени и порта."
+    ],
+    "commands": [
+     {
+      "cmd": "docker network create shipnet",
+      "desc": "Создать пользовательскую bridge-сеть. В ней работает DNS по именам.",
+      "example": "docker network create shipnet",
+      "sim": true
+     },
+     {
+      "cmd": "docker network ls",
+      "desc": "Сети: bridge, host, none и ваши собственные.",
+      "example": "docker network ls",
+      "sim": true
+     },
+     {
+      "cmd": "docker network inspect shipnet",
+      "desc": "Кто подключён, какая подсеть и шлюз.",
+      "example": "docker network inspect shipnet",
+      "sim": true
+     },
+     {
+      "cmd": "docker run --network shipnet ship/lab",
+      "desc": "Запустить контейнер сразу в нужной сети. По умолчанию — bridge.",
+      "example": "docker run -d --network shipnet --name lab ship/lab",
+      "sim": true
+     },
+     {
+      "cmd": "docker network connect shipnet my_orion",
+      "desc": "Подключить работающий контейнер к ещё одной сети.",
+      "example": "docker network connect shipnet my_orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker network disconnect shipnet my_orion",
+      "desc": "Отключить контейнер от сети, не останавливая его.",
+      "example": "docker network disconnect shipnet my_orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker network rm shipnet",
+      "desc": "Удалить сеть. Сначала отключите от неё контейнеры.",
+      "example": "docker network rm shipnet",
+      "sim": true
+     },
+     {
+      "cmd": "docker network prune",
+      "desc": "Убрать все неиспользуемые сети.",
+      "example": "docker network prune",
+      "sim": false
+     },
+     {
+      "cmd": "docker run -p 127.0.0.1:9000:9000 ship/orion",
+      "desc": "Публиковать порт только на localhost — наружу сервис не откроется.",
+      "example": "docker run -d -p 127.0.0.1:9000:9000 ship/orion",
+      "sim": false
+     }
+    ]
+   },
+   {
+    "id": "compose",
+    "title": "Docker Compose",
+    "blurb": "compose.yml описывает несколько сервисов сразу: один файл — весь корабельный стенд. Запускается одной командой.",
+    "theory": [
+     "compose.yml — описание сервисов, сетей и томов одного проекта.",
+     "up -d поднимает всё, down останавливает и убирает; ps показывает состояние.",
+     "Один файл — один проект: имя проекта задаёт префикс имён контейнеров."
+    ],
+    "commands": [
+     {
+      "cmd": "docker compose up -d",
+      "desc": "Поднять все сервисы из compose.yml в фоне. Создаст сети и тома сам.",
+      "example": "docker compose up -d",
+      "sim": true
+     },
+     {
+      "cmd": "docker compose up -d orion lab base",
+      "desc": "Поднять только перечисленные сервисы (и их зависимости).",
+      "example": "docker compose up -d orion lab base",
+      "sim": true
+     },
+     {
+      "cmd": "docker compose ps",
+      "desc": "Контейнеры этого проекта: статус, порты, здоровье.",
+      "example": "docker compose ps",
+      "sim": true
+     },
+     {
+      "cmd": "docker compose logs -f orion",
+      "desc": "Логи сервиса в реальном времени.",
+      "example": "docker compose logs -f orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker compose down",
+      "desc": "Остановить и удалить контейнеры и сети проекта. Тома остаются без флага -v.",
+      "example": "docker compose down",
+      "sim": true
+     },
+     {
+      "cmd": "docker compose down -v",
+      "desc": "То же плюс удаление томов — чистое состояние, данные пропадут.",
+      "example": "docker compose down -v",
+      "sim": true
+     },
+     {
+      "cmd": "docker compose build",
+      "desc": "Пересобрать образы сервисов, у которых есть build: в compose.yml.",
+      "example": "docker compose build",
+      "sim": false
+     },
+     {
+      "cmd": "docker compose pull",
+      "desc": "Скачать свежие образы сервисов перед обновлением.",
+      "example": "docker compose pull",
+      "sim": false
+     },
+     {
+      "cmd": "docker compose restart orion",
+      "desc": "Перезапустить один сервис, остальные не трогать.",
+      "example": "docker compose restart orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker compose exec orion sh",
+      "desc": "Зайти в работающий сервис из compose-проекта.",
+      "example": "docker compose exec orion sh",
+      "sim": true
+     },
+     {
+      "cmd": "docker compose config",
+      "desc": "Показать итоговый конфиг после подстановки переменных — удобно ловить опечатки.",
+      "example": "docker compose config",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "dockerfile",
+    "title": "Dockerfile",
+    "blurb": "Рецепт образа: каждая инструкция — слой. Меньше слоёв и раньше неизменяемое — быстрее сборка.",
+    "theory": [
+     "Dockerfile читается сверху вниз; каждая инструкция — новый слой.",
+     "FROM — база, COPY — файлы, RUN — сборка, CMD — что запускать.",
+     "Меньше слоёв и меньше лишнего в COPY — быстрее сборка и меньше образ."
+    ],
+    "commands": [
+     {
+      "cmd": "FROM python:3.12-slim",
+      "desc": "Базовый образ, с которого начинается сборка. Первая инструкция файла.",
+      "example": "FROM python:3.12-slim",
+      "sim": false
+     },
+     {
+      "cmd": "WORKDIR /app",
+      "desc": "Рабочий каталог для следующих инструкций и запуска.",
+      "example": "WORKDIR /app",
+      "sim": false
+     },
+     {
+      "cmd": "COPY . .",
+      "desc": "Копировать файлы из контекста сборки в образ. COPY requirements.txt . — сначала зависимости, потом код.",
+      "example": "COPY requirements.txt .",
+      "sim": false
+     },
+     {
+      "cmd": "ADD archive.tar.gz /app",
+      "desc": "Как COPY, но умеет распаковывать архивы и ходить по URL. Без нужды лучше COPY.",
+      "example": "ADD archive.tar.gz /app",
+      "sim": false
+     },
+     {
+      "cmd": "RUN pip install -r requirements.txt",
+      "desc": "Выполнить команду при сборке. Каждый RUN — новый слой.",
+      "example": "RUN pip install -r requirements.txt",
+      "sim": false
+     },
+     {
+      "cmd": "CMD [\"python\", \"main.py\"]",
+      "desc": "Что запускать по умолчанию. Перекрывается аргументами docker run.",
+      "example": "CMD [\"python\", \"main.py\"]",
+      "sim": false
+     },
+     {
+      "cmd": "ENTRYPOINT [\"python\"]",
+      "desc": "Незыблемая точка входа: docker run образ main.py добавит аргумент к ней.",
+      "example": "ENTRYPOINT [\"python\"]",
+      "sim": false
+     },
+     {
+      "cmd": "EXPOSE 8080",
+      "desc": "Документирует порт контейнера. Публикует его всё равно -p при запуске.",
+      "example": "EXPOSE 8080",
+      "sim": false
+     },
+     {
+      "cmd": "ENV MODE=production",
+      "desc": "Переменная окружения внутри образа. Перекрывается флагом -e.",
+      "example": "ENV MODE=production",
+      "sim": false
+     },
+     {
+      "cmd": "ARG VERSION=1.0",
+      "desc": "Переменная только на время сборки: docker build --build-arg VERSION=2.0.",
+      "example": "ARG VERSION=1.0",
+      "sim": false
+     },
+     {
+      "cmd": "VOLUME /data",
+      "desc": "Объявить каталог данных: Docker создаст анонимный том, если не задан свой.",
+      "example": "VOLUME /data",
+      "sim": false
+     },
+     {
+      "cmd": "USER app",
+      "desc": "Дальше процесс работает не от root — базовое требование безопасности.",
+      "example": "USER app",
+      "sim": false
+     },
+     {
+      "cmd": "HEALTHCHECK CMD curl -f http://localhost/ || exit 1",
+      "desc": "Проверка живости: docker ps покажет healthy или unhealthy.",
+      "example": "HEALTHCHECK CMD curl -f http://localhost/ || exit 1",
+      "sim": false
+     },
+     {
+      "cmd": "LABEL maintainer=\"orion@ship\"",
+      "desc": "Метка для людей и инструментов: автор, версия, назначение.",
+      "example": "LABEL maintainer=\"orion@ship\"",
+      "sim": false
+     },
+     {
+      "cmd": "docker build -f Dockerfile.prod -t ship/orion:1.0 .",
+      "desc": "Собрать по файлу с другим именем.",
+      "example": "docker build -f Dockerfile.prod -t ship/orion:1.0 .",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "cleanup",
+    "title": "Очистка",
+    "blurb": "Docker копит остановленные контейнеры, висячие образы и тома. Сначала посмотрите, что занимает место, потом удаляйте.",
+    "theory": [
+     "prune удаляет неиспользуемое; без флагов — только остановленные контейнеры и висячие образы.",
+     "-a расширяет уборку на все образы без контейнеров, --volumes — на тома.",
+     "Перед уборкой полезно посмотреть docker system df: что именно занимает место."
+    ],
+    "commands": [
+     {
+      "cmd": "docker system df",
+      "desc": "Сколько места занимают образы, контейнеры, тома и кеш сборки.",
+      "example": "docker system df -v",
+      "sim": true
+     },
+     {
+      "cmd": "docker system prune",
+      "desc": "Убрать остановленные контейнеры, неиспользуемые сети и висячие образы.",
+      "example": "docker system prune",
+      "sim": true
+     },
+     {
+      "cmd": "docker system prune -a --volumes",
+      "desc": "Самая сильная уборка: плюс все неиспользуемые образы и тома.",
+      "example": "docker system prune -a --volumes",
+      "sim": true
+     },
+     {
+      "cmd": "docker container prune",
+      "desc": "Удалить только остановленные контейнеры.",
+      "example": "docker container prune",
+      "sim": true
+     },
+     {
+      "cmd": "docker image prune -a",
+      "desc": "Удалить образы, на которые не ссылается ни один контейнер.",
+      "example": "docker image prune -a",
+      "sim": true
+     },
+     {
+      "cmd": "docker builder prune",
+      "desc": "Очистить кеш сборки: иногда это десятки гигабайт.",
+      "example": "docker builder prune",
+      "sim": false
+     }
+    ]
+   },
+   {
+    "id": "useful",
+    "title": "Полезное",
+    "blurb": "Мелочи, которые экономят время каждый день.",
+    "theory": [
+     "--restart unless-stopped поднимает контейнер после падения и перезагрузки.",
+     "--filter в ps заменяет ручной перебор: по статусу, имени, метке.",
+     "--label помечает контейнер: потом их удаляют пачкой по метке."
+    ],
+    "commands": [
+     {
+      "cmd": "docker run --restart unless-stopped -d ship/radio",
+      "desc": "Политика перезапуска: контейнер поднимется сам после падения или перезагрузки хоста.",
+      "example": "docker run --restart unless-stopped -d ship/radio",
+      "sim": true
+     },
+     {
+      "cmd": "docker logs --tail 100 -t my_orion",
+      "desc": "Последние 100 строк с отметками времени.",
+      "example": "docker logs --tail 100 -t my_orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker events",
+      "desc": "Поток событий демона: кто запустился, умер, подключился к сети.",
+      "example": "docker events --filter container=my_orion",
+      "sim": false
+     },
+     {
+      "cmd": "docker exec -u root my_orion whoami",
+      "desc": "Выполнить команду от конкретного пользователя, не заходя в оболочку.",
+      "example": "docker exec -u root my_orion whoami",
+      "sim": true
+     },
+     {
+      "cmd": "docker run --label team=orion ship/lab",
+      "desc": "Метка на контейнере: по ней потом удобно фильтровать и удалять.",
+      "example": "docker run -d --label team=orion ship/lab",
+      "sim": true
+     },
+     {
+      "cmd": "docker ps --filter \"status=exited\"",
+      "desc": "Фильтры вместо ручного перебора: по статусу, имени, метке, образу.",
+      "example": "docker ps -a --filter \"status=exited\"",
+      "sim": true
+     },
+     {
+      "cmd": "docker compose up -d --build",
+      "desc": "Пересобрать образы и поднять проект — обычный деплой после правок.",
+      "example": "docker compose up -d --build",
+      "sim": false
+     },
+     {
+      "cmd": "docker update --memory 512m my_orion",
+      "desc": "Поменять лимиты работающего контейнера без пересоздания.",
+      "example": "docker update --memory 512m my_orion",
+      "sim": false
+     }
+    ]
+   },
+   {
+    "id": "debug",
+    "title": "Отладка",
+    "blurb": "«Не работает» — это всегда три вопроса: жив ли контейнер, что в логах, кто занял порт.",
+    "theory": [
+     "Exited (0) — сам завершился; Exited (137) — убит, часто из-за памяти.",
+     "Порт уже занят — ищите владельца: docker ps и ss -tulpn на хосте.",
+     "Логи без --tail могут быть огромными: сначала хвост, потом всё остальное."
+    ],
+    "commands": [
+     {
+      "cmd": "docker logs --tail 50 my_orion",
+      "desc": "Последние 50 строк журнала: там причина падения, а не только приветствие.",
+      "example": "docker logs --tail 50 my_orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker port radio_web 8080",
+      "desc": "Проверить один порт: какой порт хоста смотрит внутрь контейнера.",
+      "example": "docker port radio_web 8080",
+      "sim": true
+     },
+     {
+      "cmd": "docker inspect --format '{{.State.Status}}' my_orion",
+      "desc": "Полный JSON контейнера, но здесь — только статус: сеть, тома и лимиты смотрят без --format.",
+      "example": "docker inspect --format '{{.State.Status}}' my_orion",
+      "sim": true
+     },
+     {
+      "cmd": "docker stats --no-stream",
+      "desc": "Снимок нагрузки: CPU, память, сеть, диск по каждому контейнеру.",
+      "example": "docker stats --no-stream",
+      "sim": true
+     },
+     {
+      "cmd": "docker system df -v",
+      "desc": "Где кончилось место: подробно по образам, контейнерам и томам.",
+      "example": "docker system df -v",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "data",
+    "title": "Данные и переменные",
+    "blurb": "Контейнер можно пересоздать — данные должны остаться. Тома и переменные окружения задаются при запуске.",
+    "theory": [
+     "Данные внутри контейнера живут до docker rm — это ловушка новичка.",
+     "Именованный том удобнее привязки к каталогу: путь не зависит от машины.",
+     "Секреты не кладут в -e на виду: для стенда сойдёт, для боя нужен secret."
+    ],
+    "commands": [
+     {
+      "cmd": "docker run -d -v ship_data:/data --name lab_data ship/lab",
+      "desc": "Именованный том внутрь контейнера. Данные переживут docker rm.",
+      "example": "docker run -d -v ship_data:/data --name lab_data ship/lab",
+      "sim": true
+     },
+     {
+      "cmd": "docker run -d -v /var/lib/ship:/data --name lab_bind ship/lab",
+      "desc": "Привязка к каталогу хоста: правки на хосте сразу видны контейнеру.",
+      "example": "docker run -d -v /var/lib/ship:/data --name lab_bind ship/lab",
+      "sim": true
+     },
+     {
+      "cmd": "docker run -d -e LOG_LEVEL=debug --name radio_fm ship/radio",
+      "desc": "Переменная окружения контейнера — то, что читает приложение при старте.",
+      "example": "docker run -d -e LOG_LEVEL=debug --name radio_fm ship/radio",
+      "sim": true
+     },
+     {
+      "cmd": "docker run --env-file .env -d ship/lab",
+      "desc": "Файл с переменными вместо десятка -e: удобно для стендов.",
+      "example": "docker run --env-file .env -d ship/lab",
+      "sim": true
+     }
+    ]
+   }
+  ]
+ },
+ "powershell": {
+  "panel_title": "УЧЕБНИК POWERSHELL · КОМАНДЫ",
+  "sim_hint": "✓ выполняется в тренажёре",
+  "real_hint": "· только в настоящем PowerShell",
+  "missions": [
+   {
+    "id": "mission_1",
+    "title": "Миссия 1: Глагол-Существительное",
+    "subtitle": "Первая команда",
+    "desc": "Команды PowerShell (cmdlet) называются одинаково: действие и предмет — Get-Process, Stop-Service, New-Item. Регистр не важен, Tab дописывает имя. Команда возвращает не текст, а **объекты** со свойствами — в этом главное отличие от Bash.",
+    "hint": "Задание: выведи список процессов.",
+    "tips": [
+     "«Получить» — Get, «процесс» — Process."
+    ],
+    "expected": [
+     "Get-Process"
+    ],
+    "after": "Зная глаголы Get, Set, New, Remove, Start, Stop, имя половины команд можно угадать.",
+    "need": [
+     "get-process|\\bg?ps\\b"
+    ],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_2",
+    "title": "Миссия 2: Найти нужную команду",
+    "subtitle": "Get-Command, Get-Help, Get-Member",
+    "desc": "Три команды заменяют учебник: `Get-Command *service*` ищет команды, `Get-Help Имя -Examples` показывает примеры, `… | Get-Member` — какие свойства есть у объекта.",
+    "hint": "Задание: найди все команды, работающие со службами (*-Service), и посмотри, какие свойства есть у объекта службы.",
+    "tips": [
+     "Маска: Get-Command *-Service",
+     "Get-Service | Get-Member"
+    ],
+    "expected": [
+     "Get-Command *-Service",
+     "Get-Service | Get-Member"
+    ],
+    "after": "Не знаешь, по какому свойству фильтровать? Сначала Get-Member.",
+    "need": [
+     "get-command|gcm",
+     "\\|\\s*(get-member|gm)"
+    ],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_3",
+    "title": "Миссия 3: Файлы и содержимое",
+    "subtitle": "Get-ChildItem и Get-Content",
+    "desc": "`Get-ChildItem` — содержимое папки, `-Filter *.log` отбирает, `-Recurse` смотрит вглубь, `-File` — только файлы. `Get-Content` читает файл построчно, `-Tail 10` — конец. Псевдонимы ls, cd, cat работают, но в скриптах пиши полные имена.",
+    "hint": "Задание: найди все файлы .log внутри C:\\ship, включая вложенные папки; выведи последние 2 строки C:\\ship\\app.log.",
+    "tips": [
+     "Get-ChildItem ПАПКА -Filter МАСКА -Recurse",
+     "Get-Content ФАЙЛ -Tail ЧИСЛО"
+    ],
+    "expected": [
+     "Get-ChildItem C:\\ship -Filter *.log -Recurse",
+     "Get-Content C:\\ship\\app.log -Tail 2"
+    ],
+    "after": "Get-Content -Wait следит за журналом вживую, как tail -f.",
+    "need": [
+     "-r\\w*",
+     "-tail"
+    ],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_4",
+    "title": "Миссия 4: Создать, скопировать, удалить",
+    "subtitle": "New-Item, Copy-Item, Remove-Item",
+    "desc": "`New-Item -ItemType Directory имя` — папка. `Copy-Item откуда куда`, `Move-Item`, `Rename-Item`. `Remove-Item папка -Recurse` удаляет без корзины. Сначала прогони с `-WhatIf`: команда покажет, что сделала бы.",
+    "hint": "Задание: создай папку C:\\ship\\backup, скопируй в неё app.log; папку C:\\ship\\tmp удали целиком, но сперва проверь удаление через -WhatIf.",
+    "tips": [
+     "New-Item -ItemType Directory ПУТЬ",
+     "Remove-Item ПУТЬ -Recurse -WhatIf, затем без -WhatIf"
+    ],
+    "expected": [
+     "New-Item -ItemType Directory C:\\ship\\backup",
+     "Copy-Item C:\\ship\\app.log C:\\ship\\backup",
+     "Remove-Item C:\\ship\\tmp -Recurse -WhatIf",
+     "Remove-Item C:\\ship\\tmp -Recurse"
+    ],
+    "after": "-WhatIf есть почти у всех команд, которые что-то меняют.",
+    "need": [
+     "-whatif"
+    ],
+    "setup": [],
+    "xp": 60
+   },
+   {
+    "id": "mission_5",
+    "title": "Миссия 5: Фильтр по свойству",
+    "subtitle": "Where-Object",
+    "desc": "`Where-Object { $_.CPU -gt 5 }` оставляет объекты, для которых блок вернул True; `$_` — текущий объект. Операторы: -eq, -ne, -gt, -ge, -lt, -le, -like (маска), -match (регулярное выражение); соединяют -and, -or. Знак `>` здесь — запись в файл, а не «больше»!",
+    "hint": "Задание: выведи службы, которые остановлены, но должны запускаться автоматически (StartType — Automatic).",
+    "tips": [
+     "Get-Service | Where-Object { … }",
+     "$_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic'"
+    ],
+    "expected": [
+     "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }"
+    ],
+    "after": "Именно так ищут службу, которая тихо упала.",
+    "need": [
+     "where|\\?"
+    ],
+    "setup": [],
+    "xp": 60
+   },
+   {
+    "id": "mission_6",
+    "title": "Миссия 6: Сортировка и выбор",
+    "subtitle": "Sort-Object, Select-Object",
+    "desc": "По конвейеру идут объекты, поэтому сортировать можно по любому свойству: `Sort-Object CPU -Descending`. `Select-Object -First 3` берёт первые, `Select-Object Name, CPU` оставляет нужные свойства, `-ExpandProperty Name` достаёт само значение.",
+    "hint": "Задание: выведи имя и память (WS) трёх процессов, занимающих больше всего памяти.",
+    "tips": [
+     "Порядок: получить → отсортировать → выбрать.",
+     "Sort-Object WS -Descending | Select-Object -First 3 Name, WS"
+    ],
+    "expected": [
+     "Get-Process | Sort-Object WS -Descending | Select-Object Name, WS -First 3"
+    ],
+    "after": "Форматирование (Format-Table) ставь только последним: после него в конвейере уже не данные, а разметка.",
+    "need": [
+     "\\|"
+    ],
+    "setup": [],
+    "xp": 60
+   },
+   {
+    "id": "mission_7",
+    "title": "Миссия 7: Процессы",
+    "subtitle": "Найти и остановить",
+    "desc": "`Stop-Process -Name имя` остановит **все** процессы с этим именем, `-Id номер` — один. Найденное можно передать по конвейеру: `Get-Process … | Stop-Process`.",
+    "hint": "Задание: останови процесс, который загружает процессор больше чем на 90. Остальные не трогай.",
+    "tips": [
+     "Сначала найди: Where-Object CPU -gt 90",
+     "Потом добавь | Stop-Process"
+    ],
+    "expected": [
+     "Get-Process | Where-Object CPU -gt 90 | Stop-Process"
+    ],
+    "after": "Сначала посмотри на список, и только убедившись, добавляй | Stop-Process.",
+    "need": [],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_8",
+    "title": "Миссия 8: Службы",
+    "subtitle": "Start-Service, Restart-Service",
+    "desc": "`Get-Service имя` — состояние, `Start-Service`, `Stop-Service`, `Restart-Service` меняют его, `Set-Service имя -StartupType Automatic` — тип запуска. В настоящей Windows для этого нужен запуск от имени администратора.",
+    "hint": "Задание: запусти службу ship-radio, а службе sshd поставь автоматический запуск.",
+    "tips": [
+     "Start-Service ИМЯ",
+     "Set-Service ИМЯ -StartupType Automatic"
+    ],
+    "expected": [
+     "Start-Service ship-radio",
+     "Set-Service sshd -StartupType Automatic"
+    ],
+    "after": "Тип запуска действует при следующей загрузке, а не сейчас.",
+    "need": [],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_9",
+    "title": "Миссия 9: Подсчёт и группы",
+    "subtitle": "Measure-Object, Group-Object",
+    "desc": "`Measure-Object WS -Sum -Average -Maximum` считает итоги по свойству; без свойства — только количество. `Group-Object Status` раскладывает по значениям. Число объектов быстро даёт `(команда).Count`.",
+    "hint": "Задание: посчитай суммарный размер (Length) всех файлов в C:\\ship с вложенными папками; затем — сколько служб в каждом состоянии.",
+    "tips": [
+     "Get-ChildItem … -Recurse -File | Measure-Object Length -Sum",
+     "Get-Service | Group-Object Status"
+    ],
+    "expected": [
+     "Get-ChildItem C:\\ship -Recurse -File | Measure-Object Length -Sum",
+     "Get-Service | Group-Object Status"
+    ],
+    "after": "Сумма приходит в байтах. Перевести: / 1MB — PowerShell знает KB, MB, GB.",
+    "need": [
+     "measure(-object)?\\b.*-sum",
+     "group(-object)?\\b"
+    ],
+    "setup": [],
+    "xp": 60
+   },
+   {
+    "id": "mission_10",
+    "title": "Миссия 10: Переменные и строки",
+    "subtitle": "$x, \"$x\", $( )",
+    "desc": "Переменная начинается с `$`: `$port = 8080`. В двойных кавычках подставляется, в одинарных нет. Свойство внутри строки берут в `$( )`: \"$($p.Name)\". `$env:PATH` — переменная среды. Склеивает строки и складывает числа `+`.",
+    "hint": "Задание: сохрани в $n число запущенных процессов и выведи строку: Процессов: 7 (число — из переменной).",
+    "tips": [
+     "$n = (Get-Process).Count",
+     "Строка в двойных кавычках: \"Процессов: $n\""
+    ],
+    "expected": [
+     "$n = (Get-Process).Count",
+     "\"Процессов: $n\""
+    ],
+    "after": "\"$p.Name\" подставит весь объект и допишет .Name — нужны скобки $( ).",
+    "need": [
+     "\\$n\\s*="
+    ],
+    "setup": [],
+    "xp": 50
+   },
+   {
+    "id": "mission_11",
+    "title": "Миссия 11: Цикл и условие",
+    "subtitle": "ForEach-Object, foreach, if",
+    "desc": "`1..3 | ForEach-Object { $_ * 2 }` — действие для каждого объекта в конвейере. `foreach ($s in $list) { … }` — обычный цикл. `if ($s.Status -eq 'Running') { … } else { … }`.",
+    "hint": "Задание: для каждой службы выведи строку «имя: OK», если она работает, и «имя: DOWN», если нет.",
+    "tips": [
+     "foreach ($s in Get-Service) { … }",
+     "if ($s.Status -eq 'Running') { \"$($s.Name): OK\" } else { … }"
+    ],
+    "expected": [
+     "foreach ($s in Get-Service) { if ($s.Status -eq 'Running') { \"$($s.Name): OK\" } else { \"$($s.Name): DOWN\" } }"
+    ],
+    "after": "Этого достаточно для своего монитора служб: сохрани строки в файл check.ps1.",
+    "need": [],
+    "setup": [],
+    "xp": 80
+   },
+   {
+    "id": "mission_12",
+    "title": "Миссия 12: Данные: CSV и JSON",
+    "subtitle": "Import-Csv, ConvertTo-Json",
+    "desc": "`Import-Csv` превращает строки файла в объекты со свойствами-столбцами; все значения — **строки**, поэтому для чисел `[int]$_.Salary`. `Export-Csv файл -NoTypeInformation` пишет обратно, `ConvertTo-Json` и `ConvertFrom-Json` — для API и настроек.",
+    "hint": "Задание: из C:\\ship\\crew.csv отбери тех, у кого Salary больше 7000, и сохрани в C:\\ship\\rich.csv.",
+    "tips": [
+     "Import-Csv ФАЙЛ | Where-Object { [int]$_.Salary -gt 7000 }",
+     "… | Export-Csv ФАЙЛ -NoTypeInformation"
+    ],
+    "expected": [
+     "Import-Csv C:\\ship\\crew.csv | Where-Object { [int]$_.Salary -gt 7000 } | Export-Csv C:\\ship\\rich.csv -NoTypeInformation"
+    ],
+    "after": "Без [int] сравнение пойдёт как у строк: '900' окажется больше '7000'.",
+    "need": [],
+    "setup": [],
+    "xp": 80
+   },
+   {
+    "id": "mission_13",
+    "title": "Миссия 13: Кто занял порт",
+    "subtitle": "Get-NetTCPConnection",
+    "desc": "`Test-NetConnection узел -Port N` проверяет, открыт ли порт. `Get-NetTCPConnection -LocalPort N` показывает соединение, а его свойство OwningProcess — номер процесса. Результат одной команды подставляют в другую через скобки.",
+    "hint": "Задание: узнай имя процесса, который слушает порт 8080.",
+    "tips": [
+     "Get-NetTCPConnection -LocalPort 8080",
+     "Get-Process -Id (…).OwningProcess"
+    ],
+    "expected": [
+     "Get-Process -Id (Get-NetTCPConnection -LocalPort 8080).OwningProcess"
+    ],
+    "after": "Скобки выполняют команду и дают доступ к свойствам её результата.",
+    "need": [
+     "get-nettcpconnection",
+     "get-process|g?ps"
+    ],
+    "setup": [],
+    "xp": 60
+   },
+   {
+    "id": "mission_14",
+    "title": "Миссия 14: Поиск в файлах",
+    "subtitle": "Select-String",
+    "desc": "`Select-String` — аналог grep: ищет по регулярному выражению и возвращает объекты с Filename, LineNumber и Line. Ему можно передать файлы по конвейеру: `Get-ChildItem -Recurse -Filter *.log | Select-String ERROR`.",
+    "hint": "Задание: посчитай, сколько всего строк с ERROR во всех .log внутри C:\\ship. Должно получиться одно число.",
+    "tips": [
+     "(… | Select-String ERROR).Count",
+     "Файлы дай через Get-ChildItem C:\\ship -Recurse -Filter *.log"
+    ],
+    "expected": [
+     "(Get-ChildItem C:\\ship -Recurse -Filter *.log | Select-String ERROR).Count"
+    ],
+    "after": "У найденных объектов можно группировать по Filename — сразу видно, где ошибок больше.",
+    "need": [
+     "select-string|sls"
+    ],
+    "setup": [],
+    "xp": 70
+   },
+   {
+    "id": "mission_15",
+    "title": "Миссия 15: Вычисляемые свойства",
+    "subtitle": "@{Name=…; Expression={…}}",
+    "desc": "`Select-Object` умеет создавать столбцы: `@{Name='MB'; Expression={ $_.WS / 1MB }}`. Округление — `[math]::Round(x, 1)`. Так сырые байты превращаются в понятный отчёт.",
+    "hint": "Задание: выведи процессы с двумя столбцами: Name и MB — память в мегабайтах.",
+    "tips": [
+     "Get-Process | Select-Object Name, @{…}",
+     "@{Name='MB'; Expression={ $_.WS / 1MB }}"
+    ],
+    "expected": [
+     "Get-Process | Select-Object Name, @{Name='MB'; Expression={ $_.WS / 1MB }}"
+    ],
+    "after": "Кратко можно писать @{n='MB'; e={ … }}.",
+    "need": [
+     "@\\{"
+    ],
+    "setup": [],
+    "xp": 70
+   },
+   {
+    "id": "mission_16",
+    "title": "Миссия 16: Экзамен: отчёт о здоровье",
+    "subtitle": "Без готового рецепта",
+    "desc": "Соедини всё: фильтр, сортировку, вычисляемое свойство, экспорт. Проверяется содержимое файла.",
+    "hint": "Задание: сохрани в C:\\ship\\top.csv процессы с памятью больше 100 МБ: столбцы Name и MB, по убыванию MB. Затем запусти все службы, которые остановлены, но имеют StartType Automatic.",
+    "tips": [
+     "Фильтр: Where-Object { $_.WS -gt 100MB }",
+     "Select-Object Name, @{Name='MB'; Expression={ $_.WS / 1MB }} | Sort-Object MB -Descending | Export-Csv …",
+     "Get-Service | Where-Object { … } | Start-Service"
+    ],
+    "expected": [
+     "Get-Process | Where-Object { $_.WS -gt 100MB } | Select-Object Name, @{Name='MB'; Expression={ $_.WS / 1MB }} | Sort-Object MB -Descending | Export-Csv C:\\ship\\top.csv -NoTypeInformation",
+     "Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' } | Start-Service"
+    ],
+    "after": "Это уже настоящий сценарий администратора. Сохрани такие строки в .ps1 и запускай планировщиком.",
+    "need": [],
+    "setup": [],
+    "xp": 120
+   },
+   {
+    "id": "sandbox",
+    "title": "Свободный полёт",
+    "subtitle": "Попробуй любые команды из учебника",
+    "desc": "Все миссии освоены. Включи режим песочницы (галочка ниже) и экспериментируй свободно — миссии не проверяются.",
+    "hint": "Задание: включи галочку «Песочница · без миссий» и попробуй `Get-Process | Where-Object { $_.CPU -gt 0.1 }`",
+    "tips": [],
+    "expected": [],
+    "after": "",
+    "need": [],
+    "setup": [],
+    "xp": 30
+   }
+  ],
+  "topics": [
+   {
+    "id": "basics",
+    "title": "Основы PowerShell",
+    "blurb": "Команда = глагол + существительное: Get-Process, Set-Location. Регистр не важен.",
+    "theory": [
+     "Имя команды читается как предложение: Get (получить) + Process (процессы).",
+     "Параметры начинаются с дефиса: -Name, -Id, -Path; значения можно не заключать в кавычки.",
+     "Alias — короткое имя: ls → Get-ChildItem, ps → Get-Process, cd → Set-Location."
+    ],
+    "commands": [
+     {
+      "cmd": "Get-Command",
+      "desc": "Список команд и их типов: Cmdlet, Function, Alias, Application.",
+      "example": "Get-Command Git",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Help Get-Process -Full",
+      "desc": "Синтаксис и параметры команды. -Examples — только примеры.",
+      "example": "Get-Help Get-Process -Full",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Module -ListAvailable",
+      "desc": "Установленные модули. Базовые командлеты встроены.",
+      "example": "Get-Module -ListAvailable",
+      "sim": true
+     },
+     {
+      "cmd": "Get-PSVersion",
+      "desc": "Версия PowerShell и .NET-рантайма. 7.x — это Core, кроссплатформенный.",
+      "example": "Get-PSVersion",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Location",
+      "desc": "Текущий путь. То же, что pwd в Linux.",
+      "example": "Get-Location",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "processes",
+    "title": "Процессы",
+    "blurb": "Get-Process и управление ими: -Name, -Id, Stop-Process, Start-Process.",
+    "theory": [
+     "Get-* возвращает объекты: у них есть свойства (CPU, Id, Name), а не только строки.",
+     "Stop-Process без -Force может попросить подтверждение для важных процессов.",
+     "Id процесса — то же, что PID в Linux; по нему работает Get-Process -Id."
+    ],
+    "commands": [
+     {
+      "cmd": "Get-Process",
+      "desc": "Все процессы: Id, ProcessName, CPU. Аналог ps aux.",
+      "example": "Get-Process",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Process pwsh",
+      "desc": "Процесс по имени. Возвращает объекты, а не текст.",
+      "example": "Get-Process pwsh",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Process -Name docker",
+      "desc": "Параметр с дефисом: -Name — имя, -Id — идентификатор.",
+      "example": "Get-Process -Id 1234",
+      "sim": true
+     },
+     {
+      "cmd": "Stop-Process -Name pwsh",
+      "desc": "Остановить процесс по имени (аналог kill).",
+      "example": "Stop-Process -Name pwsh",
+      "sim": true
+     },
+     {
+      "cmd": "Start-Process pwsh",
+      "desc": "Запустить новый процесс.",
+      "example": "Start-Process pwsh",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "services",
+    "title": "Службы",
+    "blurb": "Службы Windows: Get-Service, Start-Service, Restart-Service, Stop-Service.",
+    "theory": [
+     "Status у службы: Running, Stopped, StartPending, StopPending.",
+     "Останавливать службы без прав администратора нельзя: нужен запуск от имени администратора.",
+     "Get-Service работает и на Linux в PowerShell 7, но список служб будет свой."
+    ],
+    "commands": [
+     {
+      "cmd": "Get-Service",
+      "desc": "Все службы: Status, Name, DisplayName. Running — работает.",
+      "example": "Get-Service",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Service docker",
+      "desc": "Одна служба по имени — быстрая проверка «жив ли движок».",
+      "example": "Get-Service docker",
+      "sim": true
+     },
+     {
+      "cmd": "Restart-Service docker",
+      "desc": "Перезапуск службы. Для docker это перезапуск движка со всеми контейнерами.",
+      "example": "Restart-Service docker",
+      "sim": true
+     },
+     {
+      "cmd": "Stop-Service Spooler",
+      "desc": "Остановить службу. -Force снимает зависимые службы.",
+      "example": "Stop-Service Spooler",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Service | Where-Object Status -eq 'Stopped'",
+      "desc": "Только остановленные службы — так ищут проблему после загрузки.",
+      "example": "Get-Service | Where-Object Status -eq 'Stopped'",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "files",
+    "title": "Файлы и пути",
+    "blurb": "Get-Content, Get-ChildItem, Set-Location, Remove-Item: чтение, список, переход, удаление.",
+    "theory": [
+     "Пути Windows: C:\\ship\\app.log; обратный слэш в кавычках не нужно удваивать.",
+     "-WhatIf у опасных команд показывает план действий, ничего не делая.",
+     "Get-ChildItem -Force показывает скрытые файлы, как ls -a."
+    ],
+    "commands": [
+     {
+      "cmd": "Get-Content -Path C:\\ship\\app.log -Tail 10",
+      "desc": "Последние N строк файла. -Raw читает файл целиком одной строкой.",
+      "example": "Get-Content -Path C:\\ship\\app.log -Tail 10",
+      "sim": true
+     },
+     {
+      "cmd": "Get-ChildItem C:\\ship -Filter *.log",
+      "desc": "Список файлов с фильтром по маске.",
+      "example": "Get-ChildItem C:\\ship -Filter *.log",
+      "sim": true
+     },
+     {
+      "cmd": "Get-ChildItem -Recurse -Depth 2",
+      "desc": "Рекурсивный обход: -Depth ограничивает вложенность.",
+      "example": "Get-ChildItem -Recurse C:\\ship",
+      "sim": true
+     },
+     {
+      "cmd": "Set-Location C:\\ship",
+      "desc": "Сменить каталог (cd). Get-Location покажет текущий.",
+      "example": "Set-Location C:\\ship",
+      "sim": true
+     },
+     {
+      "cmd": "Remove-Item -Recurse -Force C:\\ship\\tmp",
+      "desc": "Удалить каталог с содержимым. -WhatIf покажет, что будет удалено.",
+      "example": "Remove-Item -Recurse -Force C:\\ship\\tmp",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "network",
+    "title": "Сеть",
+    "blurb": "Проверка связи и портов: Test-NetConnection, Get-NetTCPConnection, Resolve-DnsName.",
+    "theory": [
+     "TcpTestSucceeded — главный ответ: TCP-порт открыт или нет.",
+     "OwningProcess из Get-NetTCPConnection — PID того, кто занял порт.",
+     "Test-NetConnection не требует отдельных утилит: он встроен в Windows."
+    ],
+    "commands": [
+     {
+      "cmd": "Test-NetConnection -ComputerName localhost -Port 8080",
+      "desc": "TCP-пинг: доступен ли порт. TcpTestSucceeded = True — да.",
+      "example": "Test-NetConnection -ComputerName localhost -Port 8080",
+      "sim": true
+     },
+     {
+      "cmd": "Get-NetTCPConnection -LocalPort 8080",
+      "desc": "Кто слушает порт: адрес, состояние, OwningProcess.",
+      "example": "Get-NetTCPConnection -LocalPort 8080",
+      "sim": true
+     },
+     {
+      "cmd": "Resolve-DnsName ship.example.com",
+      "desc": "DNS-резолвинг имени в IP.",
+      "example": "Resolve-DnsName ship.example.com",
+      "sim": true
+     },
+     {
+      "cmd": "Test-NetConnection -ComputerName 8.8.8.8",
+      "desc": "Без -Port проверяет ICMP-пинг, как ping.",
+      "example": "Test-NetConnection -ComputerName 8.8.8.8",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "pipeline",
+    "title": "Конвейер и объекты",
+    "blurb": "Сердце PowerShell: | передаёт объекты, а не текст. Where — фильтр, Select — выбор, Sort — порядок.",
+    "theory": [
+     "В PowerShell по конвейеру идут объекты: свойство можно взять без разбора текста.",
+     "Порядок важен: сначала Get, потом фильтр, потом выбор свойств и сортировка.",
+     "Where-Object в скриптовом виде: Where-Object { $_.CPU -gt 0.1 }."
+    ],
+    "commands": [
+     {
+      "cmd": "Get-Process | Sort-Object CPU -Descending",
+      "desc": "Отсортировать процессы по процессорному времени, сверху самые тяжёлые.",
+      "example": "Get-Process | Sort-Object CPU -Descending",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Process | Select-Object Name, CPU",
+      "desc": "Оставить только нужные свойства — таблица становится читаемой.",
+      "example": "Get-Process | Select-Object Name, CPU",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Process | Select-Object -First 3",
+      "desc": "Первые три объекта. -Last, -Skip работают так же.",
+      "example": "Get-Process | Select-Object -First 3",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Service | Where-Object Status -eq 'Running'",
+      "desc": "Фильтр по свойству: -eq, -ne, -gt, -lt, -like.",
+      "example": "Get-Service | Where-Object Status -eq 'Running'",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Process | Measure-Object -Property CPU -Sum",
+      "desc": "Посчитать: Count, Sum, Average, Maximum, Minimum.",
+      "example": "Get-Process | Measure-Object -Property CPU -Sum",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Process | ForEach-Object { $_.Name }",
+      "desc": "Пройти по каждому объекту; $_ — текущий элемент.",
+      "example": "Get-Process | ForEach-Object { $_.Name }",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "data",
+    "title": "Данные и файлы",
+    "blurb": "Записать, скопировать и превратить объекты в JSON/CSV: Set-Content, ConvertTo-Json, Export-Csv.",
+    "theory": [
+     "ConvertTo-Json и ConvertFrom-Json — мост между объектами и текстом для API.",
+     "Export-Csv пишет заголовки из имён свойств; -NoTypeInformation убирает служебную строку.",
+     "Set-Content перезаписывает файл целиком, Add-Content дописывает в конец."
+    ],
+    "commands": [
+     {
+      "cmd": "Get-Service | ConvertTo-Json -Depth 2",
+      "desc": "Объекты → JSON. -Depth ограничивает вложенность.",
+      "example": "Get-Service | ConvertTo-Json -Depth 2",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Service | Export-Csv C:\\ship\\services.csv -NoTypeInformation",
+      "desc": "Объекты → CSV-файл, который откроется в Excel.",
+      "example": "Get-Service | Export-Csv C:\\ship\\services.csv -NoTypeInformation",
+      "sim": true
+     },
+     {
+      "cmd": "Set-Content -Path C:\\ship\\note.txt -Value 'patrol'",
+      "desc": "Записать строку в файл (перезаписать). Add-Content — дописать.",
+      "example": "Set-Content -Path C:\\ship\\note.txt -Value 'patrol'",
+      "sim": true
+     },
+     {
+      "cmd": "Copy-Item C:\\ship\\app.log C:\\ship\\app.log.bak",
+      "desc": "Скопировать файл. New-Item создаёт файл или каталог.",
+      "example": "Copy-Item C:\\ship\\app.log C:\\ship\\app.log.bak",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Content C:\\ship\\app.log | Select-String ERROR",
+      "desc": "Поиск по содержимому, как grep. Возвращает объекты MatchInfo.",
+      "example": "Get-Content C:\\ship\\app.log | Select-String ERROR",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "env",
+    "title": "Переменные и окружение",
+    "blurb": "Свои значения и переменные среды: $env:, Set-Variable, Get-Variable, Get-Date.",
+    "theory": [
+     "Переменные начинаются с $; имя без кавычек: $Pilot, $Mission.",
+     "$env:ИМЯ — это переменная среды, она переживёт выход из сессии PowerShell.",
+     "Get-Date возвращает объект DateTime, а не строку: с ним работают как с датой."
+    ],
+    "commands": [
+     {
+      "cmd": "$env:SHIP_MODE = 'patrol'",
+      "desc": "Переменная среды процесса. Видна дочерним программам.",
+      "example": "$env:SHIP_MODE = 'patrol'",
+      "sim": true
+     },
+     {
+      "cmd": "Get-ChildItem Env:",
+      "desc": "Список всех переменных среды — как env в Linux.",
+      "example": "Get-ChildItem Env:",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Variable Pilot",
+      "desc": "Своя переменная сессии: $Pilot = 'orion'.",
+      "example": "Get-Variable Pilot",
+      "sim": true
+     },
+     {
+      "cmd": "Set-Variable -Name Mission -Value 'patrol'",
+      "desc": "Создать или изменить переменную по имени.",
+      "example": "Set-Variable -Name Mission -Value 'patrol'",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Date",
+      "desc": "Текущие дата и время как объект: можно вычитать дни и форматировать.",
+      "example": "Get-Date -Format 'yyyy-MM-dd'",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "discover",
+    "title": "Как найти команду",
+    "blurb": "PowerShell объясняет сам себя: команды, справка, свойства объектов.",
+    "theory": [
+     "Имя команды — глагол и существительное: зная глаголы Get, Set, New, Remove, Start, Stop, остальное можно угадать.",
+     "Не знаешь свойство для фильтра — сначала Get-Member."
+    ],
+    "commands": [
+     {
+      "cmd": "Get-Command *-Service",
+      "desc": "Какие команды работают со службами.",
+      "example": "Get-Command *-Service",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Service | Get-Member",
+      "desc": "Какие свойства есть у объекта — по ним можно фильтровать.",
+      "example": "Get-Service | Get-Member",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Alias ls",
+      "desc": "Какая команда скрывается за псевдонимом.",
+      "example": "Get-Alias ls",
+      "sim": true
+     }
+    ]
+   },
+   {
+    "id": "scripting",
+    "title": "Переменные, циклы, условия",
+    "blurb": "Из команд складываются скрипты .ps1.",
+    "theory": [
+     "В двойных кавычках переменные подставляются, в одинарных — нет.",
+     "Больше — это -gt: знак > записывает вывод в файл.",
+     "Import-Csv возвращает строки: для сравнения чисел пиши [int]$_.Поле."
+    ],
+    "commands": [
+     {
+      "cmd": "$n = (Get-Process).Count; \"Процессов: $n\"",
+      "desc": "Сохранить результат и подставить в строку.",
+      "example": "$n = (Get-Process).Count; \"Процессов: $n\"",
+      "sim": true
+     },
+     {
+      "cmd": "1..3 | ForEach-Object { $_ * 2 }",
+      "desc": "Действие для каждого элемента; $_ — текущий.",
+      "example": "1..3 | ForEach-Object { $_ * 2 }",
+      "sim": true
+     },
+     {
+      "cmd": "foreach ($s in Get-Service) { \"$($s.Name): $($s.Status)\" }",
+      "desc": "Цикл по объектам; свойство внутри строки — в $( ).",
+      "example": "foreach ($s in Get-Service) { \"$($s.Name): $($s.Status)\" }",
+      "sim": true
+     },
+     {
+      "cmd": "if (Test-Path C:\\ship\\app.log) { \"есть\" } else { \"нет\" }",
+      "desc": "Условие по результату команды.",
+      "example": "if (Test-Path C:\\ship\\app.log) { \"есть\" } else { \"нет\" }",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Process | Select-Object Name, @{Name='MB'; Expression={ $_.WS / 1MB }}",
+      "desc": "Вычисляемый столбец.",
+      "example": "Get-Process | Select-Object Name, @{Name='MB'; Expression={ $_.WS / 1MB }}",
+      "sim": true
+     },
+     {
+      "cmd": "Get-Service | Group-Object Status",
+      "desc": "Сколько объектов с каждым значением.",
+      "example": "Get-Service | Group-Object Status",
+      "sim": true
+     },
+     {
+      "cmd": "Remove-Item C:\\ship\\tmp -Recurse -WhatIf",
+      "desc": "Показать, что будет удалено, ничего не удаляя.",
+      "example": "Remove-Item C:\\ship\\tmp -Recurse -WhatIf",
+      "sim": true
+     }
+    ]
+   }
+  ]
+ }
+}

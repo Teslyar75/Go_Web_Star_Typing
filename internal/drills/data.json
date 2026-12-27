@@ -1,0 +1,155 @@
+{
+ "groups": [
+  [
+   "read",
+   "ЧТЕНИЕ НА СКОРОСТЬ",
+   "Читаете отрывок своей книги и отвечаете на вопросы. Здесь растёт настоящая скорость."
+  ],
+  [
+   "word",
+   "УЗНАВАНИЕ СЛОВ",
+   "Чем быстрее узнаётся слово, тем быстрее идёт чтение."
+  ],
+  [
+   "scan",
+   "ПОИСК И ПРОСМОТР",
+   "Быстро найти нужное и схватить суть, не читая всё подряд."
+  ],
+  [
+   "warm",
+   "РАЗМИНКА ВНИМАНИЯ",
+   "Настраивает взгляд перед чтением. Сама по себе скорость чтения не повышает."
+  ]
+ ],
+ "drills": [
+  [
+   "E-WPM",
+   "read",
+   "read",
+   2,
+   "Контрольный замер",
+   "Ваша скорость сейчас, с проверкой понимания",
+   "Показывает честную скорость: слова в минуту, умноженные на понимание. С этим числом сравнивайте рост.",
+   "Читайте отрывок в обычном темпе. Дочитали — нажмите Enter и ответьте на вопросы."
+  ],
+  [
+   "E-RR",
+   "read",
+   "read",
+   4,
+   "Тройной разгон",
+   "Один отрывок трижды, каждый раз быстрее",
+   "Повторное чтение на время — самый изученный способ читать беглее: знакомые слова узнаются сразу.",
+   "Прочитайте отрывок три раза, каждый раз быстрее. После третьего ответьте на вопросы."
+  ],
+  [
+   "E-PCR",
+   "read",
+   "read",
+   2,
+   "Указка",
+   "Подсветка ведёт по строке чуть быстрее привычного",
+   "Ровный темп отучает зависать на словах и без нужды возвращаться назад.",
+   "Ведите взгляд за подсветкой. ↑ ↓ меняют темп. Поняли текст — в следующий раз темп вырастет сам."
+  ],
+  [
+   "E-TAC",
+   "word",
+   "ladder",
+   2,
+   "Вспышка",
+   "Фраза мелькнёт — выберите, что это было",
+   "Учит схватывать несколько слов одним взглядом, а не читать по одному.",
+   "Смотрите в центр. Фраза мелькнёт и исчезнет, выберите её из четырёх похожих. Верно — фразы длиннее, ошибка — короче."
+  ],
+  [
+   "E-LEX",
+   "word",
+   "trial",
+   1,
+   "Слово или нет",
+   "Настоящее слово или подделка",
+   "Доводит узнавание слов до автоматизма: меньше сил на буквы, больше на смысл.",
+   "Решайте как можно быстрее: ← это слово, → такого слова нет. Подделка отличается парой букв."
+  ],
+  [
+   "E-GAP",
+   "word",
+   "trial",
+   2,
+   "Слово по смыслу",
+   "Какое слово пропущено в предложении",
+   "Опытный читатель угадывает следующее слово по смыслу и поэтому читает быстрее.",
+   "В предложении из вашей книги пропущено слово. Выберите подходящее из четырёх, клавиши 1–4."
+  ],
+  [
+   "E-SKM",
+   "scan",
+   "read",
+   2,
+   "Беглый просмотр",
+   "Схватить суть за треть обычного времени",
+   "Не всё нужно читать подряд. Умение просмотреть текст и понять, о чём он, экономит больше всего времени.",
+   "Отрывок откроется ненадолго, прочитать его целиком нельзя. Ловите первые слова предложений и главные слова, затем ответьте на вопросы."
+  ],
+  [
+   "E-FND",
+   "scan",
+   "find",
+   2,
+   "Поиск слов",
+   "Найти нужное слово в сплошном тексте",
+   "Так ищут в тексте имя, дату или термин: взгляд скользит по строкам и цепляется за нужное.",
+   "Сверху — слово, которое есть в тексте. Найдите его и щёлкните. Ошибка добавляет две секунды."
+  ],
+  [
+   "E-PYR",
+   "warm",
+   "ladder",
+   2,
+   "Пирамида",
+   "Буквы слева и справа одним взглядом",
+   "Измеряет, как далеко от центра вы ещё различаете буквы, не двигая глазами.",
+   "Смотрите на крестик. По бокам мелькнут буквы, выберите верную пару. Верно — буквы дальше друг от друга."
+  ],
+  [
+   "E-EYE",
+   "warm",
+   "trial",
+   1,
+   "Прыжки по строке",
+   "Сравнить слова на краях строки",
+   "Тренирует точный прыжок взгляда от края до края — так глаз переходит на новую строку.",
+   "Сравните слово слева со словом справа: ← одинаковые, → разные. Различие — в одной букве."
+  ],
+  [
+   "E-SHL",
+   "warm",
+   "grid",
+   2,
+   "Таблица Шульте",
+   "Числа или буквы по порядку",
+   "Разминка внимания: учит видеть всю таблицу сразу.",
+   "Смотрите в центр и щёлкайте по порядку. Ошибка добавляет две секунды."
+  ],
+  [
+   "E-GRB",
+   "warm",
+   "grid",
+   3,
+   "Таблица Горбова",
+   "Два счёта сразу: белые вверх, красные вниз",
+   "Разминка переключения внимания между двумя задачами.",
+   "Чередуйте: белое 1, красное самое большое, белое 2, следующее красное — и так до конца."
+  ]
+ ],
+ "texts": {
+  "ru": "Старый маяк стоял на краю скалы уже больше ста лет. Каждый вечер смотритель поднимался по узкой лестнице и зажигал большой фонарь. Днём он чинил лодку, читал газеты и разговаривал с чайками. Корабли проходили мимо редко, но каждый капитан знал этот свет. Однажды осенью начался сильный шторм, и ветер выбил стекло наверху. Смотритель закрыл фонарь своим плащом и простоял так до самого утра. На рассвете он увидел у берега рыбацкую лодку и четырёх усталых людей. Они сказали, что плыли на свет и ни разу не потеряли его из виду. Смотритель напоил их горячим чаем и дал сухую одежду. Через неделю рыбаки вернулись с новым стеклом и помогли его поставить. С тех пор они привозили ему свежую рыбу каждую пятницу. Зимой дорога к маяку исчезала под снегом, и гостей почти не бывало. Тогда старик садился у печки и записывал погоду в толстую тетрадь. Он отмечал силу ветра, цвет облаков и высоту волны. Весной в тетрадь заглянул молодой учёный и попросил разрешения её переписать. Оказалось, что таких точных наблюдений нет больше нигде на побережье. Учёный прожил на маяке целый месяц и научился предсказывать бурю по крику птиц. Когда он уехал, смотритель впервые почувствовал, что дом стал слишком тихим. Вскоре пришло письмо с приглашением выступить перед студентами в городе. Старик долго отказывался, но потом почистил сапоги и сел на поезд. В зале было полно народу, и сначала голос его дрожал. Он рассказал о шторме, о рыбаках и о тетради с погодой. Студенты слушали молча, а потом долго хлопали. Домой он вернулся с новой тетрадью и твёрдым решением продолжать записи.",
+  "uk": "Старий маяк стояв на краю скелі вже понад сто років. Щовечора доглядач піднімався вузькими сходами й запалював великий ліхтар. Удень він лагодив човен, читав газети й розмовляв із чайками. Кораблі проходили повз нечасто, але кожен капітан знав це світло. Однієї осені почався сильний шторм, і вітер вибив скло нагорі. Доглядач закрив ліхтар своїм плащем і простояв так до самого ранку. На світанку він побачив біля берега рибальський човен і чотирьох втомлених людей. Вони сказали, що пливли на світло й жодного разу не загубили його. Доглядач напоїв їх гарячим чаєм і дав сухий одяг. Через тиждень рибалки повернулися з новим склом і допомогли його поставити. Відтоді вони привозили йому свіжу рибу щоп'ятниці. Узимку дорога до маяка зникала під снігом, і гостей майже не бувало. Тоді старий сідав біля печі й записував погоду в товстий зошит. Він позначав силу вітру, колір хмар і висоту хвилі. Навесні в зошит зазирнув молодий учений і попросив дозволу його переписати. Виявилося, що таких точних спостережень немає більше ніде на узбережжі. Учений прожив на маяку цілий місяць і навчився передбачати бурю за криком птахів. Коли він поїхав, доглядач уперше відчув, що дім став надто тихим. Незабаром надійшов лист із запрошенням виступити перед студентами в місті. Старий довго відмовлявся, але потім почистив чоботи й сів на потяг. У залі було повно людей, і спочатку його голос тремтів. Він розповів про шторм, про рибалок і про зошит із погодою. Студенти слухали мовчки, а потім довго плескали. Додому він повернувся з новим зошитом і твердим рішенням продовжувати записи.",
+  "en": "The old lighthouse had stood on the edge of the cliff for more than a hundred years. Every evening the keeper climbed the narrow stairs and lit the great lamp. During the day he repaired his boat, read newspapers and talked to the gulls. Ships passed only rarely, but every captain knew that light. One autumn a violent storm began and the wind broke the glass at the top. The keeper covered the lamp with his own coat and stood there until morning. At dawn he saw a fishing boat near the shore and four tired men. They said they had followed the light and had never lost sight of it. The keeper gave them hot tea and dry clothes. A week later the fishermen returned with new glass and helped him to fit it. From then on they brought him fresh fish every Friday. In winter the road to the lighthouse vanished under the snow and visitors were rare. Then the old man sat by the stove and wrote the weather in a thick notebook. He noted the strength of the wind, the colour of the clouds and the height of the waves. In spring a young scientist opened the notebook and asked permission to copy it. It turned out that nobody else on the coast had kept such careful records. The scientist stayed for a whole month and learned to predict storms from the cries of birds. When he left, the keeper felt for the first time that the house was too quiet. Soon a letter came inviting him to speak to students in the city. The old man refused for a long time, but then he cleaned his boots and took the train. The hall was crowded, and at first his voice trembled. He told them about the storm, the fishermen and the notebook. The students listened in silence and then clapped for a long time. He came home with a new notebook and a firm decision to continue his records.",
+  "de": "Der alte Leuchtturm stand schon seit mehr als hundert Jahren am Rand der Klippe. Jeden Abend stieg der Wärter die schmale Treppe hinauf und zündete die große Lampe an. Am Tag reparierte er sein Boot, las Zeitungen und sprach mit den Möwen. Schiffe fuhren nur selten vorbei, aber jeder Kapitän kannte dieses Licht. In einem Herbst begann ein heftiger Sturm, und der Wind zerbrach oben das Glas. Der Wärter deckte die Lampe mit seinem Mantel ab und blieb bis zum Morgen stehen. Bei Sonnenaufgang sah er ein Fischerboot am Ufer und vier müde Männer. Sie sagten, sie seien dem Licht gefolgt und hätten es nie verloren. Der Wärter gab ihnen heißen Tee und trockene Kleidung. Eine Woche später kamen die Fischer mit neuem Glas zurück und halfen beim Einbau. Seitdem brachten sie ihm jeden Freitag frischen Fisch. Im Winter verschwand der Weg zum Leuchtturm unter dem Schnee, und Gäste kamen kaum. Dann saß der alte Mann am Ofen und schrieb das Wetter in ein dickes Heft. Er notierte die Stärke des Windes, die Farbe der Wolken und die Höhe der Wellen. Im Frühling öffnete ein junger Forscher das Heft und bat darum, es abschreiben zu dürfen. Es zeigte sich, dass niemand sonst an der Küste so genaue Notizen besaß. Der Forscher blieb einen ganzen Monat und lernte, Stürme am Ruf der Vögel zu erkennen. Als er abreiste, spürte der Wärter zum ersten Mal, dass das Haus zu still war. Bald kam ein Brief mit der Einladung, vor Studenten in der Stadt zu sprechen. Der alte Mann lehnte lange ab, doch dann putzte er seine Stiefel und nahm den Zug. Der Saal war voll, und zuerst zitterte seine Stimme. Er erzählte vom Sturm, von den Fischern und vom Heft mit dem Wetter. Die Studenten hörten schweigend zu und klatschten danach lange. Er kehrte mit einem neuen Heft und dem festen Entschluss zurück, weiter zu schreiben.",
+  "es": "El viejo faro llevaba más de cien años al borde del acantilado. Cada tarde el farero subía la estrecha escalera y encendía la gran lámpara. Durante el día reparaba su barca, leía periódicos y hablaba con las gaviotas. Los barcos pasaban pocas veces, pero todos los capitanes conocían aquella luz. Un otoño empezó una fuerte tormenta y el viento rompió el cristal de arriba. El farero cubrió la lámpara con su abrigo y se quedó allí hasta la mañana. Al amanecer vio una barca de pesca cerca de la orilla y cuatro hombres cansados. Dijeron que habían seguido la luz y que nunca la habían perdido de vista. El farero les dio té caliente y ropa seca. Una semana después los pescadores volvieron con un cristal nuevo y ayudaron a colocarlo. Desde entonces le llevaban pescado fresco todos los viernes. En invierno el camino del faro desaparecía bajo la nieve y casi no había visitas. Entonces el viejo se sentaba junto a la estufa y anotaba el tiempo en un cuaderno grueso. Apuntaba la fuerza del viento, el color de las nubes y la altura de las olas. En primavera un joven científico abrió el cuaderno y pidió permiso para copiarlo. Resultó que nadie más en la costa guardaba notas tan precisas. El científico se quedó un mes entero y aprendió a prever tormentas por el grito de las aves. Cuando se marchó, el farero sintió por primera vez que la casa estaba demasiado callada. Pronto llegó una carta que lo invitaba a hablar ante estudiantes en la ciudad. El viejo se negó mucho tiempo, pero luego limpió sus botas y tomó el tren. La sala estaba llena y al principio le temblaba la voz. Contó la tormenta, la historia de los pescadores y la del cuaderno. Los estudiantes escucharon en silencio y después aplaudieron largo rato. Volvió a casa con un cuaderno nuevo y la firme decisión de seguir escribiendo.",
+  "fr": "Le vieux phare se dressait au bord de la falaise depuis plus de cent ans. Chaque soir le gardien montait l'escalier étroit et allumait la grande lampe. Pendant la journée il réparait sa barque, lisait des journaux et parlait aux mouettes. Les navires passaient rarement, mais chaque capitaine connaissait cette lumière. Un automne, une violente tempête commença et le vent brisa la vitre du sommet. Le gardien couvrit la lampe avec son manteau et resta debout jusqu'au matin. À l'aube il aperçut près du rivage un bateau de pêche et quatre hommes fatigués. Ils racontèrent qu'ils avaient suivi la lumière sans jamais la perdre de vue. Le gardien leur donna du thé chaud et des vêtements secs. Une semaine plus tard les pêcheurs revinrent avec une vitre neuve et l'aidèrent à la poser. Depuis ce jour ils lui apportaient du poisson frais chaque vendredi. En hiver le chemin du phare disparaissait sous la neige et les visiteurs étaient rares. Alors le vieil homme s'asseyait près du poêle et notait le temps dans un gros cahier. Il inscrivait la force du vent, la couleur des nuages et la hauteur des vagues. Au printemps un jeune savant ouvrit le cahier et demanda la permission de le recopier. Personne d'autre sur la côte ne possédait des notes aussi précises. Le savant resta un mois entier et apprit à prévoir les tempêtes au cri des oiseaux. Quand il partit, le gardien sentit pour la première fois que la maison était trop silencieuse. Bientôt une lettre arriva pour l'inviter à parler devant des étudiants en ville. Le vieil homme refusa longtemps, puis il nettoya ses bottes et prit le train. La salle était pleine et sa voix trembla d'abord. Il raconta la tempête, les pêcheurs et le cahier. Les étudiants écoutèrent en silence, puis applaudirent longuement. Il rentra chez lui avec un cahier neuf et la ferme décision de continuer.",
+  "it": "Il vecchio faro stava sul bordo della scogliera da più di cento anni. Ogni sera il guardiano saliva la stretta scala e accendeva la grande lampada. Di giorno riparava la barca, leggeva i giornali e parlava con i gabbiani. Le navi passavano di rado, ma ogni capitano conosceva quella luce. Un autunno cominciò una forte tempesta e il vento ruppe il vetro in cima. Il guardiano coprì la lampada con il suo mantello e rimase lì fino al mattino. All'alba vide vicino alla riva una barca da pesca e quattro uomini stanchi. Dissero che avevano seguito la luce senza mai perderla di vista. Il guardiano diede loro tè caldo e vestiti asciutti. Una settimana dopo i pescatori tornarono con un vetro nuovo e lo aiutarono a montarlo. Da allora gli portavano pesce fresco ogni venerdì. In inverno la strada del faro spariva sotto la neve e gli ospiti erano rari. Allora il vecchio sedeva accanto alla stufa e scriveva il tempo in un grosso quaderno. Annotava la forza del vento, il colore delle nuvole e l'altezza delle onde. In primavera un giovane scienziato aprì il quaderno e chiese il permesso di copiarlo. Nessun altro sulla costa conservava appunti così precisi. Lo scienziato rimase un mese intero e imparò a prevedere le tempeste dal grido degli uccelli. Quando partì, il guardiano sentì per la prima volta che la casa era troppo silenziosa. Presto arrivò una lettera che lo invitava a parlare agli studenti in città. Il vecchio rifiutò a lungo, poi pulì gli stivali e prese il treno. La sala era piena e all'inizio la voce gli tremava. Raccontò la tempesta, i pescatori e il quaderno. Gli studenti ascoltarono in silenzio e poi applaudirono a lungo. Tornò a casa con un quaderno nuovo e la ferma decisione di continuare a scrivere."
+ }
+}

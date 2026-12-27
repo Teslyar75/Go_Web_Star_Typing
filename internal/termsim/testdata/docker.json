@@ -1,0 +1,1194 @@
+[
+[
+[
+"docker run -d ship/radio",
+"000001000000\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   ship/radio:latest    CMD [\"./radio\"]          5 min ago      running        —                      ship_00000100\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker run -d -p 9000:9000 --name my_orion ship/orion",
+"000001000000\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   ship/orion:latest    CMD [\"./orion\"]          5 min ago      running        0.0.0.0:9000->9000/tcp my_orion\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker run -d -p 9000:9000 --name my_orion ship/orion",
+"000001000000\n",
+0
+],
+[
+"docker ps",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   ship/orion:latest    CMD [\"./orion\"]          5 min ago      running        0.0.0.0:9000->9000/tcp my_orion\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   ship/orion:latest    CMD [\"./orion\"]          5 min ago      running        0.0.0.0:9000->9000/tcp my_orion\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker run -d -p 9000:9000 --name my_orion ship/orion",
+"000001000000\n",
+0
+],
+[
+"docker logs my_orion",
+"[orion] Starting module...\n[orion] Loading configuration...\n[orion] Initializing systems...\n[orion] Neural core initializing...\n[orion] Loading agent manifests...\n[orion] Agent 'Orion' ready on port 9000\n[orion] Module ready ✓\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   ship/orion:latest    CMD [\"./orion\"]          5 min ago      running        0.0.0.0:9000->9000/tcp my_orion\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker run -d -p 9000:9000 --name my_orion ship/orion",
+"000001000000\n",
+0
+],
+[
+"docker stop my_orion",
+"my_orion\n",
+0
+],
+[
+"docker rm my_orion",
+"my_orion\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+],
+[
+"docker volume create ship_data",
+"ship_data\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker network create shipnet",
+"shipnet\n",
+0
+],
+[
+"docker compose up -d orion lab base",
+"Container compose_orion  Started\nContainer compose_lab  Started\nContainer compose_base  Started\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   ship/orion:latest    CMD [\"./orion\"]          5 min ago      running        —                      compose_orion\n000002000000   ship/lab:latest      CMD [\"./lab\"]            5 min ago      running        —                      compose_lab\n000003000000   ship/base:latest     CMD [\"./base\"]           5 min ago      running        —                      compose_base\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker system prune",
+"Deleted Containers: 0\nDeleted Images: 0\nDeleted Volumes: 0\nDeleted Networks: 0\nTotal reclaimed space: 0B\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker volume create radio_data",
+"radio_data\n",
+0
+],
+[
+"docker run -d -v radio_data:/data --name radio_store ship/radio",
+"000001000000\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   ship/radio:latest    CMD [\"./radio\"]          5 min ago      running        —                      radio_store\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker run -d -e LOG_LEVEL=debug --name radio_fm ship/radio",
+"000001000000\n",
+0
+],
+[
+"docker exec radio_fm env",
+"PATH=/usr/local/bin:/usr/bin:/bin\nHOSTNAME=000001000000\nLOG_LEVEL=debug\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   ship/radio:latest    CMD [\"./radio\"]          5 min ago      running        —                      radio_fm\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker run -d -p 8090:8080 --name radio_web ship/radio",
+"000001000000\n",
+0
+],
+[
+"docker port radio_web",
+"8080/tcp -> 0.0.0.0:8090\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   ship/radio:latest    CMD [\"./radio\"]          5 min ago      running        0.0.0.0:8090->8080/tcp radio_web\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"cat Dockerfile",
+"FROM ship/base\nWORKDIR /app\nCOPY app.py /app\nEXPOSE 8080\nCMD [\"python\", \"app.py\"]\n",
+0
+],
+[
+"docker build -t ship/app:1.0 .",
+"Sending build context to Docker daemon  2.56kB\nStep 1/4 : FROM ship/base\n ---> sha256:b0d4375a6987\nStep 2/4 : COPY app.py /app\n ---> Using cache\n ---> sha256:ae38288186d9\nStep 3/4 : EXPOSE 8080\n ---> Using cache\n ---> sha256:8501fb57da90\nStep 4/4 : CMD [\"python\", \"app.py\"]\n ---> Running in abcdef123456\n ---> sha256:50d0e3d9026d\nSuccessfully built sha256:24436\nSuccessfully tagged ship/app:1.0\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/app           1.0       sha256:b0d4375a6987 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker compose up -d",
+"Container compose_orion  Started\nContainer compose_lab  Started\nContainer compose_base  Started\n",
+0
+],
+[
+"docker compose ps",
+"NAME                IMAGE                COMMAND                  SERVICE             CREATED         STATUS         PORTS\ncompose_orion      ship/orion:latest                             orion             5 min ago      running        —\ncompose_lab        ship/lab:latest                               lab               5 min ago      running        —\ncompose_base       ship/base:latest                              base              5 min ago      running        —\n",
+0
+],
+[
+"docker compose down",
+"compose_orion\ncompose_lab\ncompose_base\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker network create appnet",
+"appnet\n",
+0
+],
+[
+"docker run -d --name db --network appnet ship/base",
+"000001000000\n",
+0
+],
+[
+"docker run -d --name web --network appnet ship/radio",
+"000002000000\n",
+0
+],
+[
+"docker exec web ping -c 1 db",
+"PING db (172.18.0.3): 56 data bytes\n64 bytes from 172.18.0.3: seq=0 ttl=64 time=0.08 ms\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   ship/base:latest     CMD [\"./base\"]           5 min ago      running        —                      db\n000002000000   ship/radio:latest    CMD [\"./radio\"]          5 min ago      running        —                      web\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker run -d --name lab_box --restart unless-stopped ship/lab",
+"000001000000\n",
+0
+],
+[
+"docker inspect -f '{{.HostConfig.RestartPolicy.Name}}' lab_box",
+"unless-stopped\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   ship/lab:latest      CMD [\"./lab\"]            5 min ago      running        —                      lab_box\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker run -d --name probe ship/scanner",
+"000001000000\n",
+0
+],
+[
+"docker kill probe",
+"probe\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   ship/scanner:latest  CMD [\"./scanner\"]        5 min ago      Exited (137)   —                      probe\n",
+0
+],
+[
+"docker logs --tail 3 probe",
+"[scanner] Frequency sweep complete\n[scanner] Active on port 7777\n[scanner] Module ready ✓\n",
+0
+],
+[
+"docker start probe",
+"probe\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   ship/scanner:latest  CMD [\"./scanner\"]        5 min ago      running        —                      probe\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker build -t ship/app:1.0 .",
+"Sending build context to Docker daemon  2.56kB\nStep 1/4 : FROM ship/base\n ---> sha256:b0d4375a6987\nStep 2/4 : COPY app.py /app\n ---> Using cache\n ---> sha256:ae38288186d9\nStep 3/4 : EXPOSE 8080\n ---> Using cache\n ---> sha256:8501fb57da90\nStep 4/4 : CMD [\"python\", \"app.py\"]\n ---> Running in abcdef123456\n ---> sha256:50d0e3d9026d\nSuccessfully built sha256:24436\nSuccessfully tagged ship/app:1.0\n",
+0
+],
+[
+"docker tag ship/app:1.0 registry.local/app:1.0",
+"",
+0
+],
+[
+"docker push registry.local/app:1.0",
+"The push refers to repository [docker.io/registry.local/app]\n1.0: digest: sha256:abcdef123456 size: 1573\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/app           1.0       sha256:b0d4375a6987 5 min ago      1.5MB\nregistry.local/app 1.0       sha256:b0d4375a6987 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker network create prod",
+"prod\n",
+0
+],
+[
+"docker run -d --name pg --network prod -v pg_data:/var/lib/data ship/base",
+"000001000000\n",
+0
+],
+[
+"docker run -d --name site --network prod -p 80:9000 -e DB_HOST=pg --restart always ship/orion",
+"000002000000\n",
+0
+],
+[
+"docker exec site ping -c 1 pg",
+"PING pg (172.18.0.3): 56 data bytes\n64 bytes from 172.18.0.3: seq=0 ttl=64 time=0.08 ms\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   ship/base:latest     CMD [\"./base\"]           5 min ago      running        —                      pg\n000002000000   ship/orion:latest    CMD [\"./orion\"]          5 min ago      running        0.0.0.0:80->9000/tcp   site\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE     COMMAND   CREATED   STATUS    PORTS     NAMES\n",
+0
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\n",
+0
+]
+],
+[
+[
+"docker run -d ship/radio",
+"000001000000\n",
+0
+],
+[
+"docker ps",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   ship/radio:latest    CMD [\"./radio\"]          5 min ago      running        —                      ship_00000100\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   ship/radio:latest    CMD [\"./radio\"]          5 min ago      running        —                      ship_00000100\n",
+0
+],
+[
+"docker run --name a -d -p 80:8080 ship/lab",
+"000002000000\n",
+0
+],
+[
+"docker run --name a ship/lab",
+"docker: Conflict. The container name \"a\" is already in use by container \"000002000000\". You have to remove (or rename) that container to be able to reuse that name.\n",
+1
+],
+[
+"docker run -d -p 80:1 ship/lab",
+"docker: driver failed programming external connectivity on endpoint container: Bind for 0.0.0.0:80 failed: port is already allocated\n",
+1
+],
+[
+"docker ps -q",
+"000001000000\n000002000000\n",
+0
+],
+[
+"docker logs a",
+"[lab] Starting module...\n[lab] Loading configuration...\n[lab] Initializing systems...\n[lab] Knowledge constellation loading...\n[lab] Entities: 1247, Connections: 8923\n[lab] Visualization ready on port 8888\n[lab] Module ready ✓\n",
+0
+],
+[
+"docker logs --tail 2 a",
+"[lab] Visualization ready on port 8888\n[lab] Module ready ✓\n",
+0
+],
+[
+"docker logs --tail=1 a",
+"[lab] Module ready ✓\n",
+0
+],
+[
+"docker stop a",
+"a\n",
+0
+],
+[
+"docker ps -a --filter status=exited",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000002000000   ship/lab:latest      CMD [\"./lab\"]            5 min ago      Exited (0)     0.0.0.0:80->8080/tcp   a\n",
+0
+],
+[
+"docker start a",
+"a\n",
+0
+],
+[
+"docker restart a",
+"a\n",
+0
+],
+[
+"docker kill a",
+"a\n",
+0
+],
+[
+"docker ps -a",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   ship/radio:latest    CMD [\"./radio\"]          5 min ago      running        —                      ship_00000100\n000002000000   ship/lab:latest      CMD [\"./lab\"]            5 min ago      Exited (137)   0.0.0.0:80->8080/tcp   a\n",
+0
+],
+[
+"docker rename a b",
+"",
+0
+],
+[
+"docker rm b",
+"b\n",
+0
+],
+[
+"docker rm -f nope",
+"docker: No such container: nope\n",
+1
+],
+[
+"docker rm",
+"",
+1
+],
+[
+"docker logs",
+"",
+1
+],
+[
+"docker port b",
+"docker: No such container: b\n",
+1
+],
+[
+"docker stop",
+"docker: \"docker stop\" requires at least 1 argument\n",
+1
+]
+],
+[
+[
+"docker run ship/base",
+"[base] Starting module...\n[base] Loading configuration...\n[base] Initializing systems...\n[base] Pilot database connecting...\n[base] Migrations up to date\n[base] PostgreSQL ready on port 5432\n[base] Module ready ✓",
+0
+],
+[
+"docker run --rm ship/base echo hi there",
+"hi there\n",
+0
+],
+[
+"docker run -it --rm ship/base sh",
+"(оболочка внутри контейнера; в тренажёре выполняй команды сразу: docker exec ship_00000300 ls /app)\n",
+0
+],
+[
+"docker run ship/base zzz",
+"OCI runtime exec failed: exec: \"zzz\": executable file not found in $PATH\n",
+127
+],
+[
+"docker run nope",
+"docker: pull access denied for nope, repository does not exist or may require 'docker login': image not found\n",
+1
+],
+[
+"docker run",
+"docker: \"docker run\" requires at least 1 argument (не указан образ)\n",
+1
+],
+[
+"docker run -d --name x --network zz ship/lab",
+"docker: network zz not found\n",
+1
+],
+[
+"docker run -d --memory 256m --restart always --name m ship/lab",
+"000005000000\n",
+0
+],
+[
+"docker inspect m",
+"[\n    {\n        \"Id\": \"000005000000\",\n        \"Name\": \"/m\",\n        \"Image\": \"ship/lab:latest\",\n        \"State\": {\n            \"Status\": \"running\",\n            \"Running\": true,\n            \"ExitCode\": 0\n        },\n        \"Config\": {\n            \"Env\": [],\n            \"Cmd\": [],\n            \"Labels\": {}\n        },\n        \"HostConfig\": {\n            \"RestartPolicy\": {\n                \"Name\": \"always\"\n            },\n            \"Memory\": \"256m\"\n        },\n        \"Mounts\": [],\n        \"NetworkSettings\": {\n            \"Networks\": {\n                \"bridge\": {\n                    \"IPAddress\": \"172.17.0.2\"\n                }\n            },\n            \"Ports\": {}\n        }\n    }\n]\n",
+0
+],
+[
+"docker inspect -f '{{.State.Status}} {{.HostConfig.RestartPolicy.Name}}' m",
+"running always\n",
+0
+],
+[
+"docker inspect --format={{json .Config.Env}} m",
+"docker: No such object: .Config.Env}}\n",
+1
+],
+[
+"docker inspect -f '{{.Zz}}' m",
+"docker: template parsing error: map has no entry for key \"Zz\"\n",
+1
+],
+[
+"docker inspect zz",
+"docker: No such object: zz\n",
+1
+],
+[
+"docker stats",
+"CONTAINER ID   NAME            CPU %     MEM USAGE / LIMIT\n000005000000   m               0.40%     38MiB / 256m\n",
+0
+],
+[
+"docker top m",
+"UID    PID    CMD\nroot   4021   ./lab\n",
+0
+],
+[
+"docker inspect ship/lab",
+"[\n    {\n        \"RepoTags\": [\n            \"ship/lab:latest\"\n        ],\n        \"Size\": 1572864,\n        \"RootFS\": {\n            \"Layers\": [\n                \"sha256:67c4282c6928\",\n                \"sha256:1fcac58c5af5\",\n                \"sha256:e2f71a392bec\",\n                \"sha256:08d25eff3e05\"\n            ]\n        },\n        \"Config\": {\n            \"Cmd\": \"CMD [\\\"./lab\\\"]\"\n        }\n    }\n]\n",
+0
+],
+[
+"docker inspect -f '{{.NetworkSettings.Networks}}' m",
+"{\"bridge\": {\"IPAddress\": \"172.17.0.2\"}}\n",
+0
+]
+],
+[
+[
+"docker network create net1",
+"net1\n",
+0
+],
+[
+"docker network create net1",
+"docker: network with name net1 already exists\n",
+1
+],
+[
+"docker network ls",
+"NETWORK ID     NAME      DRIVER    SCOPE\nnet1           net1      bridge    local\n",
+0
+],
+[
+"docker run -d --name a --network net1 ship/lab",
+"000001000000\n",
+0
+],
+[
+"docker run -d --name b --net=net1 -e A=1 -e B=2 ship/base",
+"000002000000\n",
+0
+],
+[
+"docker exec a ping b",
+"PING b (172.18.0.3): 56 data bytes\n64 bytes from 172.18.0.3: seq=0 ttl=64 time=0.08 ms\n",
+0
+],
+[
+"docker exec a ping zz",
+"ping: bad address 'zz' (контейнеры находят друг друга по имени только в общей своей сети)\n",
+1
+],
+[
+"docker exec b env",
+"PATH=/usr/local/bin:/usr/bin:/bin\nHOSTNAME=000002000000\nA=1\nB=2\n",
+0
+],
+[
+"docker exec b printenv A",
+"1\n",
+0
+],
+[
+"docker exec b printenv Z",
+"",
+1
+],
+[
+"docker exec a curl http://b:80/x",
+"hello from b\n",
+0
+],
+[
+"docker network inspect net1",
+"[\n    {\n        \"Name\": \"net1\",\n        \"Driver\": \"bridge\",\n        \"Containers\": {\n            \"000001000000\": {\n                \"Name\": \"a\"\n            },\n            \"000002000000\": {\n                \"Name\": \"b\"\n            }\n        }\n    }\n]\n",
+0
+],
+[
+"docker network rm net1",
+"docker: error while removing network: network net1 has active endpoints\n",
+1
+],
+[
+"docker network disconnect net1 a",
+"",
+0
+],
+[
+"docker exec a ping b",
+"ping: bad address 'b' (контейнеры находят друг друга по имени только в общей своей сети)\n",
+1
+],
+[
+"docker network connect net1 a",
+"",
+0
+],
+[
+"docker network connect net1",
+"docker: вид команды: docker network connect СЕТЬ КОНТЕЙНЕР\n",
+1
+],
+[
+"docker network rm zz",
+"docker: network zz not found\n",
+1
+],
+[
+"docker exec a",
+"docker: \"docker exec\" requires at least 2 arguments: контейнер и команда\n",
+1
+],
+[
+"docker exec",
+"docker: \"docker exec\" requires at least 2 arguments: контейнер и команда\n",
+1
+],
+[
+"docker exec a ls",
+"app\nbin\netc\nusr\nvar\n",
+0
+],
+[
+"docker exec a ls /app",
+"lab\nconfig.yml\nlog.txt\n",
+0
+],
+[
+"docker exec a cat /app/log.txt",
+"[lab] Starting module...\n[lab] Loading configuration...\n[lab] Initializing systems...\n[lab] Knowledge constellation loading...\n[lab] Entities: 1247, Connections: 8923\n[lab] Visualization ready on port 8888\n[lab] Module ready ✓\n",
+0
+],
+[
+"docker exec a cat /zz",
+"cat: /zz: No such file or directory\n",
+1
+],
+[
+"docker exec a sh -c 'echo q w'",
+"q w\n",
+0
+],
+[
+"docker exec -it a bash",
+"(оболочка внутри контейнера; в тренажёре выполняй команды сразу: docker exec a ls /app)\n",
+0
+],
+[
+"docker exec a foo",
+"OCI runtime exec failed: exec: \"foo\": executable file not found in $PATH\n",
+127
+],
+[
+"docker stop a",
+"a\n",
+0
+],
+[
+"docker exec a ls",
+"docker: Container a is not running\n",
+1
+]
+],
+[
+[
+"docker volume create v1",
+"v1\n",
+0
+],
+[
+"docker volume create v1",
+"docker: volume v1 already exists\n",
+1
+],
+[
+"docker volume ls",
+"DRIVER    VOLUME NAME\nlocal     v1\n",
+0
+],
+[
+"docker run -d --name s -v v1:/data -v /tmp:/t:ro ship/base",
+"000001000000\n",
+0
+],
+[
+"docker exec s ls /data",
+"data.db\n",
+0
+],
+[
+"docker inspect -f '{{.Mounts}}' s",
+"[{\"Type\": \"volume\", \"Source\": \"v1\", \"Destination\": \"/data\", \"RW\": true}, {\"Type\": \"bind\", \"Source\": \"/tmp\", \"Destination\": \"/t\", \"RW\": false}]\n",
+0
+],
+[
+"docker volume inspect v1",
+"[\n    {\n        \"Name\": \"v1\",\n        \"Driver\": \"local\",\n        \"Mountpoint\": \"/var/lib/docker/volumes/v1/_data\"\n    }\n]\n",
+0
+],
+[
+"docker volume rm zz",
+"docker: No such volume: zz\n",
+1
+],
+[
+"docker volume prune",
+"Deleted Volumes: 0\n",
+0
+],
+[
+"docker run -d --mount type=volume,src=v2,dst=/q ship/lab",
+"000002000000\n",
+0
+],
+[
+"docker volume ls",
+"DRIVER    VOLUME NAME\nlocal     v1\nlocal     v2\n",
+0
+],
+[
+"docker rm -f s",
+"s\n",
+0
+],
+[
+"docker volume prune",
+"Deleted Volumes: 1\n",
+0
+],
+[
+"docker volume ls",
+"DRIVER    VOLUME NAME\nlocal     v2\n",
+0
+],
+[
+"docker run -v /only ship/lab echo",
+"\n",
+0
+],
+[
+"docker volume create",
+"vol_00000500\n",
+0
+]
+],
+[
+[
+"docker pull nginx",
+"Pulling from nginx\nDigest: sha256:abcdef123456\nStatus: Downloaded newer image for nginx\n",
+0
+],
+[
+"docker pull nginx",
+"Status: Image is up to date for nginx\n",
+0
+],
+[
+"docker pull zzz",
+"docker: pull access denied for zzz, repository does not exist or may require 'docker login'\n",
+1
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\nnginx              latest    sha256:adbc51ba4459 5 min ago      48.0MB\n",
+0
+],
+[
+"docker build -t app:1.0 .",
+"Sending build context to Docker daemon  2.56kB\nStep 1/4 : FROM ship/base\n ---> sha256:b0d4375a6987\nStep 2/4 : COPY app.py /app\n ---> Using cache\n ---> sha256:ae38288186d9\nStep 3/4 : EXPOSE 8080\n ---> Using cache\n ---> sha256:8501fb57da90\nStep 4/4 : CMD [\"python\", \"app.py\"]\n ---> Running in abcdef123456\n ---> sha256:50d0e3d9026d\nSuccessfully built sha256:24436\nSuccessfully tagged app:1.0\n",
+0
+],
+[
+"docker build .",
+"docker: requires a tag with -t\n",
+1
+],
+[
+"docker build -t q",
+"docker: \"docker build\" requires exactly 1 argument: контекст сборки, обычно точка\n",
+1
+],
+[
+"docker images",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\nnginx              latest    sha256:adbc51ba4459 5 min ago      48.0MB\napp                1.0       sha256:b0d4375a6987 5 min ago      1.5MB\n",
+0
+],
+[
+"docker tag app:1.0 reg.local/app",
+"",
+0
+],
+[
+"docker tag a",
+"docker: \"docker tag\" requires exactly 2 arguments: исходный образ и новое имя\n",
+1
+],
+[
+"docker history app:1.0",
+"IMAGE          CREATED BY                      SIZE\n50d0e3d9026d   CMD [\"python\", \"app.py\"]        0B\n8501fb57da90   EXPOSE 8080                     0B\nae38288186d9   COPY app.py /app                2048B\nb0d4375a6987   FROM ship/base                  1572864B\n",
+0
+],
+[
+"docker push app:1.0",
+"The push refers to repository [docker.io/app]\n1.0: digest: sha256:abcdef123456 size: 1573\n",
+0
+],
+[
+"docker rmi app:1.0",
+"Untagged: app:1.0\n",
+0
+],
+[
+"docker rmi nope",
+"docker: pull access denied for nope, repository does not exist or may require 'docker login': image not found\n",
+1
+],
+[
+"docker run -d app:1.0",
+"docker: pull access denied for app:1.0, repository does not exist or may require 'docker login': image not found\n",
+1
+],
+[
+"docker run -d --name k reg.local/app",
+"000001000000\n",
+0
+],
+[
+"docker rmi reg.local/app",
+"docker: conflict: unable to remove repository reference \"reg.local/app\" - container 000001000000 is using it\n",
+1
+],
+[
+"docker image ls",
+"REPOSITORY          TAG       IMAGE ID       CREATED       SIZE\nship/radio         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/orion         latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/lab           latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/scanner       latest    sha256:67c4282c6928 5 min ago      1.5MB\nship/base          latest    sha256:67c4282c6928 5 min ago      1.5MB\nnginx              latest    sha256:adbc51ba4459 5 min ago      48.0MB\nreg.local/app      latest    sha256:b0d4375a6987 5 min ago      1.5MB\n",
+0
+],
+[
+"docker image prune -a",
+"Deleted Images: 1\n",
+0
+],
+[
+"docker image rm nginx",
+"docker: pull access denied for nginx, repository does not exist or may require 'docker login': image not found\n",
+1
+],
+[
+"docker system df",
+"TYPE            TOTAL     ACTIVE    SIZE\nImages          6         1         9.0MB\nContainers      1         1         0B\nLocal Volumes   0         0         0B\n",
+0
+],
+[
+"docker container ls",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000001000000   reg.local/app:latest CMD [\"python\", \"app.py\"] 5 min ago      running        —                      k\n",
+0
+],
+[
+"docker container prune",
+"Deleted Containers: 0\n",
+0
+],
+[
+"docker system prune",
+"Deleted Containers: 0\nDeleted Images: 0\nDeleted Volumes: 0\nDeleted Networks: 0\nTotal reclaimed space: 0B\n",
+0
+]
+],
+[
+[
+"docker compose up -d",
+"Container compose_orion  Started\nContainer compose_lab  Started\nContainer compose_base  Started\n",
+0
+],
+[
+"docker compose ps",
+"NAME                IMAGE                COMMAND                  SERVICE             CREATED         STATUS         PORTS\ncompose_orion      ship/orion:latest                             orion             5 min ago      running        —\ncompose_lab        ship/lab:latest                               lab               5 min ago      running        —\ncompose_base       ship/base:latest                              base              5 min ago      running        —\n",
+0
+],
+[
+"docker compose up",
+"Container compose_orion  Running\nContainer compose_lab  Running\nContainer compose_base  Running\n",
+0
+],
+[
+"docker compose logs lab",
+"lab  | [lab] Starting module...\nlab  | [lab] Loading configuration...\nlab  | [lab] Initializing systems...\nlab  | [lab] Knowledge constellation loading...\nlab  | [lab] Entities: 1247, Connections: 8923\nlab  | [lab] Visualization ready on port 8888\nlab  | [lab] Module ready ✓\n",
+0
+],
+[
+"docker compose exec orion ls /app",
+"orion\nconfig.yml\nlog.txt\n",
+0
+],
+[
+"docker compose exec",
+"не указан сервис\n",
+1
+],
+[
+"docker compose restart base",
+"Container compose_base  Started\n",
+0
+],
+[
+"docker compose config",
+"services:\n  orion:\n    image: ship/orion\n    ports: [\"9000:9000\"]\n    depends_on: [base]\n  lab:\n    image: ship/lab\n  base:\n    image: ship/base\n    volumes: [db_data:/var/lib/data]\nvolumes:\n  db_data:\n",
+0
+],
+[
+"docker compose down -v",
+"compose_orion\ncompose_lab\ncompose_base\n",
+0
+],
+[
+"docker compose down",
+"Nothing to remove\n",
+0
+],
+[
+"docker compose zz",
+"docker compose: 'zz' is not a docker compose command.\n",
+1
+],
+[
+"docker compose",
+"docker compose: \"compose\" requires a command\n",
+1
+],
+[
+"docker compose up zz",
+"docker: Service zz not defined in compose file\n",
+1
+],
+[
+"docker compose up radio",
+"Container compose_radio  Started\n",
+0
+]
+],
+[
+[
+"ls",
+"Dockerfile\napp.py\ncompose.yml\n",
+0
+],
+[
+"ls -a",
+".dockerignore\nDockerfile\napp.py\ncompose.yml\n",
+0
+],
+[
+"cat Dockerfile",
+"FROM ship/base\nWORKDIR /app\nCOPY app.py /app\nEXPOSE 8080\nCMD [\"python\", \"app.py\"]\n",
+0
+],
+[
+"cat zz",
+"cat: zz: No such file or directory\n",
+1
+],
+[
+"pwd",
+"/home/orion/app\n",
+0
+],
+[
+"docker",
+"docker: \"docker\" requires a command\n",
+1
+],
+[
+"docker zz",
+"docker: 'zz' is not a docker command.\nSee 'docker --help'.\n",
+1
+],
+[
+"docker version",
+"Docker version 27.3.1, build ce12230\n",
+0
+],
+[
+"foo",
+"docker: invalid command\n",
+1
+],
+[
+"",
+"docker: invalid command\n",
+1
+],
+[
+"docker \"a",
+"docker: No closing quotation\n",
+1
+],
+[
+"docker cp a:/x .",
+"docker: No such container: a\n",
+1
+],
+[
+"docker run -d --name c1 ship/lab",
+"000001000000\n",
+0
+],
+[
+"docker cp c1:/x .",
+"Successfully copied 2.05kB from c1\n",
+0
+],
+[
+"docker cp . c1:/x",
+"Successfully copied 2.05kB to c1\n",
+0
+],
+[
+"docker cp . .",
+"docker: вид команды: docker cp КОНТЕЙНЕР:ПУТЬ ПУТЬ или docker cp ПУТЬ КОНТЕЙНЕР:ПУТЬ\n",
+1
+],
+[
+"docker run -p 1 ship/lab",
+"docker: Invalid port spec: 1\n",
+1
+],
+[
+"docker run -p a:b ship/lab",
+"docker: invalid literal for int() with base 10: 'a'\n",
+1
+],
+[
+"docker run -dit --name z1 ship/lab",
+"000002000000\n",
+0
+],
+[
+"docker ps --filter name=z1",
+"CONTAINER ID   IMAGE                COMMAND                  CREATED         STATUS         PORTS                    NAMES\n000002000000   ship/lab:latest      CMD [\"./lab\"]            5 min ago      running        —                      z1\n",
+0
+],
+[
+"docker ps -aq",
+"000001000000\n000002000000\n",
+0
+],
+[
+"docker system",
+"docker: 'system' is not a docker command.\nSee 'docker --help'.\n",
+1
+],
+[
+"docker run -d --label k=v --name l ship/lab",
+"000003000000\n",
+0
+],
+[
+"docker inspect -f '{{.Config.Labels}}' l",
+"{\"k\": \"v\"}\n",
+0
+]
+]
+]

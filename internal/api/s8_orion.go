@@ -4,6 +4,7 @@ import (
 	"crypto/hmac"
 	"encoding/json"
 	"os"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -138,7 +139,7 @@ func orionGuideReply(text string) string {
 		{[]string{"отдых", "игр", "lounge"}, "Кают-компания: Snake, Tetris, Breakout — рекорды сохраняются."},
 		{[]string{"настрой", "скин", "тем", "setting"}, "Настройки: ОБЗОР → «Скины», «Вариант интерфейса», «Звук»."},
 		{[]string{"задач", "task", "прогресс"}, "Задачи Ориона: ОБЗОР → «Задачи» — шкалы от красного к зелёному по весу шагов."},
-		{[]string{"ключ", "ии", "ai", "агент", "режим"}, "Режим ИИ: ОБЗОР → «Настройки» Ориона — гид, свой агент (ключ хранится только в браузере) или агент сервиса."},
+		{[]string{"ключ", "ии", "ai", "агент", "режим"}, "Сейчас отвечаю я, гид с заготовленными фразами. Чтобы заселить ИИ-агента, нажмите «ЗАСЕЛИТЬ ИИ-АГЕНТА» вверху чата: это бесплатно. Подробнее — «КАК ЭТО РАБОТАЕТ»."},
 		{[]string{"печат", "мостик", "typing", "клав"}, "Мостик: печатай текст миссии; Esc — пауза, F5 — заново, «Тепловая карта» — ошибки по клавишам."},
 	}
 	for _, p := range pairs {
@@ -195,9 +196,9 @@ func (c *ctx) orionEnsureAgent() error {
 	return nil
 }
 
-func orionAgentOut(a M) M {
+func (c *ctx) orionAgentOut(a M) M {
 	return M{
-		"id": a["id"], "agent_id": a["agent_id"], "name": a["name"], "kind": a["kind"], "access": a["access"],
+		"id": a["id"], "agent_id": a["agent_id"], "name": a["name"], "kind": a["kind"], "access": c.orionAccess(str(a["access"])),
 		"enabled": truthy(a["enabled"]), "provider": a["provider"], "base_url": a["base_url"], "model": a["model"],
 		"vision": truthy(a["vision"]), "manners": a["manners"], "note": a["note"], "voice": orEmpty(a["voice"], "ship"),
 		"needs_key": str(a["kind"]) == "openai_compat", "fallback": a["fallback"],
@@ -282,7 +283,7 @@ func s8OrionConfig(c *ctx) (any, error) {
 	if p := c.opt(); p != nil {
 		cs = p.Callsign
 	}
-	return M{"mode": c.orionCurrentMode(), "modes": c.orionModeStatus(), "roles": roles, "logged_in": c.opt() != nil,
+	return M{"mode": c.orionCurrentMode(), "modes": c.orionModeStatus(), "roles": roles, "logged_in": c.opt() != nil, "developer": c.isDeveloper(),
 		"pilot": cs, "byo_storage": "client", "max_images": 3, "max_image_bytes": 2_000_000, "opencode": oc}, nil
 }
 
@@ -322,7 +323,7 @@ func orionCallProvider(provider, base, model, key string, history []M, prompt st
 	if checkURL && !safeURL(base) && !strings.Contains(base, "127.0.0.1") && !strings.Contains(base, "localhost") {
 		return "", errString("unsafe_url")
 	}
-	msgs := []M{}
+	msgs := []M{{"role": "system", "content": orionSystem}}
 	for _, h := range history {
 		role := "assistant"
 		if str(h["role"]) == "user" {
@@ -345,7 +346,7 @@ func orionCallProvider(provider, base, model, key string, history []M, prompt st
 	if provider == "anthropic" {
 		headers = map[string]string{"x-api-key": key, "anthropic-version": "2023-06-01"}
 		path = "/v1/messages"
-		body = M{"model": model, "max_tokens": 1024, "messages": msgs}
+		body = M{"model": model, "max_tokens": 1024, "system": orionSystem, "messages": msgs[1:]}
 	}
 	code, data, err := httpJSON("POST", base+path, headers, body, 45*time.Second)
 	if err != nil {
@@ -385,7 +386,7 @@ func (c *ctx) orionAskAgent(a M, prompt, key string, history []M, images []strin
 		if !c.orionOpencodeAllowed() {
 			return "", errString("opencode_owner_only")
 		}
-		profile := map[string]string{"commander": "orion-commander", "observer": "orion-recon", "crew": "orion-chat"}[orEmpty(a["access"], "crew")]
+		profile := map[string]string{"commander": "orion-commander", "observer": "orion-recon", "crew": "orion-chat"}[c.orionAccess(str(a["access"]))]
 		model := orEmpty(a["model"], envOr("ORION_OPENCODE_MODEL", "freellmapi/gemini-3.5-flash-lite"))
 		code, data, err := httpJSON("POST", orionOpencodeURL()+"/chat", nil, M{"prompt": prompt, "model": model, "profile": profile}, 60*time.Second)
 		if err != nil {
@@ -405,7 +406,66 @@ func (c *ctx) orionAskAgent(a M, prompt, key string, history []M, images []strin
 	if str(a["base_url"]) == "" || str(a["model"]) == "" || key == "" {
 		return "", errString("agent_not_configured")
 	}
-	return orionCallProvider(orEmpty(a["provider"], "openai"), str(a["base_url"]), str(a["model"]), key, history, prompt, images, truthy(a["vision"]), true)
+	var first error
+	limits := 0
+	for _, model := range append([]string{str(a["model"])}, orionBackups(str(a["base_url"]), str(a["model"]))...) {
+		reply, err := orionCallProvider(orEmpty(a["provider"], "openai"), str(a["base_url"]), model, key, history, prompt, images, truthy(a["vision"]), true)
+		if err == nil && reply != "" {
+			return reply, nil
+		}
+		if err == nil {
+			err = errString("empty")
+		}
+		if first == nil {
+			first = err
+		}
+		if limits++; err.Error() != "http_429" {
+			limits = 0
+		}
+		if !orionRetry(err.Error()) || limits >= 2 { // два лимита подряд — лимит всего сервиса
+			break
+		}
+	}
+	return "", first
+}
+
+// orionAccess — права агента на сайте. Сайт общий: читать и менять его файлы может только агент
+// разработчика, у остальных — беседа.
+func (c *ctx) orionAccess(access string) string {
+	if access == "" || !c.isDeveloper() {
+		return "crew"
+	}
+	return access
+}
+
+// orionSystem — роль Ориона: её читает каждый онлайн-агент.
+const orionSystem = "Ты — Орион, бортовой разум звездолёта Star Typing: член экипажа, а не ассистент в терминале. Характер задаёт пилот: в запросе приходит блок [МАНЕРЫ АГЕНТА] — следуй ему. Если блока нет: вежливый дворецкий с сухой иронией, обращение по позывному или «сэр», ответы короткие (2–5 предложений). Отвечай на языке пилота. Ты советуешь по печати, языкам, скорочтению и разделам: Мостик, Миссии, Свой текст, Бортжурнал, Языки, Скорочтение, Отдых, Радиорубка, Эфир, Орион, Настройки. Отметка [КОРАБЛЬ] показывает открытый раздел. Файлов сайта ты не видишь и менять его не можешь: для этого пилот скачивает программу на компьютер и разрешает агенту менять свою копию."
+
+// orionManners — заготовка характера нового агента.
+const orionManners = "Ты — %NAME%, член экипажа звездолёта Star Typing.\n\nХАРАКТЕР: вежливый дворецкий с сухой иронией.\nОБРАЩЕНИЕ: по позывному пилота или «сэр».\nЮМОР: немного, в серьёзных делах — без шуток.\n\nОТВЕТЫ: короткие, 2–5 предложений, как реплика в чате, а не отчёт.\nЯЗЫК: тот, на котором пишет пилот."
+
+// orionBackup: модель не ответила — другая бесплатная модель того же сервиса.
+var orionBackup = map[string][]string{
+	"https://openrouter.ai/api/v1":                            {"openrouter/free"},
+	"https://generativelanguage.googleapis.com/v1beta/openai": {"gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-3.1-flash-lite"},
+	"https://api.groq.com/openai/v1":                          {"openai/gpt-oss-20b", "openai/gpt-oss-120b", "llama-3.3-70b-versatile"},
+}
+
+// orionBackups — чем заменить модель. Платную на другую молча не меняем.
+func orionBackups(base, model string) []string {
+	if model == "openrouter/free" {
+		return []string{model} // каждый раз выбирает другую модель сам
+	}
+	rows := orionBackup[strings.TrimRight(base, "/")]
+	if !slices.Contains(rows, model) && !strings.HasSuffix(model, ":free") {
+		return nil
+	}
+	return slices.DeleteFunc(slices.Clone(rows), func(m string) bool { return m == model })
+}
+
+// orionRetry — сбой модели, а не ключа, адреса или сети.
+func orionRetry(code string) bool {
+	return slices.Contains([]string{"empty", "provider_error", "http_404", "http_408", "http_429"}, code) || strings.HasPrefix(code, "http_5")
 }
 
 func s8OrionChat(c *ctx) (any, error) {
@@ -997,7 +1057,7 @@ func s8OrionAgents(c *ctx) (any, error) {
 	}
 	items := make([]M, 0, len(rows))
 	for _, a := range rows {
-		items = append(items, orionAgentOut(a))
+		items = append(items, c.orionAgentOut(a))
 	}
 	return M{"active": active, "auto_switch": truthy(pref["auto_switch"]), "items": items}, nil
 }
@@ -1048,7 +1108,7 @@ func s8OrionSpare(c *ctx) (any, error) {
 		return nil, err
 	}
 	row["fallback"] = spare
-	return orionAgentOut(row), nil
+	return c.orionAgentOut(row), nil
 }
 
 func orionCleanID(s string) string {
@@ -1093,10 +1153,11 @@ func s8OrionAgentCreate(c *ctx) (any, error) {
 	if u == "" && provider == "anthropic" {
 		u, model = "https://api.anthropic.com", orEmpty(model, "claude-3-5-sonnet-latest")
 	}
+	manners := orEmpty(strings.TrimSpace(str(b["manners"])), strings.ReplaceAll(orionManners, "%NAME%", orEmpty(b["name"], aid)))
 	id, err := c.insert(`INSERT INTO orion_agents(pilot_id, agent_id, name, kind, access, enabled, provider, base_url, model, vision, manners, note, voice, fallback)
 		VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,'')`,
-		c.pid(), aid, cut(orEmpty(b["name"], aid), 40), orEmpty(b["kind"], "openai_compat"), orEmpty(b["access"], "crew"),
-		b2i(getB(b, "enabled", true)), provider, u, model, b2i(truthy(b["vision"])), str(b["manners"]), cut(str(b["note"]), 200), orEmpty(b["voice"], "ship"))
+		c.pid(), aid, cut(orEmpty(b["name"], aid), 40), orEmpty(b["kind"], "openai_compat"), c.orionAccess(str(b["access"])),
+		b2i(getB(b, "enabled", true)), provider, u, model, b2i(truthy(b["vision"])), manners, cut(str(b["note"]), 200), orEmpty(b["voice"], "ship"))
 	if err != nil {
 		return nil, err
 	}
@@ -1105,7 +1166,7 @@ func s8OrionAgentCreate(c *ctx) (any, error) {
 		_ = c.exec(`UPDATE orion_prefs SET active_agent=? WHERE pilot_id=?`, aid, c.pid())
 	}
 	row, _ := c.row(`SELECT * FROM orion_agents WHERE id=?`, id)
-	return orionAgentOut(row), nil
+	return c.orionAgentOut(row), nil
 }
 
 func s8OrionAgentUpdate(c *ctx) (any, error) {
@@ -1125,7 +1186,7 @@ func s8OrionAgentUpdate(c *ctx) (any, error) {
 		return nil, err
 	}
 	if err := c.exec(`UPDATE orion_agents SET name=?, kind=?, access=?, enabled=?, provider=?, base_url=?, model=?, vision=?, manners=?, note=?, voice=? WHERE id=? AND pilot_id=?`,
-		cut(orEmpty(b["name"], str(row["name"])), 40), orEmpty(b["kind"], str(row["kind"])), orEmpty(b["access"], str(row["access"])),
+		cut(orEmpty(b["name"], str(row["name"])), 40), orEmpty(b["kind"], str(row["kind"])), c.orionAccess(orEmpty(b["access"], str(row["access"]))),
 		b2i(getB(b, "enabled", truthy(row["enabled"]))), orEmpty(b["provider"], str(row["provider"])),
 		orEmpty(b["base_url"], str(row["base_url"])), orEmpty(b["model"], str(row["model"])), b2i(getB(b, "vision", truthy(row["vision"]))),
 		orEmpty(b["manners"], str(row["manners"])), cut(orEmpty(b["note"], str(row["note"])), 200), orEmpty(b["voice"], orEmpty(row["voice"], "ship")),
@@ -1133,7 +1194,7 @@ func s8OrionAgentUpdate(c *ctx) (any, error) {
 		return nil, err
 	}
 	row, _ = c.row(`SELECT * FROM orion_agents WHERE id=?`, row["id"])
-	return orionAgentOut(row), nil
+	return c.orionAgentOut(row), nil
 }
 
 func s8OrionAgentActivate(c *ctx) (any, error) {

@@ -139,7 +139,15 @@ func (d *DB) DeletePilot(ctx context.Context, id int64) error {
 	if err != nil {
 		return err
 	}
-	qs := []string{`DELETE FROM english_list_items WHERE list_id IN (SELECT id FROM english_lists WHERE pilot_id=?)`}
+	// «Эфир»: диалоги уходят целиком, из общих комнат — его сообщения и всё, что к ним прикреплено.
+	const dms = `(SELECT m.room_id FROM comm_members m JOIN comm_rooms r ON r.id=m.room_id WHERE m.pilot_id=?1 AND r.kind='dm')`
+	const said = `(SELECT id FROM comm_messages WHERE author_id=?1 OR room_id IN ` + dms + `)`
+	qs := []string{`INSERT INTO comm_events(room_id, message_id, lang, at) SELECT room_id, id, '', strftime('%Y-%m-%d %H:%M:%f','now') FROM comm_messages WHERE author_id=?1 AND room_id NOT IN ` + dms,
+		`DELETE FROM comm_reactions WHERE message_id IN ` + said, `DELETE FROM comm_translations WHERE message_id IN ` + said,
+		`DELETE FROM comm_reports WHERE message_id IN ` + said, `DELETE FROM comm_files WHERE message_id IN ` + said + ` OR room_id IN ` + dms,
+		`DELETE FROM comm_messages WHERE id IN ` + said, `DELETE FROM comm_events WHERE room_id IN ` + dms, `DELETE FROM comm_rooms WHERE id IN ` + dms,
+		`DELETE FROM comm_members WHERE room_id NOT IN (SELECT id FROM comm_rooms)`, `DELETE FROM comm_blocks WHERE blocked_id=?1`,
+		`DELETE FROM english_list_items WHERE list_id IN (SELECT id FROM english_lists WHERE pilot_id=?)`}
 	for _, t := range tables {
 		qs = append(qs, `DELETE FROM "`+t+`" WHERE pilot_id=?`)
 	}

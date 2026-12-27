@@ -8,8 +8,8 @@ type DirEntry struct {
 	Name  string
 }
 
-// FileContents holds mission-readable file bodies (mutated by touch/mkdir/rm in the simulator).
-var FileContents = map[string][]string{
+// fileContents holds mission-readable file bodies (mutated by touch/mkdir/rm in the simulator).
+var fileContents = map[string][]string{
 	"/var/log/syslog": {
 		"[2026-11-21 10:00:00] Module boot ok",
 		"[2026-11-21 10:00:02] orion.service: started",

@@ -6,352 +6,224 @@ import (
 	"errors"
 	"strings"
 
-	"github.com/Teslyar75/Go_Web_Star_Typing/internal/term"
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/termsim"
 )
+
+// Терминальные тренажёры Linux, Docker и PowerShell: стенд, миссии и подсказки.
 
 func init() {
 	on("GET", "/api/lounge/terminal/{kind}/state", s6TermState)
 	on("GET", "/api/lounge/terminal/{kind}/reference", s6TermReference)
 	on("POST", "/api/lounge/terminal/{kind}/exec", s6TermExec)
+	on("POST", "/api/lounge/terminal/{kind}/mission", s6TermMission)
+	on("POST", "/api/lounge/terminal/{kind}/hint", s6TermHint)
 	on("POST", "/api/lounge/terminal/{kind}/reset", s6TermReset)
 }
 
-type s6TermContentUnavailable struct {
-	kind, section string
+// s6Term — строка прогресса и восстановленный стенд.
+type s6Term struct {
+	c     *ctx
+	kind  string
+	owner string
+	tr    *termsim.Trainer
+	s     *termsim.Session
+	done  []string
+	score int
 }
 
-func (e *s6TermContentUnavailable) Error() string {
-	return e.kind + " trainer " + e.section + " are not seeded in the shared database"
-}
-
-func s6TermKind(c *ctx) (string, error) {
-	k := strings.ToLower(strings.TrimSpace(c.param("kind")))
-	if !term.ValidKinds[k] {
-		return "", herr(404, "unknown terminal trainer: "+c.param("kind"))
+func s6TermOpen(c *ctx) (*s6Term, error) {
+	kind := strings.ToLower(strings.TrimSpace(c.param("kind")))
+	t := &s6Term{c: c, kind: kind, owner: "guest", tr: termsim.Get(kind)}
+	if t.tr == nil {
+		return nil, herr(404, "unknown terminal trainer: "+c.param("kind"))
 	}
-	return k, nil
-}
-
-func s6TermOwner(c *ctx) string {
 	if p := c.opt(); p != nil {
-		return term.OwnerKey(p.ID)
+		t.owner = "pilot:" + str(p.ID)
 	}
-	return term.OwnerKey(0)
-}
-
-func s6TermPilotID(c *ctx) int64 {
-	if p := c.opt(); p != nil {
-		return p.ID
-	}
-	return 0
-}
-
-func s6TermSeed(c *ctx, kind string) error {
-	return s2SeedTrainer(c, kind)
-}
-
-func s6TermMissions(c *ctx, kind string) ([]M, error) {
-	if err := s6TermSeed(c, kind); err != nil {
+	var done, state string
+	err := c.db().QueryRowContext(c, `SELECT completed_json, sim_state_json, score FROM terminal_progress WHERE owner_key=? AND kind=?`,
+		t.owner, kind).Scan(&done, &state, &t.score)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
 		return nil, err
 	}
-	rows, err := c.rows(`SELECT lesson_id, title_key, keys, body_json FROM content_lessons WHERE trainer=? ORDER BY order_no, lesson_id`, kind)
-	if err != nil {
-		return nil, err
-	}
-	if len(rows) == 0 {
-		return nil, &s6TermContentUnavailable{kind, "missions"}
-	}
-	xpTable := term.MissionXP[kind]
-	missions := make([]M, len(rows))
-	for i, r := range rows {
-		body := s2LessonBody(r)
-		id := str(body["id"])
-		xp := 30
-		if xpTable != nil {
-			if v, ok := xpTable[id]; ok {
-				xp = v
-			}
-		}
-		if v, ok := body["xp"]; ok {
-			if n, ok := s2Int(v); ok {
-				xp = n
-			}
-		}
-		body["xp"] = xp
-		missions[i] = body
-	}
-	return missions, nil
-}
-
-func s6TermReferenceTopics(c *ctx, kind string) ([]M, error) {
-	if err := s6TermSeed(c, kind); err != nil {
-		return nil, err
-	}
-	rows, err := c.rows(`SELECT topic_id, title_key, blurb_key, theory_json, entries_json FROM content_references WHERE trainer=? ORDER BY order_no, topic_id`, kind)
-	if err != nil {
-		return nil, err
-	}
-	if len(rows) == 0 {
-		return nil, &s6TermContentUnavailable{kind, "references"}
-	}
-	topics := make([]M, len(rows))
-	for i, r := range rows {
-		topics[i] = M{
-			"id": str(r["topic_id"]), "title": str(r["title_key"]), "blurb": str(r["blurb_key"]),
-			"theory": s2Loads(str(r["theory_json"]), []any{}), "commands": s2Loads(str(r["entries_json"]), []any{}),
+	t.done = []string{}
+	var list []any
+	if json.Unmarshal([]byte(done), &list) == nil {
+		for _, x := range list {
+			t.done = append(t.done, str(x))
 		}
 	}
-	return topics, nil
+	t.s = termsim.Load(kind, state)
+	return t, nil
 }
 
-func s6TermWrapContent(err error) error {
-	var u *s6TermContentUnavailable
-	if errors.As(err, &u) {
-		return herr(503, u.Error())
-	}
-	return err
+func (t *s6Term) save() error {
+	return t.c.exec(`INSERT INTO terminal_progress(owner_key, kind, completed_json, sim_state_json, score, updated_at) VALUES(?,?,?,?,?,?)
+		ON CONFLICT(owner_key, kind) DO UPDATE SET completed_json=excluded.completed_json, sim_state_json=excluded.sim_state_json,
+		score=excluded.score, updated_at=excluded.updated_at`, t.owner, t.kind, toJSON(t.done), t.s.Dump(), t.score, nowStamp())
 }
 
-func s6TermGetRow(c *ctx, ownerKey, kind string) (completedJSON, simJSON string, score int, err error) {
-	err = c.db().QueryRowContext(c,
-		`SELECT completed_json, sim_state_json, score FROM terminal_progress WHERE owner_key=? AND kind=?`,
-		ownerKey, kind).Scan(&completedJSON, &simJSON, &score)
-	if errors.Is(err, sql.ErrNoRows) {
-		return "[]", "", 0, c.exec(
-			`INSERT INTO terminal_progress(owner_key, kind, completed_json, sim_state_json, score) VALUES(?,?,?,?,?)`,
-			ownerKey, kind, "[]", "", 0)
+func (t *s6Term) isDone(id string) bool {
+	for _, x := range t.done {
+		if x == id {
+			return true
+		}
 	}
-	return
+	return false
 }
 
-func s6CompletedList(raw string) []string {
-	var v []any
-	if json.Unmarshal([]byte(raw), &v) != nil {
-		return nil
+func (t *s6Term) state() M {
+	cwd, prompt := t.s.Prompt()
+	missions, ids := []M{}, []string{}
+	for _, m := range t.tr.Missions {
+		ok := t.isDone(m.ID)
+		if ok {
+			ids = append(ids, m.ID)
+		}
+		missions = append(missions, M{"id": m.ID, "title": m.Title, "subtitle": m.Subtitle, "desc": m.Desc, "hint": m.Hint,
+			"tips": len(m.Tips), "xp": m.XP, "done": ok})
 	}
-	out := make([]string, 0, len(v))
-	for _, x := range v {
-		out = append(out, str(x))
-	}
+	out := M{"kind": t.kind, "title": termsim.Titles[t.kind], "cwd": cwd, "prompt": prompt, "missions": missions,
+		"completed_ids": ids, "score": t.score, "completions": t.tr.Completions(t.kind)}
+	t.s.Extras(out)
 	return out
 }
 
-func s6TermStateBody(c *ctx, kind string) (M, error) {
-	missions, err := s6TermMissions(c, kind)
-	if err != nil {
-		return nil, err
-	}
-	topics, err := s6TermReferenceTopics(c, kind)
-	if err != nil {
-		return nil, err
-	}
-	owner := s6TermOwner(c)
-	completedJSON, simJSON, score, err := s6TermGetRow(c, owner, kind)
-	if err != nil {
-		return nil, err
-	}
-	doneSet := map[string]bool{}
-	for _, id := range s6CompletedList(completedJSON) {
-		doneSet[id] = true
-	}
-	sim := term.LoadSim(kind, simJSON)
-	cwd, prompt := term.PromptFor(kind, sim)
-
-	missionsOut := make([]M, len(missions))
-	completedIDs := []string{}
-	for i, m := range missions {
-		id := str(m["id"])
-		done := doneSet[id]
-		if done {
-			completedIDs = append(completedIDs, id)
-		}
-		missionsOut[i] = M{
-			"id": m["id"], "title": m["title"], "subtitle": m["subtitle"],
-			"desc": m["desc"], "hint": m["hint"], "expected": m["expected"],
-			"xp": integer(m["xp"]), "done": done,
-		}
-	}
-	refTopics := make([]map[string]any, len(topics))
-	for i, t := range topics {
-		refTopics[i] = map[string]any{
-			"id": t["id"], "title": t["title"], "blurb": t["blurb"],
-			"theory": t["theory"], "commands": t["commands"],
-		}
-	}
-	out := M{
-		"kind": kind, "title": term.TitleByKind[kind], "cwd": cwd, "prompt": prompt,
-		"missions": missionsOut, "completed_ids": completedIDs, "score": score,
-		"completions": term.CompletionsFromTopics(kind, refTopics),
-	}
-	term.DockerExtras(kind, sim, out)
-	return out, nil
-}
-
 func s6TermState(c *ctx) (any, error) {
-	kind, err := s6TermKind(c)
+	t, err := s6TermOpen(c)
 	if err != nil {
 		return nil, err
 	}
-	out, err := s6TermStateBody(c, kind)
-	return out, s6TermWrapContent(err)
+	return t.state(), nil
 }
 
 func s6TermReference(c *ctx) (any, error) {
-	kind, err := s6TermKind(c)
-	if err != nil {
-		return nil, err
+	kind := strings.ToLower(strings.TrimSpace(c.param("kind")))
+	tr := termsim.Get(kind)
+	if tr == nil {
+		return nil, herr(404, "unknown terminal trainer: "+c.param("kind"))
 	}
-	topics, err := s6TermReferenceTopics(c, kind)
-	if err != nil {
-		return nil, s6TermWrapContent(err)
-	}
-	meta := term.RefByKind[kind]
-	topicsOut := make([]M, len(topics))
 	total, supported := 0, 0
-	for i, tp := range topics {
-		cmdsIn, _ := tp["commands"].([]any)
-		cmdsOut := make([]M, 0, len(cmdsIn))
-		for _, raw := range cmdsIn {
-			cm, _ := raw.(map[string]any)
-			if cm == nil {
-				continue
-			}
-			cmd := str(cm["cmd"])
-			example := cmd
-			if ex := str(cm["example"]); ex != "" {
-				example = ex
-			}
-			simFlag := truthy(cm["sim"])
-			if simFlag {
-				supported++
-			}
+	for _, tp := range tr.Topics {
+		for _, x := range tp.Commands {
 			total++
-			cmdsOut = append(cmdsOut, M{
-				"cmd": cmd, "desc": str(cm["desc"]), "example": example, "sim": simFlag,
-			})
-		}
-		topicsOut[i] = M{
-			"id": tp["id"], "title": tp["title"], "blurb": tp["blurb"],
-			"theory": tp["theory"], "commands": cmdsOut,
+			supported += b2i(x.Sim)
 		}
 	}
-	return M{
-		"kind": kind, "panel_title": meta.PanelTitle, "sim_hint": meta.SimHint, "real_hint": meta.RealHint,
-		"total": total, "supported_count": supported, "topics": topicsOut,
-	}, nil
+	return M{"kind": kind, "panel_title": tr.PanelTitle, "sim_hint": tr.SimHint, "real_hint": tr.RealHint,
+		"total": total, "supported_count": supported, "topics": tr.Topics}, nil
 }
 
 func s6TermExec(c *ctx) (any, error) {
-	kind, err := s6TermKind(c)
+	t, err := s6TermOpen(c)
 	if err != nil {
 		return nil, err
-	}
-	missions, err := s6TermMissions(c, kind)
-	if err != nil {
-		return nil, s6TermWrapContent(err)
 	}
 	f, err := s2Body(c)
 	if err != nil {
 		return nil, err
 	}
-	cmd := strings.TrimSpace(f.str("cmd", "", 0, 8000))
-	missionID := f.str("mission_id", "", 0, 32)
-
-	owner := s6TermOwner(c)
-	completedJSON, simJSON, score, err := s6TermGetRow(c, owner, kind)
-	if err != nil {
+	if f.m["mission_id"] == nil {
+		delete(f.m, "mission_id")
+	}
+	cmd, id := strings.TrimSpace(f.str("cmd", "", 0, 1000)), f.str("mission_id", "", 0, 32)
+	if f.err != nil {
+		return nil, f.err
+	}
+	// Без номера миссии — песочница: команды выполняются, но ничего не засчитывается.
+	m := t.tr.Find(id)
+	if m != nil && t.s.Run.Mission != m.ID {
+		t.s.Begin(m)
+	}
+	output, code := "", 0
+	if cmd != "" {
+		output, code = t.s.Sim.Execute(cmd)
+	}
+	solved, gained, note, after := false, 0, "", ""
+	if m != nil && cmd != "" {
+		if code == 0 {
+			t.s.Run.Log = append(t.s.Run.Log, cmd)
+		}
+		if solved = m.Solved(t.kind, t.s.Sim, output, t.s.Run.Log); solved {
+			after = m.After
+			if !t.isDone(m.ID) {
+				t.done = append(t.done, m.ID)
+				gained = m.Reward(t.s.Run.Tips)
+				t.score += gained
+			}
+			t.s.Run = termsim.Run{}
+		} else {
+			note = m.Note(t.s.Run.Log)
+		}
+	}
+	if err := t.save(); err != nil {
 		return nil, err
 	}
-	done := s6CompletedList(completedJSON)
-	doneSet := map[string]bool{}
-	for _, id := range done {
-		doneSet[id] = true
-	}
-	sim := term.LoadSim(kind, simJSON)
-
-	if cmd == "" {
-		cwd, prompt := term.PromptFor(kind, sim)
-		out := M{
-			"output": "", "exit_code": 0, "cwd": cwd, "prompt": prompt,
-			"solved": false, "solved_mission_id": nil, "xp_gained": 0,
-			"completed_ids": done, "score": score,
-		}
-		term.DockerExtras(kind, sim, out)
-		return out, nil
-	}
-
-	var output string
-	var exitCode int
-	switch kind {
-	case "docker":
-		output, exitCode = sim.(*term.DockerSim).Execute(cmd)
-	default:
-		output, exitCode = sim.(*term.FakeTerminal).Execute(cmd)
-	}
-
-	var target M
-	if missionID != "" {
-		for _, m := range missions {
-			if str(m["id"]) == missionID {
-				target = m
-				break
-			}
-		}
-	} else {
-		for _, m := range missions {
-			if !doneSet[str(m["id"])] {
-				target = m
-				break
-			}
-		}
-	}
-
-	solved := false
-	var solvedID any
-	xpGained := 0
-	if target != nil {
-		tid := str(target["id"])
-		if term.CheckMission(kind, tid, sim, output) {
-			solved = true
-			solvedID = tid
-			if !doneSet[tid] {
-				done = append(done, tid)
-				xpGained = integer(target["xp"])
-				if xpGained == 0 {
-					xpGained = 30
-				}
-				score += xpGained
-				completedJSON = toJSON(done)
-			}
-		}
-	}
-
-	simJSON = term.DumpSim(kind, sim)
-	if err := s6TermSave(c, owner, kind, completedJSON, simJSON, score); err != nil {
-		return nil, err
-	}
-
-	if xpGained > 0 {
-		if err := s6TermAward(c, kind, score, xpGained); err != nil {
+	if gained > 0 {
+		if err := s6TermAward(c, t.kind, t.score, gained); err != nil {
 			return nil, err
 		}
 	}
-
-	cwd, prompt := term.PromptFor(kind, sim)
-	out := M{
-		"output": output, "exit_code": exitCode, "cwd": cwd, "prompt": prompt,
-		"solved": solved, "solved_mission_id": solvedID, "xp_gained": xpGained,
-		"completed_ids": done, "score": score,
+	cwd, prompt := t.s.Prompt()
+	out := M{"output": output, "exit_code": code, "cwd": cwd, "prompt": prompt, "solved": solved, "solved_mission_id": nil,
+		"after": after, "note": note, "xp_gained": gained, "completed_ids": t.done, "score": t.score}
+	if solved {
+		out["solved_mission_id"] = m.ID
 	}
-	term.DockerExtras(kind, sim, out)
+	t.s.Extras(out)
 	return out, nil
 }
 
-func s6TermSave(c *ctx, owner, kind, completedJSON, simJSON string, score int) error {
-	_, err := c.db().ExecContext(c,
-		`UPDATE terminal_progress SET completed_json=?, sim_state_json=?, score=?, updated_at=? WHERE owner_key=? AND kind=?`,
-		completedJSON, simJSON, score, nowStamp(), owner, kind)
-	return err
+// s6TermTarget читает mission_id и находит миссию.
+func s6TermTarget(c *ctx) (*s6Term, *termsim.Mission, error) {
+	t, err := s6TermOpen(c)
+	if err != nil {
+		return nil, nil, err
+	}
+	f, err := s2Body(c)
+	if err != nil {
+		return nil, nil, err
+	}
+	f.need("mission_id")
+	id := f.str("mission_id", "", 0, 32)
+	if f.err != nil {
+		return nil, nil, f.err
+	}
+	m := t.tr.Find(id)
+	if m == nil {
+		return nil, nil, herr(404, "unknown mission")
+	}
+	return t, m, nil
+}
+
+// s6TermMission открывает миссию: стенд готов ещё до первой команды.
+func s6TermMission(c *ctx) (any, error) {
+	t, m, err := s6TermTarget(c)
+	if err != nil {
+		return nil, err
+	}
+	t.s.Begin(m)
+	cwd, prompt := t.s.Prompt()
+	return M{"mission_id": m.ID, "cwd": cwd, "prompt": prompt}, t.save()
+}
+
+// s6TermHint отдаёт подсказки по одной, после последней — решение.
+func s6TermHint(c *ctx) (any, error) {
+	t, m, err := s6TermTarget(c)
+	if err != nil {
+		return nil, err
+	}
+	if t.s.Run.Mission != m.ID {
+		t.s.Begin(m)
+	}
+	out := M{"n": len(m.Tips), "total": len(m.Tips), "tip": "", "solution": append([]string{}, m.Expected...)}
+	if n := t.s.Run.Tips; n < len(m.Tips) {
+		t.s.Run.Tips = n + 1
+		out["n"], out["tip"], out["solution"] = n+1, m.Tips[n], []string{}
+	} else {
+		t.s.Run.Tips = termsim.Solution
+	}
+	return out, t.save()
 }
 
 func s6TermAward(c *ctx, kind string, terminalScore, xpGained int) error {
@@ -374,7 +246,7 @@ func s6TermAward(c *ctx, kind string, terminalScore, xpGained int) error {
 }
 
 func s6TermReset(c *ctx) (any, error) {
-	kind, err := s6TermKind(c)
+	t, err := s6TermOpen(c)
 	if err != nil {
 		return nil, err
 	}
@@ -383,21 +255,17 @@ func s6TermReset(c *ctx) (any, error) {
 		return nil, err
 	}
 	clear := f.bool("clear_progress", false)
-	owner := s6TermOwner(c)
-	completedJSON, _, score, err := s6TermGetRow(c, owner, kind)
-	if err != nil {
-		return nil, err
+	if f.err != nil {
+		return nil, f.err
 	}
-	simJSON := ""
+	t.s = termsim.Load(t.kind, "")
 	if clear {
-		completedJSON = "[]"
-		score = 0
+		t.done, t.score = []string{}, 0
 	}
-	if err := s6TermSave(c, owner, kind, completedJSON, simJSON, score); err != nil {
+	if err := t.save(); err != nil {
 		return nil, err
 	}
-	out, err := s6TermStateBody(c, kind)
-	return out, s6TermWrapContent(err)
+	return t.state(), nil
 }
 
 func (f *s2Form) bool(k string, def bool) bool {

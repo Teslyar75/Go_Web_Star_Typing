@@ -1,0 +1,1546 @@
+[
+[
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+],
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+]
+],
+[
+[
+"Get-Command *-Service",
+"CommandType Name            Definition\n----------- ----            ----------\nCmdlet      Get-Service     Службы\nCmdlet      Restart-Service Перезапустить службу\nCmdlet      Set-Service     Настроить службу\nCmdlet      Start-Service   Запустить службу\nCmdlet      Stop-Service    Остановить службу\n",
+0
+],
+[
+"Get-Service | Get-Member",
+"Name        MemberType Definition\n----        ---------- ----------\nDisplayName Property   string\nName        Property   string\nStartType   Property   string\nStatus      Property   string\n",
+0
+],
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+]
+],
+[
+[
+"Get-ChildItem C:\\ship -Filter *.log -Recurse",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n    Directory: C:\\ship\\logs\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00     22 base.log\n-a--- 21.11.2026 10:00     20 radio.log\n",
+0
+],
+[
+"Get-Content C:\\ship\\app.log -Tail 2",
+"2026-11-21T10:00:09 ERROR request /health timeout\n2026-11-21T10:00:10 INFO  listening on 0.0.0.0:8080\n",
+0
+],
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+]
+],
+[
+[
+"New-Item -ItemType Directory C:\\ship\\backup",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\nd---- 21.11.2026 10:00        backup\n",
+0
+],
+[
+"Copy-Item C:\\ship\\app.log C:\\ship\\backup",
+"",
+0
+],
+[
+"Remove-Item C:\\ship\\tmp -Recurse -WhatIf",
+"What if: Performing the operation \"Remove File\" on target \"C:\\ship\\tmp\".\n",
+0
+],
+[
+"Remove-Item C:\\ship\\tmp -Recurse",
+"",
+0
+],
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\nd---- 21.11.2026 10:00        backup\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\n",
+0
+],
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+]
+],
+[
+[
+"Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' }",
+"Status  Name       DisplayName\n------  ----       -----------\nStopped ship-radio Ship Radio\n",
+0
+],
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+]
+],
+[
+[
+"Get-Process | Sort-Object WS -Descending | Select-Object Name, WS -First 3",
+"Name           WS\n----           --\nrunaway 880803840\nchrome  650117120\nchrome  429916160\n",
+0
+],
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+]
+],
+[
+[
+"Get-Process | Where-Object CPU -gt 90 | Stop-Process",
+"",
+0
+],
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+]
+],
+[
+[
+"Start-Service ship-radio",
+"",
+0
+],
+[
+"Set-Service sshd -StartupType Automatic",
+"",
+0
+],
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+]
+],
+[
+[
+"Get-ChildItem C:\\ship -Recurse -File | Measure-Object Length -Sum",
+"Count    : 8\nSum      : 472\nProperty : Length\n",
+0
+],
+[
+"Get-Service | Group-Object Status",
+"Count Name    Group\n----- ----    -----\n    3 Running {docker, Spooler, orion}\n    2 Stopped {sshd, ship-radio}\n",
+0
+],
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+]
+],
+[
+[
+"$n = (Get-Process).Count",
+"",
+0
+],
+[
+"\"Процессов: $n\"",
+"Процессов: 7\n",
+0
+],
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+]
+],
+[
+[
+"foreach ($s in Get-Service) { if ($s.Status -eq 'Running') { \"$($s.Name): OK\" } else { \"$($s.Name): DOWN\" } }",
+"docker: OK\nSpooler: OK\nsshd: DOWN\nship-radio: DOWN\norion: OK\n",
+0
+],
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+]
+],
+[
+[
+"Import-Csv C:\\ship\\crew.csv | Where-Object { [int]$_.Salary -gt 7000 } | Export-Csv C:\\ship\\rich.csv -NoTypeInformation",
+"",
+0
+],
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\n-a--- 21.11.2026 10:00     92 rich.csv\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+]
+],
+[
+[
+"Get-Process -Id (Get-NetTCPConnection -LocalPort 8080).OwningProcess",
+"  Id ProcessName CPU WS(M)\n  -- ----------- --- -----\n3100 orion       8.1   128\n",
+0
+],
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+]
+],
+[
+[
+"(Get-ChildItem C:\\ship -Recurse -Filter *.log | Select-String ERROR).Count",
+"4\n",
+0
+],
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+]
+],
+[
+[
+"Get-Process | Select-Object Name, @{Name='MB'; Expression={ $_.WS / 1MB }}",
+"Name     MB\n----     --\npwsh     95\nsvchost  42\ndocker  310\norion   128\nrunaway 840\nchrome  620\nchrome  410\n",
+0
+],
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+]
+],
+[
+[
+"Get-Process | Where-Object { $_.WS -gt 100MB } | Select-Object Name, @{Name='MB'; Expression={ $_.WS / 1MB }} | Sort-Object MB -Descending | Export-Csv C:\\ship\\top.csv -NoTypeInformation",
+"",
+0
+],
+[
+"Get-Service | Where-Object { $_.Status -eq 'Stopped' -and $_.StartType -eq 'Automatic' } | Start-Service",
+"",
+0
+],
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\nd---- 21.11.2026 10:00        tmp\n-a--- 21.11.2026 10:00     87 top.csv\n",
+0
+],
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+]
+],
+[
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+]
+],
+[
+[
+"Get-Process",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+],
+[
+"Get-Process chrome",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+],
+[
+"ps -Name nope",
+"Cannot find a process with the name \"nope\". Verify the process name and call the cmdlet again.\n",
+1
+],
+[
+"Get-Process -Id 3777",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n3777 runaway     97.5   840\n",
+0
+],
+[
+"Get-Process -Id 1",
+"Cannot find a process with the process identifier 1.\n",
+1
+],
+[
+"Get-Process | Sort-Object CPU -Descending | Select-Object -First 3",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n3100 orion        8.1   128\n",
+0
+],
+[
+"Get-Process | Where-Object { $_.CPU -gt 5 }",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n",
+0
+],
+[
+"Get-Process | where CPU -gt 5 | select Name, CPU",
+"Name     CPU\n----     ---\norion    8.1\nrunaway 97.5\nchrome  12.4\n",
+0
+],
+[
+"Get-Process | Group-Object ProcessName",
+"Count Name    Group\n----- ----    -----\n    1 pwsh    {pwsh}\n    1 svchost {svchost}\n    1 docker  {docker}\n    1 orion   {orion}\n    1 runaway {runaway}\n    2 chrome  {chrome, chrome}\n",
+0
+],
+[
+"Get-Process | Measure-Object CPU -Sum -Average -Maximum -Minimum",
+"Count    : 7\nAverage  : 17.3943\nSum      : 121.76\nMaximum  : 97.5\nMinimum  : 0.03\nProperty : CPU\n",
+0
+],
+[
+"Get-Process | Select-Object Name, @{Name='MB';Expression={[math]::Round($_.WS/1MB,1)}}",
+"Name           MB\n----           --\npwsh     99614720\nsvchost  44040192\ndocker  325058560\norion   134217728\nrunaway 880803840\nchrome  650117120\nchrome  429916160\n",
+0
+],
+[
+"Stop-Process -Name runaway -WhatIf",
+"What if: Performing the operation \"Stop-Process\" on target \"runaway (3777)\".\n",
+0
+],
+[
+"Get-Process runaway | Stop-Process",
+"",
+0
+],
+[
+"Get-Process -Name runaway",
+"Cannot find a process with the name \"runaway\". Verify the process name and call the cmdlet again.\n",
+1
+],
+[
+"Stop-Process 4200",
+"",
+0
+],
+[
+"kill -Id 99",
+"Cannot find a process with the process identifier 99.\n",
+1
+],
+[
+"Start-Process notepad.exe",
+"",
+0
+],
+[
+"Get-Process notepad",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n5682 notepad     0.01    20\n",
+0
+],
+[
+"(Get-Process).Count",
+"6\n",
+0
+],
+[
+"(Get-Process chrome).Id",
+"4201\n",
+0
+],
+[
+"Get-Process | sort WS | select -Last 2 | ft Name, WS",
+"Name          WS\n----          --\ndocker 325058560\nchrome 429916160\n",
+0
+],
+[
+"Get-Process | select -First 1 | fl",
+"Id          : 1234\nProcessName : pwsh\nCPU         : 0.03\nWS          : 99614720\n",
+0
+],
+[
+"Get-Process | Get-Member",
+"Name        MemberType Definition\n----        ---------- ----------\nCPU         Property   double\nId          Property   int\nProcessName Property   string\nWS          Property   int\n",
+0
+]
+],
+[
+[
+"Get-Service",
+"Status  Name       DisplayName\n------  ----       -----------\nRunning docker     Docker Engine\nRunning Spooler    Print Spooler\nStopped sshd       OpenSSH SSH Server\nStopped ship-radio Ship Radio\nRunning orion      Orion Core\n",
+0
+],
+[
+"Get-Service s*",
+"Status  Name       DisplayName\n------  ----       -----------\nRunning Spooler    Print Spooler\nStopped sshd       OpenSSH SSH Server\nStopped ship-radio Ship Radio\n",
+0
+],
+[
+"Get-Service docker, sshd",
+"Status  Name   DisplayName\n------  ----   -----------\nRunning docker Docker Engine\nStopped sshd   OpenSSH SSH Server\n",
+0
+],
+[
+"Start-Service sshd",
+"",
+0
+],
+[
+"Get-Service sshd",
+"Status  Name DisplayName\n------  ---- -----------\nRunning sshd OpenSSH SSH Server\n",
+0
+],
+[
+"Stop-Service docker -PassThru",
+"Status  Name   DisplayName\n------  ----   -----------\nStopped docker Docker Engine\n",
+0
+],
+[
+"Restart-Service orion",
+"",
+0
+],
+[
+"Get-Service | Where-Object Status -eq Stopped | Start-Service",
+"",
+0
+],
+[
+"Get-Service",
+"Status  Name       DisplayName\n------  ----       -----------\nRunning docker     Docker Engine\nRunning Spooler    Print Spooler\nRunning sshd       OpenSSH SSH Server\nRunning ship-radio Ship Radio\nRunning orion      Orion Core\n",
+0
+],
+[
+"Set-Service sshd -StartupType automatic",
+"",
+0
+],
+[
+"Get-Service sshd | Select-Object Name, StartType",
+"Name StartType\n---- ---------\nsshd Automatic\n",
+0
+],
+[
+"Get-Service nope",
+"Cannot find a service with the name \"nope\". Verify the service name and call the cmdlet again.\n",
+1
+],
+[
+"Get-Service | group Status",
+"Count Name    Group\n----- ----    -----\n    5 Running {docker, Spooler, sshd…}\n",
+0
+],
+[
+"Stop-Service orion -WhatIf",
+"What if: Performing the operation on target \"Orion Core (orion)\".\n",
+0
+],
+[
+"Get-Service | ? { $_.Name -like 's*' -and $_.Status -eq 'Running' } | % { $_.Name }",
+"Spooler\nsshd\nship-radio\n",
+0
+]
+],
+[
+[
+"Get-ChildItem",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\nd---- 21.11.2026 10:00        logs\n-a--- 21.11.2026 10:00     34 notes.md\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"ls logs",
+"    Directory: C:\\ship\\logs\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00     22 base.log\n-a--- 21.11.2026 10:00     20 radio.log\n",
+0
+],
+[
+"dir -Recurse -Filter *.log",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n    Directory: C:\\ship\\logs\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00     22 base.log\n-a--- 21.11.2026 10:00     20 radio.log\n",
+0
+],
+[
+"ls -File",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\n-a--- 21.11.2026 10:00     34 notes.md\n",
+0
+],
+[
+"ls -Directory",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\nd---- 21.11.2026 10:00        logs\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"Get-ChildItem *.md",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00     34 notes.md\n",
+0
+],
+[
+"gci nope",
+"Cannot find path 'C:\\ship\\nope' because it does not exist.\n",
+1
+],
+[
+"Get-ChildItem Env:",
+"Name         Value\n----         -----\nUSERNAME     orion\nCOMPUTERNAME SHIP\nSHIP_MODE    patrol\nLOG_LEVEL    info\nTEMP         C:\\Temp\n",
+0
+],
+[
+"Get-ChildItem | Sort-Object Length -Descending | select -First 2 Name, Length",
+"Name     Length\n----     ------\napp.log     193\ncrew.csv     88\n",
+0
+],
+[
+"Get-ChildItem -Recurse | Measure-Object Length -Sum",
+"Count    : 8\nSum      : 472\nProperty : Length\n",
+0
+],
+[
+"ls | ? { $_.Length -gt 50 } | select -ExpandProperty Name",
+"app.log\nconfig.json\ncrew.csv\n",
+0
+],
+[
+"(ls).Name",
+"app.log\nconfig.json\ncrew.csv\ndocker-compose.yml\nlogs\nnotes.md\ntmp\n",
+0
+],
+[
+"cd logs",
+"",
+0
+],
+[
+"pwd",
+"Path\n----\nC:\\ship\\logs\n",
+0
+],
+[
+"cd ..",
+"Ожидалось значение, а встретилось «..»\n",
+1
+],
+[
+"cd nope",
+"Cannot find path 'C:\\ship\\logs\\nope' because it does not exist.\n",
+1
+],
+[
+"cd app.log",
+"Cannot find path 'C:\\ship\\logs\\app.log' because it does not exist.\n",
+1
+],
+[
+"cd ",
+"",
+0
+],
+[
+"",
+"",
+0
+],
+[
+"Get-Location",
+"Path\n----\nC:\\Users\\orion\n",
+0
+],
+[
+"cd C:/ship",
+"",
+0
+],
+[
+"Test-Path notes.md",
+"True\n",
+0
+],
+[
+"Test-Path zzz",
+"False\n",
+0
+],
+[
+"Join-Path C:\\ship x",
+"C:\\ship\\x\n",
+0
+]
+],
+[
+[
+"Get-Content notes.md",
+"# Заметки\nTODO: карта\n",
+0
+],
+[
+"cat app.log -Tail 2",
+"2026-11-21T10:00:09 ERROR request /health timeout\n2026-11-21T10:00:10 INFO  listening on 0.0.0.0:8080\n",
+0
+],
+[
+"gc app.log -TotalCount 1",
+"2026-11-21T10:00:00 INFO  app started\n",
+0
+],
+[
+"gc logs",
+"Access to the path 'C:\\ship\\logs' is denied. Это папка.\n",
+1
+],
+[
+"gc -Raw notes.md",
+"# Заметки\nTODO: карта\n",
+0
+],
+[
+"Set-Content a.txt 'hi'",
+"",
+0
+],
+[
+"Add-Content a.txt \"two\"",
+"",
+0
+],
+[
+"gc a.txt",
+"hi\ntwo\n",
+0
+],
+[
+"'x','y' | Set-Content b.txt",
+"",
+0
+],
+[
+"gc b.txt",
+"x\ny\n",
+0
+],
+[
+"Get-Process | select -First 1 Name | Out-File p.txt",
+"",
+0
+],
+[
+"gc p.txt",
+"Name\n----\npwsh\n",
+0
+],
+[
+"echo hi > c.txt",
+"",
+0
+],
+[
+"echo two >> c.txt",
+"",
+0
+],
+[
+"cat c.txt",
+"hi\ntwo\n",
+0
+],
+[
+"Copy-Item c.txt d.txt",
+"",
+0
+],
+[
+"Move-Item d.txt logs",
+"",
+0
+],
+[
+"ls logs",
+"    Directory: C:\\ship\\logs\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00     22 base.log\n-a--- 21.11.2026 10:00      7 d.txt\n-a--- 21.11.2026 10:00     20 radio.log\n",
+0
+],
+[
+"Rename-Item c.txt e.txt",
+"",
+0
+],
+[
+"Remove-Item e.txt",
+"",
+0
+],
+[
+"rm logs",
+"The item at C:\\ship\\logs has children and the Recurse parameter was not specified.\n",
+1
+],
+[
+"rm logs -Recurse -WhatIf",
+"What if: Performing the operation \"Remove File\" on target \"C:\\ship\\logs\".\n",
+0
+],
+[
+"rm logs -Recurse",
+"",
+0
+],
+[
+"ls",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00      7 a.txt\n-a--- 21.11.2026 10:00    193 app.log\n-a--- 21.11.2026 10:00      4 b.txt\n-a--- 21.11.2026 10:00     61 config.json\n-a--- 21.11.2026 10:00     88 crew.csv\n-a--- 21.11.2026 10:00     41 docker-compose.yml\n-a--- 21.11.2026 10:00     34 notes.md\n-a--- 21.11.2026 10:00     15 p.txt\nd---- 21.11.2026 10:00        tmp\n",
+0
+],
+[
+"New-Item -ItemType Directory -Path x\\y",
+"    Directory: C:\\ship\\x\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\nd---- 21.11.2026 10:00        y\n",
+0
+],
+[
+"ni x\\y\\f.txt -Value abc",
+"    Directory: C:\\ship\\x\\y\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00      3 f.txt\n",
+0
+],
+[
+"cat x\\y\\f.txt",
+"abc\n",
+0
+],
+[
+"ni x\\y\\f.txt",
+"An item with the specified name C:\\ship\\x\\y\\f.txt already exists.\n",
+1
+],
+[
+"md q",
+"    Directory: C:\\ship\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00      0 q\n",
+0
+],
+[
+"cp x q -Recurse",
+"",
+0
+],
+[
+"ls q -Recurse",
+"    Directory: C:\\ship\\q\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\nd---- 21.11.2026 10:00        y\n    Directory: C:\\ship\\q\\y\n\nMode  LastWriteTime    Length Name\n----  -------------    ------ ----\n-a--- 21.11.2026 10:00      3 f.txt\n",
+0
+],
+[
+"Clear-Content a.txt",
+"",
+0
+],
+[
+"cat a.txt",
+"",
+0
+],
+[
+"cp a.txt",
+"Не указан параметр -Destination\n",
+1
+],
+[
+"echo 1 > nope\\a.txt",
+"Could not find a part of the path 'C:\\ship\\nope\\a.txt'.\n",
+1
+]
+],
+[
+[
+"Select-String ERROR logs\\*.log",
+"radio.log:2:ERROR timeout\nbase.log:1:ERROR disk\nbase.log:2:ERROR disk\n",
+0
+],
+[
+"Select-String -Path app.log -Pattern 'warn'",
+"",
+0
+],
+[
+"gc app.log | sls error",
+"2026-11-21T10:00:09 ERROR request /health timeout\n",
+0
+],
+[
+"ls -Recurse *.log | Select-String ERROR",
+"app.log:3:2026-11-21T10:00:09 ERROR request /health timeout\n",
+0
+],
+[
+"sls -SimpleMatch '.' notes.md",
+"",
+0
+],
+[
+"sls TODO notes.md | select LineNumber, Line",
+"LineNumber Line\n---------- ----\n         2 TODO: карта\n",
+0
+],
+[
+"gc notes.md | sls TODO -NotMatch",
+"# Заметки\n",
+0
+]
+],
+[
+[
+"Import-Csv crew.csv",
+"Name  Role     Salary\n----  ----     ------\nAda   captain  9500\nBoris engineer 6200\nChen  pilot    7100\nHana  captain  8600\n",
+0
+],
+[
+"Import-Csv crew.csv | where Role -eq captain | select Name",
+"Name\n----\nAda\nHana\n",
+0
+],
+[
+"Import-Csv crew.csv | Measure-Object Salary -Average",
+"Count    : 4\nAverage  : 7850\nProperty : Salary\n",
+0
+],
+[
+"Import-Csv crew.csv | sort { [int]$_.Salary } -Descending | select -First 1 -ExpandProperty Name",
+"Ada\n",
+0
+],
+[
+"Import-Csv crew.csv | Export-Csv out.csv -NoTypeInformation",
+"",
+0
+],
+[
+"cat out.csv",
+"\"Name\",\"Role\",\"Salary\"\n\"Ada\",\"captain\",\"9500\"\n\"Boris\",\"engineer\",\"6200\"\n\"Chen\",\"pilot\",\"7100\"\n\"Hana\",\"captain\",\"8600\"\n",
+0
+],
+[
+"Get-Process chrome | select Id, Name | ConvertTo-Json",
+"[\n  {\n    \"Id\": 4200,\n    \"Name\": \"chrome\"\n  },\n  {\n    \"Id\": 4201,\n    \"Name\": \"chrome\"\n  }\n]\n",
+0
+],
+[
+"Get-Content config.json | ConvertFrom-Json",
+"name  port modules\n----  ---- -------\nOrion 8080 {lab, radar}\n",
+0
+],
+[
+"(gc config.json | ConvertFrom-Json).modules[1]",
+"radar\n",
+0
+],
+[
+"$c = gc config.json | ConvertFrom-Json",
+"",
+0
+],
+[
+"$c.port + 1",
+"8081\n",
+0
+],
+[
+"$c.modules.Count",
+"2\n",
+0
+],
+[
+"@{a=1;b='x'} | ConvertTo-Json",
+"{\n  \"a\": 1,\n  \"b\": \"x\"\n}\n",
+0
+],
+[
+"'{bad' | ConvertFrom-Json",
+"Conversion from JSON failed: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)\n",
+1
+],
+[
+"1.5,2 | ConvertTo-Json",
+"[\n  1.5,\n  2\n]\n",
+0
+],
+[
+"Get-Service docker | ConvertTo-Csv",
+"\"Status\",\"Name\",\"DisplayName\",\"StartType\"\n\"Running\",\"docker\",\"Docker Engine\",\"Automatic\"\n",
+0
+],
+[
+"'a,b','1,2' | ConvertFrom-Csv",
+"a b\n- -\n1 2\n",
+0
+]
+],
+[
+[
+"$x = 5",
+"",
+0
+],
+[
+"$x",
+"5\n",
+0
+],
+[
+"$x + 2",
+"7\n",
+0
+],
+[
+"$x += 3",
+"",
+0
+],
+[
+"\"x=$x and $($x*2) $env:USERNAME ${x}\"",
+"Неожиданное «*2»\n",
+1
+],
+[
+"'$x'",
+"$x\n",
+0
+],
+[
+"$l = 1..5",
+"",
+0
+],
+[
+"$l.Count",
+"5\n",
+0
+],
+[
+"$l[1]",
+"2\n",
+0
+],
+[
+"$l[-1]",
+"5\n",
+0
+],
+[
+"$l | % { $_ * 2 }",
+"2\n4\n6\n8\n10\n",
+0
+],
+[
+"$l += 6",
+"",
+0
+],
+[
+"$l -join ','",
+"1,2,3,4,5,6\n",
+0
+],
+[
+"'a,b,c' -split ','",
+"a\nb\nc\n",
+0
+],
+[
+"'Hello' -replace 'l+', 'L'",
+"HeLo\n",
+0
+],
+[
+"'abc'.ToUpper()",
+"ABC\n",
+0
+],
+[
+"'abc'.Substring(1,1)",
+"b\n",
+0
+],
+[
+"'a-b'.Split('-')[1]",
+"b\n",
+0
+],
+[
+"'abc'.Length",
+"3\n",
+0
+],
+[
+"'abc'.Foo()",
+"Method invocation failed because [str] does not contain a method named 'Foo'.\n",
+1
+],
+[
+"7/2",
+"Неожиданное «/2»\n",
+1
+],
+[
+"6/2",
+"Неожиданное «/2»\n",
+1
+],
+[
+"7 % 3",
+"1\n",
+0
+],
+[
+"1/0",
+"Неожиданное «/0»\n",
+1
+],
+[
+"10 - 3 * 2",
+"4\n",
+0
+],
+[
+"(1+2)*3",
+"Ожидалось «)», а встретилось «+2»\n",
+1
+],
+[
+"-5 + 2",
+"The term '-5' is not recognized as a name of a cmdlet, function, script file, or executable program.\n",
+1
+],
+[
+"1kb",
+"1024\n",
+0
+],
+[
+"2.5 * 2",
+"5\n",
+0
+],
+[
+"'a' + 1",
+"a1\n",
+0
+],
+[
+"'5' + 5",
+"55\n",
+0
+],
+[
+"5 + '5'",
+"10\n",
+0
+],
+[
+"[int]'42' + 1",
+"43\n",
+0
+],
+[
+"[math]::Round(2.567, 1)",
+"2.6\n",
+0
+],
+[
+"[math]::Max(3, 9)",
+"9\n",
+0
+],
+[
+"[math]::Sqrt(16)",
+"4\n",
+0
+],
+[
+"[string]5 + 5",
+"The term '+' is not recognized as a name of a cmdlet, function, script file, or executable program.\n",
+1
+],
+[
+"5..1",
+"5\n4\n3\n2\n1\n",
+0
+]
+],
+[
+[
+"3 -eq 3",
+"True\n",
+0
+],
+[
+"'A' -eq 'a'",
+"True\n",
+0
+],
+[
+"'abc' -like 'a*'",
+"True\n",
+0
+],
+[
+"'abc' -match '^a.c$'",
+"True\n",
+0
+],
+[
+"5 -gt 3 -and 2 -lt 1",
+"False\n",
+0
+],
+[
+"-not $true",
+"False\n",
+0
+],
+[
+"!$false",
+"True\n",
+0
+],
+[
+"1,2,3 -contains 2",
+"True\n",
+0
+],
+[
+"2 -in 1,2",
+"True\n",
+0
+],
+[
+"1,2,3 -gt 1",
+"2\n3\n",
+0
+],
+[
+"$null -eq $null",
+"True\n",
+0
+],
+[
+"if (3 -gt 2) { 'yes' } else { 'no' }",
+"yes\n",
+0
+],
+[
+"if ($false) { 1 } elseif (1) { 2 } else { 3 }",
+"2\n",
+0
+],
+[
+"foreach ($i in 1..3) { \"n$i\" }",
+"n1\nn2\nn3\n",
+0
+],
+[
+"foreach ($i in 1..3) { if ($i -ne 2) { $i } }",
+"1\n3\n",
+0
+],
+[
+"$s = 0; foreach ($i in 1..4) { $s += $i }; $s",
+"10\n",
+0
+],
+[
+"Test-Path x && echo ok",
+"False\nok\n",
+0
+],
+[
+"$h = @{ name = 'Orion'; n = 3 }",
+"",
+0
+],
+[
+"$h",
+"Name Value\n---- -----\nname Orion\nn    3\n",
+0
+],
+[
+"$h.name",
+"Orion\n",
+0
+],
+[
+"$h['n']",
+"3\n",
+0
+],
+[
+"$PSVersionTable.PSVersion",
+"7.4.1\n",
+0
+],
+[
+"$env:X = 'q'; $env:X",
+"q\n",
+0
+],
+[
+"@(1,2).Count",
+"2\n",
+0
+],
+[
+"@()",
+"",
+0
+],
+[
+"(1,2,3 | Measure-Object).Count",
+"3\n",
+0
+],
+[
+"1,1,2 | Select-Object -Unique",
+"1\n2\n",
+0
+],
+[
+"3,1,2 | sort -Unique",
+"1\n2\n3\n",
+0
+],
+[
+"'b','a' | sort",
+"a\nb\n",
+0
+]
+],
+[
+[
+"Get-Command Get-P*",
+"CommandType Name        Definition\n----------- ----        ----------\nCmdlet      Get-Process Процессы\n",
+0
+],
+[
+"gcm -Noun Item",
+"CommandType Name        Definition\n----------- ----        ----------\nCmdlet      Copy-Item   Копировать\nCmdlet      Move-Item   Переместить\nCmdlet      New-Item    Создать файл или папку\nCmdlet      Remove-Item Удалить\nCmdlet      Rename-Item Переименовать\n",
+0
+],
+[
+"gcm zzz",
+"The term 'zzz' is not recognized as a name of a cmdlet.\n",
+1
+],
+[
+"Get-Help Get-Process",
+"NAME\n    Get-Process\n\nSYNOPSIS\n    Процессы.\n\nПримеры и параметры — в учебнике (F2).\n",
+0
+],
+[
+"help ls",
+"NAME\n    Get-ChildItem\n\nSYNOPSIS\n    Список файлов и папок.\n\nПримеры и параметры — в учебнике (F2).\n",
+0
+],
+[
+"help zzz",
+"Справки по этой команде нет. Список: Get-Command\n",
+1
+],
+[
+"Get-Alias ls",
+"Name Definition\n---- ----------\nls   Get-ChildItem\n",
+0
+],
+[
+"gal g*",
+"Name  Definition\n----  ----------\ngal   Get-Alias\ngc    Get-Content\ngci   Get-ChildItem\ngcm   Get-Command\ngl    Get-Location\ngm    Get-Member\ngps   Get-Process\ngroup Group-Object\ngsv   Get-Service\n",
+0
+],
+[
+"Get-Variable pi*",
+"Name  Value\n----  -----\npilot orion\npid   1234\n",
+0
+],
+[
+"Set-Variable q 5",
+"",
+0
+],
+[
+"$q",
+"5\n",
+0
+],
+[
+"Get-History",
+"Id CommandLine\n-- -----------\n 1 Get-Command Get-P*\n 2 gcm -Noun Item\n 3 gcm zzz\n 4 Get-Help Get-Process\n 5 help ls\n 6 help zzz\n 7 Get-Alias ls\n 8 gal g*\n 9 Get-Variable pi*\n10 Set-Variable q 5\n11 $q\n12 Get-History\n",
+0
+],
+[
+"Get-Date",
+"Saturday, 21 November 2026 10:01:12\n",
+0
+],
+[
+"Get-Date -Format 'yyyy-MM-dd HH:mm'",
+"2026-11-21 10:01\n",
+0
+],
+[
+"Test-NetConnection localhost -Port 8080",
+"ComputerName     : localhost\nRemoteAddress    : 127.0.0.1\nRemotePort       : 8080\nTcpTestSucceeded : True\n",
+0
+],
+[
+"tnc vega",
+"ComputerName  : vega\nRemoteAddress : 10.0.0.5\nPingSucceeded : True\n",
+0
+],
+[
+"Get-NetTCPConnection",
+"LocalAddress LocalPort State       OwningProcess\n------------ --------- -----       -------------\n0.0.0.0           8080 Listen               3100\n0.0.0.0             22 Listen               5678\n0.0.0.0           9000 Listen               2048\n0.0.0.0          50112 Established          4200\n",
+0
+],
+[
+"Get-NetTCPConnection -State Listen -LocalPort 22",
+"LocalAddress LocalPort State  OwningProcess\n------------ --------- -----  -------------\n0.0.0.0             22 Listen          5678\n",
+0
+],
+[
+"Get-NetTCPConnection -LocalPort 1",
+"No matching MSFT_NetTCPConnection objects found.\n",
+1
+],
+[
+"Resolve-DnsName ship",
+"Name              Type   TTL   Section    IPAddress\n----              ----   ---   -------    ---------\nship  A      60    Answer     10.0.0.5\n",
+0
+],
+[
+"Get-Module",
+"ModuleType Version  Name\n---------- ------- ----\nManifest   7.4      Microsoft.PowerShell.Management\nManifest   7.4      Microsoft.PowerShell.Utility\nManifest   2.3      PSReadLine\n",
+0
+],
+[
+"zzz",
+"The term 'zzz' is not recognized as a name of a cmdlet, function, script file, or executable program.\n",
+1
+],
+[
+"Foo-Bar",
+"The term 'Foo-Bar' is not recognized as a name of a cmdlet. Список команд: Get-Command\n",
+1
+],
+[
+"Write-Host a b",
+"a b\n",
+0
+],
+[
+"Write-Output a, b",
+"a\nb\n",
+0
+],
+[
+"echo \"a b\" c",
+"a b\nc\n",
+0
+],
+[
+"cls",
+"",
+0
+],
+[
+"\"abc",
+"Не закрыта кавычка или лишний символ возле: \"abc\n",
+1
+],
+[
+"foo |",
+"The term 'foo' is not recognized as a name of a cmdlet, function, script file, or executable program.\n",
+1
+],
+[
+"| foo",
+"Ожидалось значение, а встретилось «|»\n",
+1
+],
+[
+"(1",
+"Ожидалось «)», а встретилось «конец строки»\n",
+1
+],
+[
+"Where-Object",
+"Ожидалось значение, а встретилось «конец строки»\n",
+1
+],
+[
+"Get-Process | Where-Object CPU",
+"Вид фильтра: Where-Object Свойство -eq Значение или Where-Object { $_.Свойство -eq … }\n",
+1
+],
+[
+"'abc' | Out-String",
+"abc\n",
+0
+],
+[
+"1 | Out-Null",
+"",
+0
+],
+[
+"iwr http://x",
+"The term 'iwr' is not recognized as a name of a cmdlet, function, script file, or executable program.\n",
+1
+],
+[
+"Get-Process | Format-Table",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n1234 pwsh        0.03    95\n5678 svchost     0.11    42\n2048 docker      0.42   310\n3100 orion        8.1   128\n3777 runaway     97.5   840\n4200 chrome      12.4   620\n4201 chrome       3.2   410\n",
+0
+],
+[
+"'x' | gm",
+"Name      MemberType Definition\n----      ---------- ----------\nContains  Method     string\nLength    Property   string\nReplace   Method     string\nSplit     Method     string\nSubstring Method     string\nToLower   Method     string\nToUpper   Method     string\nTrim      Method     string\n",
+0
+]
+],
+[
+[
+"Get-Process | select Name | sort Name -Desc | select -First 2",
+"Name\n----\nsvchost\nrunaway\n",
+0
+],
+[
+"Get-Process | group ProcessName | where Count -gt 1 | select Name, Count",
+"Name   Count\n----   -----\nchrome     2\n",
+0
+],
+[
+"ls | group Extension",
+"Count Name  Group\n----- ----  -----\n    1 .log  {app.log}\n    1 .json {config.json}\n    1 .csv  {crew.csv}\n    1 .yml  {docker-compose.yml}\n    2       {logs, tmp}\n    1 .md   {notes.md}\n",
+0
+],
+[
+"Get-Process | sort CPU -Descending | select -First 1 -ExpandProperty Name",
+"runaway\n",
+0
+],
+[
+"Get-Process | % ProcessName | sort | select -Unique",
+"chrome\ndocker\norion\npwsh\nrunaway\nsvchost\n",
+0
+],
+[
+"(Get-Process | where CPU -gt 1 | measure).Count",
+"4\n",
+0
+],
+[
+"Get-Service | select Name, Status, StartType, DisplayName | select -First 1",
+"Name   Status  StartType DisplayName\n----   ------  --------- -----------\ndocker Running Automatic Docker Engine\n",
+0
+],
+[
+"ls | select Name, Length, Extension, BaseName, FullName | select -First 1",
+"Name      : app.log\nLength    : 193\nExtension : .log\nBaseName  : app\nFullName  : C:\\ship\\app.log\n",
+0
+],
+[
+"Get-Process | sort Name | select -Skip 1 -First 2",
+"  Id ProcessName  CPU WS(M)\n  -- -----------  --- -----\n4201 chrome       3.2   410\n2048 docker      0.42   310\n",
+0
+],
+[
+"\"$(Get-Date)\"",
+"Saturday, 21 November 2026 10:01:12\n",
+0
+],
+[
+"\"it's \"\"q\"\" `t tab\"",
+"it's \"q\" \t tab\n",
+0
+],
+[
+"'it''s'",
+"it's\n",
+0
+],
+[
+"gc app.log | measure -Line -Word -Character",
+"Lines      : 4\nWords      : 20\nCharacters : 189\n",
+0
+]
+]
+]
