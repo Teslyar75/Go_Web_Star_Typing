@@ -168,14 +168,6 @@ func epForms(base, v2, v3 string) map[string]string {
 	return map[string]string{"v1": b, "s": epThird(b), "v2": orS(v2, rp), "v3": orS(v3, rp), "ing": epIng(b)}
 }
 
-// epIsIrregular — english_conjugation.is_irregular.
-func epIsIrregular(base, v2, v3 string) bool {
-	rp := epRegularPast(base)
-	a, _, _ := strings.Cut(v2, "/")
-	b, _, _ := strings.Cut(v3, "/")
-	return a != rp || b != rp
-}
-
 func epFirst(form string) string {
 	f, _, _ := strings.Cut(form, "/")
 	return strings.TrimSpace(f)

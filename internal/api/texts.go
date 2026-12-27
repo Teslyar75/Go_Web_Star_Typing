@@ -274,9 +274,8 @@ func (a *API) prepareText(w http.ResponseWriter, r *http.Request) {
 		fail(w, http.StatusBadRequest, "text too long")
 		return
 	}
-	o := textproc.NormOpts(body.Opts)
-	plain := textproc.Process(body.Text, o)
-	writeJSON(w, http.StatusOK, map[string]any{"text": plain, "count": 0, "examples": []any{}})
+	plain, fixes := textproc.Prepare(body.Text, body.Opts)
+	writeJSON(w, http.StatusOK, map[string]any{"text": plain, "count": len(fixes), "examples": textproc.GlueExamples(fixes, 8)})
 }
 
 func bilingual(doc *store.TextDoc) bool {

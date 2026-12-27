@@ -22,7 +22,7 @@ var (
 	innerKeep  = map[rune]bool{'\u2019': true, '\u02bc': true, '\u2010': true, '\u2011': true, '-': true, '\'': true}
 	numberSep  = map[rune]bool{'.': true, ',': true, '-': true, '/': true, ':': true, '\u2013': true, '\u2014': true}
 	dashRun    = regexp.MustCompile(`[-\x{2010}\x{2011}\x{2012}\x{2013}\x{2014}\x{2015}\x{2212}]{2,}`)
-	lineHyphen = regexp.MustCompile(`([^\W\d_]+)[ \t]?[-\x{00ad}\x{2010}]\s*\r?\n\s*([^\W\d_]+)`)
+	lineHyphen = regexp.MustCompile(`(\p{L}+)[ \t]?[-\x{00ad}\x{2010}]\s*\r?\n\s*(\p{L}+)`)
 	// RE2 не умеет lookbehind — нормализуем украинский апостроф вручную в removePunctuation.
 	hardHyphen = regexp.MustCompile(`(\w)-\n(\w)`)
 	sentEnd    = regexp.MustCompile(`([.!?…]+)(["»”')\]]*)(\s+|$)`)
@@ -80,7 +80,30 @@ func Process(text string, opts map[string]bool) string {
 	if o["spaces"] {
 		t = normalizeSpaces(t)
 	}
-	return strings.TrimSpace(t)
+	t = strings.TrimSpace(t)
+	if o["glue"] {
+		t, _ = RepairGlue(t, "")
+		if o["spaces"] {
+			t = normalizeSpaces(t)
+		}
+	}
+	return t
+}
+
+// Prepare — подготовка «своего текста» с отчётом об исправленных склейках.
+func Prepare(text string, opts map[string]bool) (string, []GlueFix) {
+	o := NormOpts(opts)
+	glue := o["glue"]
+	o["glue"] = false
+	t := Process(text, o)
+	if !glue {
+		return t, nil
+	}
+	t, fixes := RepairGlue(t, "")
+	if o["spaces"] {
+		t = normalizeSpaces(t)
+	}
+	return t, fixes
 }
 
 func normalizeSpaces(s string) string { return strings.Join(strings.Fields(s), " ") }
@@ -89,7 +112,10 @@ func dehyphenate(text string) string {
 	if !strings.Contains(text, "\n") {
 		return text
 	}
-	return lineHyphen.ReplaceAllString(text, "$1-$2")
+	return lineHyphen.ReplaceAllStringFunc(text, func(m string) string {
+		p := lineHyphen.FindStringSubmatch(m)
+		return txJoinHyphenated(p[1], p[2], m)
+	})
 }
 
 func normalizeTypography(text string) string {

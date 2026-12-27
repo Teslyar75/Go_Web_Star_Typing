@@ -144,6 +144,7 @@ var Routes = []Route{
 	{"GET", "/api/library"}, {"DELETE", "/api/library/1"}, {"PUT", "/api/library/1/position"},
 	{"GET", "/api/texts/1/content"}, {"POST", "/api/texts/upload"},
 	{"POST", "/api/localize"}, {"GET", "/api/courses/partners"},
+	{"GET", "/api/quotes/daily"}, {"GET", "/api/quotes/translate"},
 }
 
 // Missing — маршруты модуля, которые сервер ещё не обслуживает сам.

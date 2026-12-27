@@ -143,130 +143,17 @@ func enBadgeList() []enBadge {
 	return out
 }
 
-// enStreak — длина непрерывной серии дней, в которую попал день n.
-type enStreak map[int]bool
-
-func (s enStreak) add(n int) int {
-	if s[n] {
-		return 0
-	}
-	s[n] = true
-	size := 1
-	for i := n - 1; s[i]; i-- {
-		size++
-	}
-	for i := n + 1; s[i]; i++ {
-		size++
-	}
-	return size
-}
-
-// enBadges — английские достижения по журналу занятий и карточкам.
+// enBadges — английские достижения из общего списка.
 func (c *ctx) enBadges() ([]M, error) {
 	got := map[string]string{}
-	pid := c.pid()
-	if pid != 0 {
-		has, err := c.count(`SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name='pilot_achievements'`)
+	if c.pid() != 0 {
+		all, err := c.achEarned()
 		if err != nil {
 			return nil, err
 		}
-		if has > 0 {
-			rs, err := c.rows(`SELECT achievement_id, earned_at, source FROM pilot_achievements WHERE pilot_id=? AND achievement_id LIKE 'en:%'`, pid)
-			if err != nil {
-				return nil, err
-			}
-			for _, r := range rs {
-				d := cut(str(r["earned_at"]), 10)
-				if strings.HasSuffix(str(r["source"]), "-before") {
-					d = ""
-				}
-				got[strings.TrimPrefix(str(r["achievement_id"]), "en:")] = d
-			}
-		}
-		events, err := c.rows(`SELECT day, section, ref, ok, score FROM study_events WHERE pilot_id=? AND lang='en' AND section!='typing' ORDER BY done_at, id`, pid)
-		if err != nil {
-			return nil, err
-		}
-		lang, review := enStreak{}, enStreak{}
-		clean := map[string]bool{}
-		hard := map[string][2]int{}
-		perfect, spoken := 0, 0
-		for _, e := range events {
-			d := cut(str(e["day"]), 10)
-			n := ordinal(d)
-			if n == 0 {
-				continue
-			}
-			win := func(id string) {
-				if _, ok := got[id]; !ok {
-					got[id] = d
-				}
-			}
-			size := lang.add(n)
-			for _, need := range []int{3, 7, 30} {
-				if size >= need {
-					win(fmt.Sprintf("streak_%d", need))
-				}
-			}
-			win("first_step")
-			sec, ref, score := str(e["section"]), str(e["ref"]), integer(e["score"])
-			switch {
-			case sec == "review":
-				if review.add(n) >= 7 {
-					win("reviewer")
-				}
-			case sec == "speaking" && score >= 85:
-				if spoken++; spoken >= 50 {
-					win("speaker")
-				}
-			case sec == "dictation" && score == 100:
-				clean[ref] = true
-				if len(clean) >= 7 {
-					win("dictation_7")
-				}
-			}
-			if e["ok"] == nil {
-				continue
-			}
-			ok := truthy(e["ok"])
-			if ok {
-				if perfect++; perfect >= 10 {
-					win("perfect_session")
-				}
-			} else {
-				perfect = 0
-			}
-			if ref == "" {
-				continue
-			}
-			h := hard[ref]
-			if !ok {
-				hard[ref] = [2]int{h[0] + 1, 0}
-			} else if h[0] > 0 {
-				h[1]++
-				hard[ref] = h
-				if h[0] >= 3 && h[1] >= 3 {
-					win("hard_word")
-				}
-			}
-		}
-		known, err := c.count(`SELECT COUNT(*) FROM (`+enLearned+`)`, pid)
-		if err != nil {
-			return nil, err
-		}
-		for _, need := range []int{10, 100, 500, 1000} {
-			id := fmt.Sprintf("known_%d", need)
-			if _, ok := got[id]; !ok && known >= need {
-				got[id] = ""
-			}
-		}
-		if known >= 1000 {
-			top, err := c.count(`SELECT COUNT(*) FROM vocab_words WHERE rank BETWEEN 1 AND 1000 AND id IN (`+enLearned+`)`, pid)
-			if err != nil {
-				return nil, err
-			}
-			if _, ok := got["set_1000"]; !ok && top >= 1000 {
-				got["set_1000"] = ""
+		for k, g := range all {
+			if id, ok := strings.CutPrefix(k, "en:"); ok {
+				got[id] = g.day
 			}
 		}
 	}
