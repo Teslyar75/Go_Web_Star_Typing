@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <title>Star Typing</title>
+  <style>
+    :root { --bg:#0b1220; --fg:#e8eef8; --accent:#3db8a8; --muted:#8aa0b8; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--fg);
+      font-family: "Segoe UI", "IBM Plex Sans", sans-serif;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, #16324a 0%, transparent 55%),
+        radial-gradient(900px 500px at 100% 0%, #1a3a2e 0%, transparent 50%),
+        var(--bg);
+      display: grid; place-items: center; padding: 2rem;
+    }
+    main { max-width: 36rem; width: 100%; }
+    h1 { font-size: clamp(2.4rem, 6vw, 3.4rem); letter-spacing: .04em; margin: 0 0 .4rem; }
+    p { color: var(--muted); line-height: 1.5; }
+    .card { margin-top: 1.5rem; display: grid; gap: .75rem; }
+    input, button {
+      width: 100%; padding: .85rem 1rem; border-radius: .6rem; border: 1px solid #2a3b52;
+      background: #121c2c; color: var(--fg); font-size: 1rem;
+    }
+    button { background: var(--accent); color: #062018; border: 0; font-weight: 650; cursor: pointer; }
+    button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+    #out { white-space: pre-wrap; font-family: ui-monospace, monospace; font-size: .9rem; color: #b7d0c8; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Star Typing</h1>
+    <p>Офлайн Go-ядро (Stage 1). Соберите полный сайт в <code>frontend/dist</code>, чтобы увидеть весь интерфейс.</p>
+    <div class="card">
+      <input id="cs" placeholder="Позывной" value="Pilot"/>
+      <input id="pin" placeholder="Код доступа" type="password" value="1234"/>
+      <button id="reg">Регистрация</button>
+      <button id="login" class="secondary">Вход</button>
+      <pre id="out"></pre>
+    </div>
+  </main>
+  <script>
+    const out = document.getElementById('out');
+    async function call(path) {
+      const body = { callsign: cs.value.trim(), pin: pin.value };
+      const r = await fetch(path, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body) });
+      const j = await r.json();
+      out.textContent = r.status + '\n' + JSON.stringify(j, null, 2);
+    }
+    reg.onclick = () => call('/api/pilots/register');
+    login.onclick = () => call('/api/pilots/login');
+  </script>
+</body>
+</html>

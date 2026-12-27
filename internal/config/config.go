@@ -32,6 +32,8 @@ type Config struct {
 	BackupKeep int
 	BackupCmd  string // запускается после копии, путь к файлу — последним аргументом
 	NoLimits   bool   // только для нагрузочного теста; с DOMAIN не включается
+	PureGo     bool   // без Python: Stage 1 на чистом Go, остальное — 501
+	DesktopDir string // DESKTOP_DATA_DIR: профили My_Stamina для login-desktop
 	Secret     []byte
 	Extra      map[string]string // остальное уходит в Python как есть: SMTP_HOST, GOOGLE_CLIENT_ID…
 }
@@ -117,18 +119,26 @@ func Load(path string) (*Config, error) {
 		}
 		return n
 	}
+	pure := get("PURE_GO", "") == "1"
+	workerDef, workerLow := min(4, max(2, runtime.NumCPU())), 1
+	if pure {
+		workerDef, workerLow = 0, 0
+	}
 	c := &Config{
 		WebDir: dir("WEB_DIR", "web"), StaminaDir: dir("STAMINA_DIR", "stamina"), DataDir: dir("DATA_DIR", "data"),
 		Domain: strings.ToLower(get("DOMAIN", "")), Email: get("ACME_EMAIL", ""), Listen: split(get("LISTEN", "127.0.0.1:8090"), ","),
-		Workers: num("WORKERS", min(4, max(2, runtime.NumCPU())), 1, 32),
+		Workers: num("WORKERS", workerDef, workerLow, 32),
 		QuotaMB: int64(num("QUOTA_MB", 200, 1, 100_000)), BodyMB: int64(num("BODY_MB", 25, 1, 1000)),
 		BackupHour: num("BACKUP_HOUR", 4, 0, 23), BackupKeep: num("BACKUP_KEEP", 14, 1, 1000),
-		BackupCmd: get("BACKUP_COMMAND", ""),
+		BackupCmd: get("BACKUP_COMMAND", ""), PureGo: pure,
 	}
 	if strings.ContainsAny(c.Domain, "/: ") {
 		bad = errors.Join(bad, errors.New("DOMAIN: только имя, без https:// и порта, например star.example.com"))
 	}
 	c.NoLimits = get("NO_LIMITS", "") == "1" && !c.Public()
+	if c.Workers == 0 {
+		c.PureGo = true
+	}
 	c.BackupDir = dir("BACKUP_DIR", filepath.Join(c.DataDir, "backups"))
 	py := filepath.Join(c.Backend(), ".venv", "bin", "python")
 	if runtime.GOOS == "windows" {
@@ -136,6 +146,12 @@ func Load(path string) (*Config, error) {
 	}
 	c.Python = dir("PYTHON", py)
 	c.Database = dir("DATABASE", filepath.Join(c.DataDir, "star_typing.db"))
+	if d := get("DESKTOP_DATA_DIR", ""); d != "" {
+		if !filepath.IsAbs(d) {
+			d = filepath.Join(base, d)
+		}
+		c.DesktopDir = filepath.Clean(d)
+	}
 	for _, x := range split(get("APPS", ""), ";") {
 		addr, path, ok := strings.Cut(x, "=")
 		if !ok {
@@ -192,10 +208,14 @@ func secret(key, path string) ([]byte, error) {
 func (c *Config) Check() error {
 	var bad error
 	need := []struct{ path, what string }{
-		{filepath.Join(c.Backend(), "app", "main.py"), "WEB_DIR: нет кода сайта"},
-		{filepath.Join(c.StaminaDir, "stamina", "languages", "core"), "STAMINA_DIR: нет движка языков"},
-		{c.Python, "PYTHON: нет Python с зависимостями сайта"},
 		{filepath.Join(c.Dist(), "index.html"), "сайт не собран: выполните npm ci и npm run build в папке frontend"},
+	}
+	if !c.PureGo {
+		need = append(need,
+			struct{ path, what string }{filepath.Join(c.Backend(), "app", "main.py"), "WEB_DIR: нет кода сайта"},
+			struct{ path, what string }{filepath.Join(c.StaminaDir, "stamina", "languages", "core"), "STAMINA_DIR: нет движка языков"},
+			struct{ path, what string }{c.Python, "PYTHON: нет Python с зависимостями сайта"},
+		)
 	}
 	for _, a := range c.Apps {
 		need = append(need, struct{ path, what string }{filepath.Join(a.Dir, "index.html"), "APPS: нет сборки приложения"})
@@ -206,4 +226,13 @@ func (c *Config) Check() error {
 		}
 	}
 	return bad
+}
+
+// CheckDesktop — для офлайн-режима: база и ключ есть; фронт желателен, но не обязателен,
+// если раздаём встроенную заглушку.
+func (c *Config) CheckDesktop() error {
+	if err := os.MkdirAll(c.DataDir, 0o700); err != nil {
+		return err
+	}
+	return nil
 }

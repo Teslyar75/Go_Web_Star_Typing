@@ -1,4 +1,5 @@
-// startyping — сервер Star Typing: сайт, HTTPS, пределы и копии базы на Go, сами уроки — в процессах Python.
+// startyping — сервер Star Typing: HTTPS, пределы и копии на Go;
+// Stage 1 API — чистый Go; остальное пока может идти в Python (strangler fig).
 package main
 
 import (
@@ -8,6 +9,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"io/fs"
 	"log/slog"
 	"net"
 	"net/http"
@@ -20,15 +22,19 @@ import (
 
 	"golang.org/x/crypto/acme/autocert"
 
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/api"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/backup"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/config"
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/desktop"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/gate"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/quota"
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/store"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/workers"
 )
 
 const usage = `startyping [-config startyping.env] команда
-  serve            запустить сервер (по умолчанию)
+  serve            запустить веб-сервер (по умолчанию)
+  desktop          локальный офлайн-режим без Python (тот же Go API + UI)
   check            проверить настройки, ничего не запуская
   backup           сделать копию базы сейчас; сервер можно не останавливать
   verify  ФАЙЛ     проверить файл базы .db
@@ -62,9 +68,20 @@ func run(ctx context.Context, file, cmd, arg string) error {
 	keeper := &backup.Keeper{DB: cfg.Database, Dir: cfg.BackupDir, Keep: cfg.BackupKeep, Hour: cfg.BackupHour, Command: cfg.BackupCmd}
 	switch cmd {
 	case "", "serve":
-		return serve(ctx, cfg, keeper)
+		return serve(ctx, cfg, keeper, false)
+	case "desktop":
+		cfg.PureGo = true
+		cfg.Workers = 0
+		if err := cfg.CheckDesktop(); err != nil {
+			return err
+		}
+		return serve(ctx, cfg, keeper, true)
 	case "check":
-		if err := cfg.Check(); err != nil {
+		if cfg.PureGo {
+			if err := cfg.CheckDesktop(); err != nil {
+				return err
+			}
+		} else if err := cfg.Check(); err != nil {
 			return err
 		}
 		fmt.Println("Всё на месте.")
@@ -93,7 +110,6 @@ func run(ctx context.Context, file, cmd, arg string) error {
 }
 
 // lock не даёт двум серверам работать с одной базой, а восстановлению — идти при работающем сервере.
-// Замок — открытый порт, его адрес записан в папке данных: после сбоя он освобождается сам.
 func lock(dir string) (net.Listener, error) {
 	file := filepath.Join(dir, "server.lock")
 	if b, err := os.ReadFile(file); err == nil {
@@ -103,7 +119,7 @@ func lock(dir string) (net.Listener, error) {
 			got := make([]byte, len(token))
 			n, _ := c.Read(got)
 			c.Close()
-			if token != "" && string(got[:n]) == token { // порт мог достаться чужой программе
+			if token != "" && string(got[:n]) == token {
 				return nil, errors.New("с этой папкой данных уже работает сервер, сначала остановите его")
 			}
 		}
@@ -126,9 +142,13 @@ func lock(dir string) (net.Listener, error) {
 	return l, os.WriteFile(file, []byte(l.Addr().String()+" "+token), 0o600)
 }
 
-func serve(ctx context.Context, cfg *config.Config, keeper *backup.Keeper) error {
-	if err := cfg.Check(); err != nil {
-		return err
+func serve(ctx context.Context, cfg *config.Config, keeper *backup.Keeper, openUI bool) error {
+	if !cfg.PureGo {
+		if err := cfg.Check(); err != nil {
+			return err
+		}
+	} else if _, err := os.Stat(filepath.Join(cfg.Dist(), "index.html")); err != nil {
+		slog.Info("frontend/dist нет — раздаю встроенную заглушку Stage 1")
 	}
 	l, err := lock(cfg.DataDir)
 	if err != nil {
@@ -138,32 +158,41 @@ func serve(ctx context.Context, cfg *config.Config, keeper *backup.Keeper) error
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 
-	keeper.Mark()
-	slog.Info("запускаю процессы Python", "count", cfg.Workers)
-	pool, err := workers.Start(ctx, cfg)
-	if err != nil {
-		cancel()
-		if pool != nil {
-			pool.Wait()
-		}
-		if errors.Is(err, context.Canceled) {
-			return nil
-		}
-		return err
-	}
-	db, err := backup.Open(cfg.Database, true)
+	core, err := store.Open(cfg.Database)
 	if err != nil {
 		return err
 	}
-	defer db.Close()
-	db.SetMaxOpenConns(4)
+	defer core.Close()
+
+	var pool *workers.Pool
+	if !cfg.PureGo {
+		keeper.Mark()
+		slog.Info("запускаю процессы Python", "count", cfg.Workers)
+		pool, err = workers.Start(ctx, cfg)
+		if err != nil {
+			cancel()
+			if pool != nil {
+				pool.Wait()
+			}
+			if errors.Is(err, context.Canceled) {
+				return nil
+			}
+			return err
+		}
+	} else {
+		keeper.Mark()
+		slog.Info("режим чистого Go (без Python)", "db", cfg.Database)
+	}
 	go keeper.Run(ctx)
+
+	native := api.New(core, cfg.Secret, cfg.Public())
+	native.Desktop = cfg.DesktopDir
 
 	problems := func() (bad []string) {
 		c, done := context.WithTimeout(ctx, 5*time.Second)
 		defer done()
 		var one int
-		if err := db.QueryRowContext(c, "SELECT 1 FROM pilots LIMIT 1").Scan(&one); err != nil && !errors.Is(err, sql.ErrNoRows) {
+		if err := core.SQL.QueryRowContext(c, "SELECT 1 FROM pilots LIMIT 1").Scan(&one); err != nil && !errors.Is(err, sql.ErrNoRows) {
 			bad = append(bad, "база не отвечает")
 		}
 		if keeper.Age() > 50 {
@@ -174,14 +203,40 @@ func serve(ctx context.Context, cfg *config.Config, keeper *backup.Keeper) error
 		}
 		return bad
 	}
-	meter := quota.New(db, cfg.QuotaMB<<20)
+	meter := quota.New(core.SQL, cfg.QuotaMB<<20)
+	siteFS := func(dir string) fs.FS {
+		if _, err := os.Stat(filepath.Join(dir, "index.html")); err == nil {
+			return os.DirFS(dir)
+		}
+		return desktop.Fallback()
+	}
 	site := func(dir string) http.Handler {
-		return gate.New(&gate.Gate{Pool: pool, Quota: meter, Secret: cfg.Secret, Public: cfg.Public(),
-			MaxBody: cfg.BodyMB << 20, NoLimits: cfg.NoLimits, Problems: problems}, os.DirFS(dir))
+		g := &gate.Gate{
+			Quota: meter, Secret: cfg.Secret, Public: cfg.Public(),
+			MaxBody: cfg.BodyMB << 20, NoLimits: cfg.NoLimits, Native: native,
+			NoPython: cfg.PureGo, Problems: problems,
+		}
+		if pool != nil {
+			g.Pool = pool // не кладём typed-nil в интерфейс
+		}
+		return gate.New(g, siteFS(dir))
+	}
+	if openUI && len(cfg.Listen) > 0 {
+		go func() {
+			time.Sleep(300 * time.Millisecond)
+			url := "http://" + cfg.Listen[0]
+			if err := desktop.OpenUI(url); err != nil {
+				slog.Warn("не открыл окно", "err", err, "open", url)
+			} else {
+				slog.Info("открыт интерфейс", "url", url)
+			}
+		}()
 	}
 	err = listen(ctx, cfg, site)
 	cancel()
-	pool.Wait()
+	if pool != nil {
+		pool.Wait()
+	}
 	return err
 }
 
@@ -219,13 +274,11 @@ func listen(ctx context.Context, cfg *config.Config, site func(dir string) http.
 		for _, a := range cfg.Apps {
 			app := site(a.Dir)
 			s := mk(a.Addr, http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-				// Приложения входят токеном. Cookie у браузера одна на все порты компьютера: чужой вход из неё не берём.
 				r.Header.Del("Cookie")
 				app.ServeHTTP(w, r)
 			}))
 			start(s, s.ListenAndServe)
 			if port, ok := strings.CutPrefix(a.Addr, "localhost:"); ok {
-				// Windows сначала стучится на ::1 и ждёт отказа. IPv6 бывает выключен, это не ошибка.
 				if l, err := net.Listen("tcp6", "[::1]:"+port); err == nil {
 					start(s, func() error { return s.Serve(l) })
 				}
