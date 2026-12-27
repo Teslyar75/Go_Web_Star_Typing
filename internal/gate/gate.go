@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/mylingo"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/workers"
 )
 
@@ -26,6 +27,12 @@ type Quota interface {
 	Fits(ctx context.Context, pilot, size int64) (bool, error)
 }
 
+// Native — чистый Go API (strangler fig). Match=true → запрос не уходит в Python.
+type Native interface {
+	Match(r *http.Request) bool
+	ServeHTTP(http.ResponseWriter, *http.Request)
+}
+
 type Gate struct {
 	Pool     Pool
 	Quota    Quota
@@ -33,6 +40,9 @@ type Gate struct {
 	Public   bool
 	MaxBody  int64
 	NoLimits bool
+	Native   Native          // перенесённые эндпоинты; nil — всё в Python
+	NoPython bool            // без процессов Python: неперенесённое → 501
+	Module   http.Handler    // сборка MyLingoStar под /mobile-module/
 	Problems func() []string // что не так с сервером: база, копии, диск
 
 	site   *site
@@ -163,6 +173,10 @@ func (g *Gate) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	if g.Module != nil && mylingo.Owns(p) {
+		g.Module.ServeHTTP(w, r)
+		return
+	}
 	if !under(p, "/api", "/openapi.json", "/docs", "/redoc") {
 		g.site.ServeHTTP(w, r)
 		return
@@ -218,9 +232,19 @@ func (g *Gate) api(w http.ResponseWriter, r *http.Request) {
 		}
 		defer leave()
 	}
+	if g.Native != nil && g.Native.Match(r) {
+		out := newPacker(w, r)
+		g.Native.ServeHTTP(out, r)
+		out.Close()
+		return
+	}
 	n := key.Sum64()
 	if first(r) {
 		n = 0
+	}
+	if g.NoPython || g.Pool == nil {
+		fail(w, http.StatusNotImplemented, `{"code":"not_migrated","message":"endpoint still needs Python backend"}`)
+		return
 	}
 	worker := g.Pool.Pick(n)
 	if worker == nil {
@@ -258,8 +282,10 @@ func (g *Gate) health(w http.ResponseWriter) {
 	g.checkMu.Lock()
 	if time.Since(g.checked) > 10*time.Second { // чаще незачем: адрес открыт всем
 		bad := g.Problems()
-		if up, all := g.Pool.Alive(); up < all {
-			bad = append(bad, "работают не все процессы")
+		if g.Pool != nil && !g.NoPython {
+			if up, all := g.Pool.Alive(); up < all {
+				bad = append(bad, "работают не все процессы")
+			}
 		}
 		if g.sick = len(bad) > 0; g.sick {
 			slog.Warn("проверка здоровья", "problems", bad)

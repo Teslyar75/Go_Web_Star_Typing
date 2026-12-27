@@ -1,23 +1,25 @@
-# Star Typing — сервер
+# Star Typing — сервер (Go-ядро)
 
-Программа на Go, которая выводит [сайт Star Typing](https://github.com/Teslyar75/Wed_Star_Typing_Version) в интернет.
-Она принимает всех посетителей, а сами уроки считает прежний код на Python — он работает за ней без изменений.
+Программа на Go для [сайта Star Typing](https://github.com/Teslyar75/Wed_Star_Typing_Version): HTTPS, раздача фронта,
+лимиты, бэкапы. **Stage 1–3** (пилоты, печать, тексты, журнал, миссии, портал, иностранные языки и MyLingoStar) работают на чистом Go. Остальные отсеки пока могут
+проксироваться в Python FastAPI (strangler fig) или отдавать понятный 501 в режиме без Python.
 
-Что она делает: HTTPS с автоматическим сертификатом, раздача сайта, несколько процессов Python с перезапуском
-после сбоя, ограничения частоты запросов и места на ученика, ежедневная проверенная копия базы.
+Связанные Go-оболочки (пока заготовки): [веб](https://github.com/Teslyar75/Web_Star_Typing_GO_Version),
+[десктоп](https://github.com/Teslyar75/Star_Typing_GO_Version),
+[MyLingoStar](https://github.com/Teslyar75/GO_New_MyLingoStar-). Дорожная карта — [docs/ROADMAP_GO_FULL.md](docs/ROADMAP_GO_FULL.md).
 
 ## На своём компьютере (Windows)
 
 1. Положите `startyping.exe` и файлы из `deploy/windows` в одну папку;
    `launch.example.json` переименуйте в `launch.json` и впишите свои приложения.
-2. Скопируйте `startyping.env.example` в `startyping.env`, укажите в нём `WEB_DIR` и `STAMINA_DIR`.
-3. Соберите сайт: `npm ci` и `npm run build` в папке `frontend`.
+2. Скопируйте `startyping.env.example` в `startyping.env`, укажите в нём `WEB_DIR` и `STAMINA_DIR`
+   (для гибрида с Python) или `PURE_GO=1` для ядра без Python.
+3. Соберите сайт: `npm ci` и `npm run build` в папке `frontend` клона веб-версии.
 4. Запустите `start.cmd` — сайт откроется по адресу http://127.0.0.1:8090.
+   Либо только ядро: `startyping desktop`.
 
 Ярлыки делаются из `launch.ps1`: `-App имя` открывает приложение из `launch.json`, `-Menu` показывает окно
-с выбором сервера (новый или прежний) и кнопками приложений, а ещё загрузку процессора и память сервера, приложений и компьютера
-(кнопка «Резюме» сохраняет итоги в папку `reports`); `-Stop` останавливает новый. Выбор общий для всех ярлыков.
-`mark` в `launch.json` — часть пути, по которой окно узнаёт процесс приложения на прежнем сервере.
+с выбором сервера и кнопками приложений; `-Stop` останавливает новый.
 
 База здесь своя, в папке `data`; строка `DATABASE` в настройках подключает уже существующую. Чтобы начать с копии, остановите сервер и выполните
 `startyping restore путь\star_typing_web.db` — исходный файл не меняется.
@@ -48,11 +50,12 @@ sudo DOMAIN=star.example.com bash install.sh
 
 | Команда | Что делает |
 |---|---|
-| `startyping` | запускает сервер |
-| `startyping check` | проверяет настройки |
-| `startyping backup` | делает копию базы, сервер можно не останавливать |
-| `startyping verify файл.db` | проверяет файл базы |
-| `startyping restore файл` | ставит базу из копии; прежняя остаётся рядом, сервер должен быть остановлен |
+| `startyping` / `serve` | веб-сервер (гибрид Go+Python или `PURE_GO=1`) |
+| `startyping desktop` | офлайн: Pure Go + открытие UI |
+| `startyping check` | проверить настройки |
+| `startyping backup` | копия базы |
+| `startyping verify файл.db` | проверить файл базы |
+| `startyping restore файл` | восстановить базу из копии |
 
 ## Проверка
 
@@ -60,7 +63,7 @@ sudo DOMAIN=star.example.com bash install.sh
 go test ./...
 ```
 
-Нагрузка и «ученик не видит чужого» проверяются на живом сервере с **пробной** базой и `NO_LIMITS=1`:
+Нагрузка и «ученик не видит чужого» на живом сервере с **пробной** базой и `NO_LIMITS=1`:
 
 ```bash
 go run ./cmd/loadtest -users 600
@@ -70,4 +73,5 @@ go run ./cmd/loadtest -users 600
 go run ./cmd/isolation
 ```
 
-Устройство — в [ARCHITECTURE.md](ARCHITECTURE.md), причины решений и замеры — в [DECISIONS.md](DECISIONS.md).
+Устройство — [ARCHITECTURE.md](ARCHITECTURE.md), решения — [DECISIONS.md](DECISIONS.md),
+план переноса — [docs/ROADMAP_GO_FULL.md](docs/ROADMAP_GO_FULL.md).
