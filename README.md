@@ -1,8 +1,7 @@
 # Star Typing — сервер (Go-ядро)
 
 Программа на Go для [сайта Star Typing](https://github.com/Teslyar75/Wed_Star_Typing_Version): HTTPS, раздача фронта,
-лимиты, бэкапы. **Stage 1–6** (пилоты, печать, тексты, журнал, миссии, портал, языки, скорочтение/читалка, радио, терминал, лаборатория и терраформер) работают на чистом Go. Остальные отсеки пока могут
-проксироваться в Python FastAPI (strangler fig) или отдавать понятный 501 в режиме без Python.
+лимиты, бэкапы. **Stage 1–9** работают на чистом Go: пилоты, печать, тексты, языки, документы и слайды, Орион и Эфир, каталог книг, импорт, озвучка TTS, аккаунты v1 и кабинет учителя. В режиме `PURE_GO=1` и `startyping desktop` веб-эталон и MyLingoStar обслуживаются без Python. Неизвестный `/api` по-прежнему может уйти в Python (strangler fig) или вернуть 501.
 
 Связанные Go-оболочки (пока заготовки): [веб](https://github.com/Teslyar75/Web_Star_Typing_GO_Version),
 [десктоп](https://github.com/Teslyar75/Star_Typing_GO_Version),

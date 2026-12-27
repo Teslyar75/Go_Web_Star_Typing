@@ -13,7 +13,7 @@
 | [Wed_Star_Typing_Version](https://github.com/Teslyar75/Wed_Star_Typing_Version) | Текущий Python/React эталон контрактов API. |
 | [My_Stamina](https://github.com/Teslyar75/My_Stamina) | Десктопный Python-эталон (PIN, словари, языки). |
 
-Пока три Go-продукта пустые — **источник правды по ядру Stage 1–6 — этот репозиторий**. Позже пакеты ядра выносятся без ломки контрактов.
+Пока три Go-продукта пустые — **источник правды по ядру Stage 1–9 — этот репозиторий**. Позже пакеты ядра выносятся без ломки контрактов.
 
 ```
                     ┌─────────────────────────────┐
@@ -78,7 +78,6 @@
 Ограничения Stage 3:
 
 - `POST /api/english/asr` оценивает варианты распознавания, присланные клиентом в поле `alternatives`. Серверного распознавания звука нет, поэтому `GET /api/english/asr/status` отвечает `ok: false`.
-- Группы учителя пока не перенесены, и назначить задание ученику группы можно только при наличии этих таблиц в базе.
 - Ошибки валидации 422 возвращают строку в поле `detail`.
 
 ## Stage 4 — скорочтение и читалка ✅
@@ -115,6 +114,46 @@
 
 Полный список маршрутов Stage 4–6 проверяет тест `TestStage46Coverage`.
 
+## Stage 7 — документы и слайды ✅
+
+| Область | Маршруты |
+|---|---|
+| Документы пилота | `GET/POST /api/docs`, шаблоны, импорт, CRUD, корзина, версии, экспорт txt/md/html/docx/stdoc |
+| Свои фото | `GET/POST /api/slides`, порядок, правка, удаление, JPEG `image`/`thumb` |
+| Слайдшоу | `GET /api/slideshow/providers`, `/images`, `POST /unsplash/track` |
+| Цитата дня | `GET /api/quotes/daily`, `GET /api/quotes/translate` (уже были на Stage 3) |
+
+Документы и слайды изолированы по `pilot_id`. Экспорт и импорт документов сделаны на чистом Go без CGO. Квота уже считает `pilot_docs`, `pilot_doc_versions` и `pilot_slides`.
+
+## Stage 8 — Орион и Эфир ✅
+
+| Область | Маршруты |
+|---|---|
+| Эфир экипажа | `GET/POST /api/comm`, `GET /unread`, `POST /read` |
+| Борткомпьютер Орион | все `/api/orion/*`: конфиг, режим, чат, история, задачи, предложения, агенты, админка, health |
+
+Эфир — общая лента инстанса; гости получают 401. История Ориона изолирована по `pilot_id`. Ключи BYO приходят в заголовках и на сервере не хранятся. OpenCode ходит на `ORION_OPENCODE_URL` с таймаутом. Серверного Vosk нет, поэтому `/api/orion/asr` отвечает 503, а статус — `ok: false`.
+
+## Stage 9 — каталог, импорт, TTS, аккаунты, учитель ✅
+
+| Область | Маршруты |
+|---|---|
+| Каталог книг | `/api/catalog/gutenberg/*`, `/api/catalog/bilinguis/*` |
+| Импорт пилота | `/api/import/preview\|commit\|from-desktop\|push\|export` |
+| Озвучка | `GET /api/tts/voices`, `GET /api/tts` с дисковым кэшем mp3 |
+| Обновления и гид | `/api/updates/*`, `/api/guide/*`, `/api/meta` |
+| Аккаунты v1 | `/api/v1/auth/*`, `/api/v1/me/summary`, `/api/v1/leaderboard`, `/api/v1/github*` |
+| Кабинет учителя | все `/api/teacher/*`, группы, коды, домашние задания, отчёты, дайджест |
+| Перенос и портал | `/api/migrate/*`, `GET /api/portal`, `/creds`, `/sync`, `/result` |
+
+`GET /api/tts` синтезирует речь клиентом Edge TTS на чистом Go и кладёт mp3 в `TTS_CACHE_DIR` или `data/tts`. Если сети нет, сервер отвечает 503, и клиент переходит на Web Speech. Каталог проверяет URL на SSRF. После Stage 9 `api.Handles` закрывает все маршруты эталона `Wed_Star_Typing_Version` и маршруты MyLingoStar, включая TTS, каталог и кабинет учителя. Проверки: `TestStage79Coverage`, `TestWedAPICoverage`, `TestMyLingoRoutes`.
+
+Ограничения Stage 7–9:
+
+- Распознавание речи Ориона, как и английский ASR, не поднимает Vosk/CGO.
+- Применение обновлений зависит от локального моста `WEB_UPDATE_URL`; без него статус честно сообщает `bridge_down`.
+- Импорт `.stpilot` переносит профиль, XP, PIN и тексты полки; полный разбор всех JSON-прогрессов десктопа можно наращивать без смены контракта.
+
 ## Как запускать
 
 ### Веб (с Python, как раньше + ядро Go)
@@ -126,7 +165,7 @@ go run ./cmd/startyping serve
 
 Перенесённые адреса обслуживает Go; остальные — процессы Python.
 
-### Веб / локально без Python (Stage 1–6)
+### Веб / локально без Python (Stage 1–9)
 
 ```bash
 PURE_GO=1 go run ./cmd/startyping serve
@@ -171,9 +210,9 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o dist/startyping.exe ./cmd/st
 | **4** ✅ | Скорочтение / читалка | `/api/speedread`, `/api/reader` | выполнено |
 | **5** ✅ | Радио | `/api/radio` | выполнено; long в gate |
 | **6** ✅ | Отдых / IT / Терраформер | `/api/lounge/terminal`, `/api/lab`, `/api/terraformer` | выполнено |
-| **7** | Документы и слайды | `/api/docs`, `/api/slides` | квота уже считает эти таблицы |
-| **8** | Орион / Эфир (comm) | `/api/orion`, `/api/comm` | |
-| **9** | Каталог, импорт, TTS, аккаунты v1, учитель | `/api/catalog`, `/api/import`, `/api/tts`, `/api/v1`, `/api/teacher` | |
+| **7** ✅ | Документы и слайды | `/api/docs`, `/api/slides`, `/api/slideshow`, `/api/quotes` | выполнено; изоляция по пилоту |
+| **8** ✅ | Орион / Эфир (comm) | `/api/orion`, `/api/comm` | выполнено; long в gate |
+| **9** ✅ | Каталог, импорт, TTS, аккаунты v1, учитель | `/api/catalog`, `/api/import`, `/api/tts`, `/api/v1`, `/api/teacher` | выполнено; дыр в эталоне нет |
 | **10** | Вынос оболочек | репозитории Web / Desktop / MyLingo | ядро → общий Go-модуль или git subtree |
 
 ## Мобильный модуль MyLingoStar
@@ -189,13 +228,13 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o dist/startyping.exe ./cmd/st
 - список учебных маршрутов клиента `mylingo.Routes`; тест проверяет, что все они обслуживаются Go;
 - логику «Пути» обучения и языковых тренажёров (диктант, род, звуки, значения, повторение вслух).
 
-Учебная часть модуля работает на чистом Go. Вспомогательные функции клиента — озвучка `/api/tts`, каталог `/api/catalog/gutenberg` и кабинет учителя `/api/teacher` — относятся к Stage 9.
+Учебная часть модуля, озвучка `/api/tts`, каталог `/api/catalog/gutenberg` и кабинет учителя `/api/teacher` работают на чистом Go.
 
 ## Режим Pure Go vs гибрид
 
 | | `PURE_GO=0` (по умолчанию) | `PURE_GO=1` / `startyping desktop` |
 |---|---|---|
-| Stage 1–6 API | Go | Go |
-| Остальной `/api` | Python workers | HTTP 501 `not_migrated` |
+| Stage 1–9 API | Go | Go |
+| Неизвестный `/api` | Python workers | HTTP 501 `not_migrated` |
 | Статика | `WEB_DIR/frontend/dist` | dist или встроенная заглушка |
 | БД | та же `star_typing.db` | та же |

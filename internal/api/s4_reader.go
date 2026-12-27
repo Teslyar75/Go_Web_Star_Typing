@@ -226,10 +226,10 @@ func s4FillMissing(c *ctx, textID int64, src, dst string, limit int) (int, error
 }
 
 type s4TrTask struct {
-	api            *API
-	textID         int64
-	src, dst       string
-	limit          int
+	api      *API
+	textID   int64
+	src, dst string
+	limit    int
 }
 
 var (

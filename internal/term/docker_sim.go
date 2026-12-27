@@ -13,13 +13,13 @@ import (
 
 // DockerSim — чистый симулятор Docker CLI без CGO.
 type DockerSim struct {
-	Images         map[string]*Image      // key: name:tag
-	Containers     map[string]*Container  // key: container id
-	Networks       map[string]*Network    `json:"networks"`
-	Volumes        map[string]*Volume     `json:"volumes"`
-	usedHostPorts  map[int]struct{}       `json:"-"`
-	diskUsage      int                    `json:"disk_usage"`
-	layerCache     map[string]ImageLayer  `json:"-"`
+	Images        map[string]*Image     // key: name:tag
+	Containers    map[string]*Container // key: container id
+	Networks      map[string]*Network   `json:"networks"`
+	Volumes       map[string]*Volume    `json:"volumes"`
+	usedHostPorts map[int]struct{}
+	diskUsage     int
+	layerCache    map[string]ImageLayer
 }
 
 var shipImages = map[string]string{
@@ -420,7 +420,7 @@ func (d *DockerSim) cmdLogs(args []string) (string, int, error) {
 	}
 	c := d.findContainer(args[0])
 	if c == nil {
-		return "", 1, dockerErr("No such container: "+args[0])
+		return "", 1, dockerErr("No such container: " + args[0])
 	}
 	return strings.Join(c.Logs, "\n") + "\n", 0, nil
 }
@@ -432,7 +432,7 @@ func (d *DockerSim) cmdStop(args []string) (string, int, error) {
 	for _, id := range args {
 		c := d.findContainer(id)
 		if c == nil {
-			return "", 1, dockerErr("No such container: "+id)
+			return "", 1, dockerErr("No such container: " + id)
 		}
 		if c.Status == "running" {
 			c.Status = "stopped"
@@ -466,7 +466,7 @@ func (d *DockerSim) cmdRm(args []string) (string, int, error) {
 	for _, id := range targets {
 		c := d.findContainer(id)
 		if c == nil {
-			return "", 1, dockerErr("No such container: "+id)
+			return "", 1, dockerErr("No such container: " + id)
 		}
 		if c.Status == "running" && !force {
 			return "", 1, dockerErr(fmt.Sprintf("You cannot remove a running container %s. Stop the container before removing or use -f", c.ID))
@@ -549,7 +549,7 @@ func (d *DockerSim) cmdPort(args []string) (string, int, error) {
 	}
 	c := d.findContainer(args[0])
 	if c == nil {
-		return "", 1, dockerErr("No such container: "+args[0])
+		return "", 1, dockerErr("No such container: " + args[0])
 	}
 	if len(c.Ports) == 0 {
 		return "", 0, nil
@@ -921,7 +921,7 @@ func FromMap(data map[string]any) *DockerSim {
 			d.Networks[k] = &Network{
 				Name: mapStr(m, "name"), Driver: mapStr(m, "driver"),
 				Containers: mapStrSlice(m, "containers"),
-				Subnet: mapStr(m, "subnet"), Gateway: mapStr(m, "gateway"),
+				Subnet:     mapStr(m, "subnet"), Gateway: mapStr(m, "gateway"),
 			}
 		}
 	}

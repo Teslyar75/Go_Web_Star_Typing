@@ -149,6 +149,20 @@ var Routes = []Route{
 	{"GET", "/api/texts/1/content"}, {"POST", "/api/texts/upload"},
 	{"POST", "/api/localize"}, {"GET", "/api/courses/partners"},
 	{"GET", "/api/quotes/daily"}, {"GET", "/api/quotes/translate"},
+	{"GET", "/api/tts/voices"}, {"GET", "/api/tts"},
+	{"GET", "/api/catalog/gutenberg/search"}, {"GET", "/api/catalog/gutenberg/popular"},
+	{"GET", "/api/catalog/gutenberg/cefr"}, {"POST", "/api/catalog/gutenberg/import"},
+	{"GET", "/api/catalog/gutenberg/bilingual"}, {"POST", "/api/catalog/gutenberg/bilingual/import"},
+	{"GET", "/api/teacher/groups"}, {"POST", "/api/teacher/groups"},
+	{"PATCH", "/api/teacher/groups/1"}, {"DELETE", "/api/teacher/groups/1"},
+	{"GET", "/api/teacher/students"}, {"GET", "/api/teacher/groups/1/students"},
+	{"POST", "/api/teacher/groups/1/members"}, {"DELETE", "/api/teacher/groups/1/members/2"},
+	{"GET", "/api/teacher/groups/1/table"}, {"POST", "/api/teacher/groups/1/code"},
+	{"GET", "/api/teacher/batches/x/report"}, {"GET", "/api/teacher/tasks/1"},
+	{"POST", "/api/teacher/tasks/1/review"}, {"POST", "/api/teacher/groups/1/assign"},
+	{"GET", "/api/teacher/mine"}, {"POST", "/api/teacher/join"},
+	{"POST", "/api/teacher/groups/1/leave"}, {"GET", "/api/teacher/tasks"},
+	{"GET", "/api/teacher/overview"}, {"GET", "/api/teacher/coverage"},
 }
 
 // Missing — маршруты модуля, которые сервер ещё не обслуживает сам.

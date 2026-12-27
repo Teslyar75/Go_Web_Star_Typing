@@ -1,0 +1,73 @@
+{
+  "id": "scriptorium",
+  "name": {
+    "ru": "Скрипторий",
+    "uk": "Скрипторій",
+    "en": "Scriptorium",
+    "de": "Skriptorium"
+  },
+  "colors": {
+    "bg": "#d8c49c",
+    "bg2": "#e2d0a8",
+    "panel": "#efe0bd",
+    "panel_hi": "#f5ebd0",
+    "line": "#7a5230",
+    "line_hi": "#9a6a40",
+    "cyan": "#7a5230",
+    "cyan_dim": "#5a3a20",
+    "cyan_deep": "#3a2410",
+    "accent": "#9c1f1f",
+    "accent_dim": "#5a1010",
+    "error": "#8b1a1a",
+    "error_dim": "#4a1010",
+    "ok": "#3f6b2a",
+    "ok_dim": "#204018",
+    "purple": "#6b4050",
+    "text": "#2b1a0e",
+    "muted": "#674d3d",
+    "faint": "#98896a"
+  },
+  "fonts": {
+    "ui": [
+      "Georgia",
+      "EB Garamond",
+      "Segoe UI"
+    ],
+    "title": [
+      "Georgia",
+      "Cormorant Garamond"
+    ],
+    "typing": [
+      "Georgia",
+      "Times New Roman"
+    ]
+  },
+  "frame": {
+    "style": "scroll",
+    "radius": 2,
+    "border": 2,
+    "corner_cuts": false
+  },
+  "background": {
+    "engine": "candles",
+    "params": {}
+  },
+  "assets": {
+    "images": "/skins/scriptorium",
+    "icon": "docs/skins/images/scriptorium/icon1.jpg"
+  },
+  "ranks": [
+    "Послушник",
+    "Переписчик",
+    "Книжник",
+    "Хранитель",
+    "Архивариус"
+  ],
+  "sounds": {
+    "click": "/sounds/skins/scriptorium/click.wav",
+    "error": "/sounds/skins/scriptorium/error.wav",
+    "finish": "/sounds/skins/scriptorium/finish.wav",
+    "ok": "/sounds/skins/scriptorium/finish.wav",
+    "start": "/sounds/skins/scriptorium/start.wav"
+  }
+}

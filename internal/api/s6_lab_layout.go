@@ -6,13 +6,13 @@ import (
 )
 
 const (
-	labMaxStars     = 1600
-	labMaxEdges     = 900
-	labZoomMin      = 0.45
-	labZoomMax      = 4.0
-	labZoomStep     = 1.12
-	labWorkZoom     = 1.55
-	labPitchMax     = 1.15
+	labMaxStars    = 1600
+	labMaxEdges    = 900
+	labZoomMin     = 0.45
+	labZoomMax     = 4.0
+	labZoomStep    = 1.12
+	labWorkZoom    = 1.55
+	labPitchMax    = 1.15
 	labDragClickPx = 5
 )
 
