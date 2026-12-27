@@ -10,6 +10,8 @@ import (
 	"io"
 	"net/http"
 	"net/http/httptest"
+	"os"
+	"path/filepath"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -182,4 +184,29 @@ func TestWritesOfOnePilotGoOneByOne(t *testing.T) {
 		other()
 	}
 	leave()
+}
+
+func TestSpeechModel(t *testing.T) {
+	dir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(dir, "m.tar.gz"), []byte{0x1f, 0x8b, 1}, 0o600); err != nil {
+		t.Fatal(err)
+	}
+	s := newSite(fstest.MapFS{"index.html": {Data: []byte("<app>")}})
+	get := func(p string) *httptest.ResponseRecorder {
+		w := httptest.NewRecorder()
+		s.ServeHTTP(w, httptest.NewRequest("GET", p, nil))
+		return w
+	}
+	if w := get("/models/m.tar.gz"); w.Code != 404 {
+		t.Fatalf("без папки моделей: %d", w.Code)
+	}
+	s.models = dir
+	if w := get("/models/m.tar.gz"); w.Code != 200 || w.Body.Len() != 3 || w.Header().Get("Content-Type") != "application/gzip" {
+		t.Fatalf("модель: %d %v", w.Code, w.Header())
+	}
+	for _, p := range []string{"/models/no.tar.gz", "/models/a/m.tar.gz"} {
+		if w := get(p); w.Code != 404 {
+			t.Errorf("%s: %d", p, w.Code)
+		}
+	}
 }

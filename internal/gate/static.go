@@ -7,6 +7,7 @@ import (
 	"io/fs"
 	"mime"
 	"net/http"
+	"os"
 	"path"
 	"strconv"
 	"strings"
@@ -34,6 +35,7 @@ func wantsGzip(r *http.Request) bool {
 type site struct {
 	files  fs.FS
 	server http.Handler
+	models string // папка с моделями речи: /models/<имя>.tar.gz
 	mu     sync.Mutex
 	packed map[string][]byte // имя → сжатое; собранный сайт на ходу не меняется
 }
@@ -63,6 +65,16 @@ func (s *site) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		name = path.Join(name, "index.html")
+	case strings.HasPrefix(name, "models/"):
+		// Страница сайта вместо модели выглядит для браузера как модель, и микрофон зависает.
+		if f := path.Base(name); s.models != "" && name == "models/"+f && strings.HasSuffix(f, ".tar.gz") && isFile(os.DirFS(s.models), f) {
+			w.Header().Set("Content-Type", "application/gzip")
+			w.Header().Set("Cache-Control", "public, max-age=86400")
+			http.ServeFileFS(w, r, os.DirFS(s.models), f)
+			return
+		}
+		http.NotFound(w, r)
+		return
 	case strings.HasPrefix(name, "assets/"):
 		http.NotFound(w, r) // старый файл после обновления: страница вместо скрипта только запутает
 		return
