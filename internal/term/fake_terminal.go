@@ -47,10 +47,10 @@ func NewFakeTerminal() *FakeTerminal {
 	return &FakeTerminal{
 		Cwd: fakeTerminalHome,
 		Meta: map[string][]string{
-			"/var/log/syslog":   {"-rw-r-----", "root:adm"},
-			"/var/log/auth.log": {"-rw-r-----", "root:adm"},
-			"/var/log/app.log":  {"-rw-r--r--", "orion:ship"},
-			"/etc/os-release":   {"-rw-r--r--", "root:root"},
+			"/var/log/syslog":     {"-rw-r-----", "root:adm"},
+			"/var/log/auth.log":   {"-rw-r-----", "root:adm"},
+			"/var/log/app.log":    {"-rw-r--r--", "orion:ship"},
+			"/etc/os-release":     {"-rw-r--r--", "root:root"},
 			"/home/orion/.bashrc": {"-rw-r--r--", "orion:ship"},
 		},
 		Archives:  map[string]string{},

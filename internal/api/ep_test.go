@@ -269,12 +269,10 @@ func TestEpPractice(t *testing.T) {
 	a.obj("DELETE", u, nil)
 	a.do(404, "GET", u, nil)
 
-	// Учитель назначает срез ученику.
-	epExec(t, db, `CREATE TABLE teacher_groups(id INTEGER PRIMARY KEY, teacher_id INTEGER, name TEXT)`)
-	epExec(t, db, `CREATE TABLE teacher_group_members(id INTEGER PRIMARY KEY, group_id INTEGER, pilot_id INTEGER)`)
+	// Учитель назначает срез ученику. Таблицы уже создаёт schema.sql.
 	epExec(t, db, `UPDATE pilots SET is_teacher=1 WHERE id=?`, a.id)
-	epExec(t, db, `INSERT INTO teacher_groups VALUES(1,?,'G')`, a.id)
-	epExec(t, db, `INSERT INTO teacher_group_members(group_id, pilot_id) VALUES(1,?)`, b.id)
+	epExec(t, db, `INSERT INTO teacher_groups(id, teacher_id, name, join_code, created_at) VALUES(1,?,'G','',CURRENT_TIMESTAMP)`, a.id)
+	epExec(t, db, `INSERT INTO teacher_group_members(group_id, pilot_id, share_activity) VALUES(1,?,0)`, b.id)
 	task = a.obj("POST", epBase+"/practice/tasks", J{"title": "Exam", "pilot_id": b.id, "kind": "check", "word_ids": []int{wid}})
 	u = fmt.Sprintf("%s/practice/tasks/%d", epBase, epN(task["id"]))
 	epEq(t, "open", b.obj("GET", epBase+"/practice/count", nil)["open"], 1)

@@ -23,12 +23,12 @@ const (
 )
 
 var (
-	labSkills     = []string{"en", "read", "type"}
-	labCPMSteps   = []int{100, 150, 200, 250, 300, 350, 400, 500}
-	labAccSteps   = []int{90, 95, 97, 98, 99}
-	labWPMSteps   = []int{150, 200, 250, 300, 400, 500, 600, 800}
-	labWordRE     = regexp.MustCompile(`[a-z]+(?:'[a-z]+)?`)
-	labCefrIdx    = sync.OnceValue(labBuildCefrIndex)
+	labSkills      = []string{"en", "read", "type"}
+	labCPMSteps    = []int{100, 150, 200, 250, 300, 350, 400, 500}
+	labAccSteps    = []int{90, 95, 97, 98, 99}
+	labWPMSteps    = []int{150, 200, 250, 300, 400, 500, 600, 800}
+	labWordRE      = regexp.MustCompile(`[a-z]+(?:'[a-z]+)?`)
+	labCefrIdx     = sync.OnceValue(labBuildCefrIndex)
 	labVerbByLemma func() map[string]*epVerb
 )
 

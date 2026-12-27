@@ -302,7 +302,7 @@ func labIterSnapshot(graph *labGraph, chunkSize int, now float64, cancel func() 
 		"snapshot": M{
 			"version": labSnapVersion, "kind": "lab_entity_snapshot",
 			"created_at": time.Unix(int64(now), 0).Format("2006-01-02T15:04:05"),
-			"entity": graph.entity(now), "counts": graph.counts(),
+			"entity":     graph.entity(now), "counts": graph.counts(),
 			"nodes": nodesOut, "edges": edges, "gaps": labGapsCopy(graph.Gaps), "demo": graph.Demo,
 		},
 	})
