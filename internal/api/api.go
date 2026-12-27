@@ -52,11 +52,6 @@ func Handles(method, p string) bool {
 	case under(p, "/api/library"):
 		return true
 	case under(p, "/api/texts"):
-		// Тяжёлые PDF/upload пока могут жить в Python; ядро — create/get/prepared/segments/prepare-text.
-		if method == http.MethodPost && (p == "/api/texts/pdf" || strings.HasPrefix(p, "/api/texts/pdf/") ||
-			p == "/api/texts/upload" || p == "/api/texts/extract" || p == "/api/texts/glue-fix" || p == "/api/texts/bilingual") {
-			return false
-		}
 		return true
 	case p == "/api/integration/desktop-ticket" && method == http.MethodPost:
 		return true

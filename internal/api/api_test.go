@@ -186,8 +186,11 @@ func TestHandlesMatcher(t *testing.T) {
 	if !api.Handles(http.MethodPost, "/api/pilots/login") {
 		t.Fatal("pilots")
 	}
-	if api.Handles(http.MethodPost, "/api/texts/upload") {
-		t.Fatal("upload should stay in Python for now")
+	for _, p := range []string{"/api/texts/upload", "/api/texts/extract", "/api/texts/bilingual", "/api/texts/glue-fix",
+		"/api/texts/pdf/preview", "/api/texts/pdf/import"} {
+		if !api.Handles(http.MethodPost, p) {
+			t.Fatal(p)
+		}
 	}
 	if api.Handles(http.MethodGet, "/api/radio") {
 		t.Fatal("radio not migrated")
