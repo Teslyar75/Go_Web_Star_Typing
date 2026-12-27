@@ -1950,5 +1950,12 @@
  "снизу": "unten",
  "справа": "rechts",
  "▶ ПРОКЛИКАТЬ": "▶ DURCHKLICKEN",
- "◀ К ТЕКСТУ": "◀ ZUM TEXT"
+ "◀ К ТЕКСТУ": "◀ ZUM TEXT",
+ "МОИ ДОКУМЕНТЫ": "MEINE DOKUMENTE",
+ "РЕДАКТОР": "EDITOR",
+ "Выберите документ или создайте новый": "Dokument wählen oder ein neues anlegen",
+ "КАРТА ЗНАНИЙ ПИЛОТА": "WISSENSKARTE DES PILOTEN",
+ "ЗАГРУЗКА ТЕРРАФОРМЕРА": "TERRAFORMER WIRD GELADEN",
+ "Лаборатория ждёт первых знаний": "Das Labor wartet auf dein erstes Wissen",
+ "Звёзды появятся сами: отметьте слово «знаю» или повторяйте карточки в «Английском», прочитайте текст в «Скорочтении», пройдите миссию на «Мостике».": "Sterne erscheinen von selbst: Markiere ein Wort als „bekannt“ oder wiederhole Karten in „Englisch“, lies einen Text in „Schnelllesen“, schließe eine Mission auf der „Brücke“ ab."
 }

@@ -1964,5 +1964,12 @@
  "снизу": "bottom",
  "справа": "right",
  "▶ ПРОКЛИКАТЬ": "▶ TRY IT",
- "◀ К ТЕКСТУ": "◀ TO TEXT"
+ "◀ К ТЕКСТУ": "◀ TO TEXT",
+ "МОИ ДОКУМЕНТЫ": "MY DOCUMENTS",
+ "РЕДАКТОР": "EDITOR",
+ "Выберите документ или создайте новый": "Pick a document or create a new one",
+ "КАРТА ЗНАНИЙ ПИЛОТА": "PILOT'S KNOWLEDGE MAP",
+ "ЗАГРУЗКА ТЕРРАФОРМЕРА": "TERRAFORMER LOADING",
+ "Лаборатория ждёт первых знаний": "The laboratory is waiting for your first knowledge",
+ "Звёзды появятся сами: отметьте слово «знаю» или повторяйте карточки в «Английском», прочитайте текст в «Скорочтении», пройдите миссию на «Мостике».": "Stars will appear by themselves: mark a word as “known” or review cards in “English”, read a text in “Speed reading”, complete a mission on the “Bridge”."
 }

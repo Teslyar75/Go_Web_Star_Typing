@@ -452,5 +452,13 @@
  "снизу": "in basso",
  "справа": "a destra",
  "▶ ПРОКЛИКАТЬ": "▶ PROVA",
- "◀ К ТЕКСТУ": "◀ AL TESTO"
+ "◀ К ТЕКСТУ": "◀ AL TESTO",
+"МОИ ДОКУМЕНТЫ": "I MIEI DOCUMENTI",
+"РЕДАКТОР": "EDITORE",
+"Выберите документ или создайте новый": "Seleziona un documento o creane uno nuovo",
+"КАРТА ЗНАНИЙ ПИЛОТА": "MAPPA DELLA CONOSCENZA PILOTA",
+"ЗАГРУЗКА ТЕРРАФОРМЕРА": "CARICAMENTO DEL TERRAFORMATORE",
+"Лаборатория ждёт первых знаний": "Il laboratorio attende le prime conoscenze",
+"Звёзды появятся сами: отметьте слово «знаю» или повторяйте карточки в «Английском», прочитайте текст в «Скорочтении», пройдите миссию на «Мостике».": "Le stelle appariranno da sole: segna la parola “Lo so” o ripeti le carte in “inglese”, leggi il testo in “Lettura veloce”, completa la missione sul “Ponte”.",
+"ИНОСТРАННЫЕ ЯЗЫКИ": "LINGUE STRANIERE"
 }
