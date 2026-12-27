@@ -12,6 +12,7 @@
 
 | Папка | За что отвечает |
 |---|---|
+| `pkg/startyping`, `pkg/desktop`, `pkg/mylingo` | публичные фасады ядра для веб-, десктоп- и MyLingoStar-оболочек |
 | `cmd/startyping` | `serve` / `desktop`, HTTPS, замок папки данных |
 | `internal/config` | `startyping.env`; `PURE_GO`, `DESKTOP_DATA_DIR` |
 | `internal/api` | API Stage 1–9 на чистом Go (пилоты, языки, документы, Орион, Эфир, каталог, TTS, аккаунты, учитель) |
