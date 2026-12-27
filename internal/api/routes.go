@@ -13,6 +13,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/mylingo"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/store"
 )
 
@@ -110,7 +111,7 @@ func (a *API) serveRoute(w http.ResponseWriter, r *http.Request, rt *route, para
 	if out == handled {
 		return
 	}
-	writeJSON(w, http.StatusOK, out)
+	writeJSON(w, http.StatusOK, c.localizeOut(out))
 }
 
 type handledT struct{}
@@ -306,18 +307,7 @@ func (c *ctx) count(q string, args ...any) (int, error) {
 
 func (c *ctx) client() string { return clientOf(c.r) }
 
-func clientOf(r *http.Request) string {
-	if strings.HasPrefix(r.UserAgent(), "StarTyping-") {
-		return "desktop"
-	}
-	if strings.Contains(r.Referer(), "/mobile-module/") {
-		return "mobile"
-	}
-	if r.Header.Get("Authorization") != "" && !strings.Contains(r.Header.Get("Cookie"), "st_token=") {
-		return "mobile"
-	}
-	return "web"
-}
+func clientOf(r *http.Request) string { return mylingo.ClientOf(r) }
 
 func (c *ctx) uiLang() string {
 	v := c.r.Header.Get("X-UI-Lang")

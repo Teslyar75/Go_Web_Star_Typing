@@ -34,6 +34,7 @@ type Config struct {
 	NoLimits   bool   // только для нагрузочного теста; с DOMAIN не включается
 	PureGo     bool   // без Python: Stage 1 на чистом Go, остальное — 501
 	DesktopDir string // DESKTOP_DATA_DIR: профили My_Stamina для login-desktop
+	MobileDir  string // MOBILE_MODULE_DIR: веб-сборка MyLingoStar для /mobile-module/
 	Secret     []byte
 	Extra      map[string]string // остальное уходит в Python как есть: SMTP_HOST, GOOGLE_CLIENT_ID…
 }
@@ -151,6 +152,12 @@ func Load(path string) (*Config, error) {
 			d = filepath.Join(base, d)
 		}
 		c.DesktopDir = filepath.Clean(d)
+	}
+	if d := get("MOBILE_MODULE_DIR", ""); d != "" {
+		if !filepath.IsAbs(d) {
+			d = filepath.Join(base, d)
+		}
+		c.MobileDir = filepath.Clean(d)
 	}
 	for _, x := range split(get("APPS", ""), ";") {
 		addr, path, ok := strings.Cut(x, "=")

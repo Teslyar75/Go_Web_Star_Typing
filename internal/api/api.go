@@ -1,10 +1,11 @@
-// Package api — чистый Go API Stage 1 (пилоты, сессии, тексты, библиотека).
+// Package api — чистый Go API Star Typing.
 // Неперенесённые адреса остаются у gate и уходят в Python или отвечают 501.
 package api
 
 import (
 	"encoding/json"
 	"net/http"
+	"os"
 	"path"
 	"strings"
 	"sync"
@@ -16,11 +17,12 @@ import (
 
 // API — обработчик перенесённых эндпоинтов.
 type API struct {
-	DB       *store.DB
-	Secret   []byte
-	Public   bool   // DOMAIN задан — интернет
-	Desktop  string // DESKTOP_DATA_DIR для login-desktop / ticket; пусто — 503
-	MaxChars int
+	DB        *store.DB
+	Secret    []byte
+	Public    bool   // DOMAIN задан — интернет
+	Desktop   string // DESKTOP_DATA_DIR для login-desktop / ticket; пусто — 503
+	MaxChars  int
+	DevPilots string // DEV_PILOTS: пилоты с открытыми уровнями
 
 	pinMu   sync.Mutex
 	pinFail map[string]pinState
@@ -33,7 +35,7 @@ type pinState struct {
 
 func New(db *store.DB, secret []byte, public bool) *API {
 	return &API{
-		DB: db, Secret: secret, Public: public, MaxChars: 500_000,
+		DB: db, Secret: secret, Public: public, MaxChars: 500_000, DevPilots: os.Getenv("DEV_PILOTS"),
 		pinFail: map[string]pinState{},
 	}
 }

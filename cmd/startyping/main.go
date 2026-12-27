@@ -1,5 +1,5 @@
 // startyping — сервер Star Typing: HTTPS, пределы и копии на Go;
-// Stage 1 API — чистый Go; остальное пока может идти в Python (strangler fig).
+// перенесённое API — чистый Go; остальное пока может идти в Python (strangler fig).
 package main
 
 import (
@@ -27,6 +27,7 @@ import (
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/config"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/desktop"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/gate"
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/mylingo"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/quota"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/store"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/workers"
@@ -148,7 +149,7 @@ func serve(ctx context.Context, cfg *config.Config, keeper *backup.Keeper, openU
 			return err
 		}
 	} else if _, err := os.Stat(filepath.Join(cfg.Dist(), "index.html")); err != nil {
-		slog.Info("frontend/dist нет — раздаю встроенную заглушку Stage 1")
+		slog.Info("frontend/dist нет — раздаю встроенную заглушку")
 	}
 	l, err := lock(cfg.DataDir)
 	if err != nil {
@@ -187,6 +188,13 @@ func serve(ctx context.Context, cfg *config.Config, keeper *backup.Keeper, openU
 
 	native := api.New(core, cfg.Secret, cfg.Public())
 	native.Desktop = cfg.DesktopDir
+	if native.DevPilots == "" {
+		native.DevPilots = cfg.Extra["DEV_PILOTS"]
+	}
+	var module http.Handler
+	if files := mylingo.Locate(cfg.MobileDir, cfg.WebDir); files != nil {
+		module = mylingo.Handler(files)
+	}
 
 	problems := func() (bad []string) {
 		c, done := context.WithTimeout(ctx, 5*time.Second)
@@ -215,6 +223,9 @@ func serve(ctx context.Context, cfg *config.Config, keeper *backup.Keeper, openU
 			Quota: meter, Secret: cfg.Secret, Public: cfg.Public(),
 			MaxBody: cfg.BodyMB << 20, NoLimits: cfg.NoLimits, Native: native,
 			NoPython: cfg.PureGo, Problems: problems,
+		}
+		if dir == cfg.Dist() {
+			g.Module = module
 		}
 		if pool != nil {
 			g.Pool = pool // не кладём typed-nil в интерфейс

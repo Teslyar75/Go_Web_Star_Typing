@@ -3,7 +3,6 @@ package api
 import (
 	"encoding/json"
 	"math"
-	"os"
 	"strings"
 	"sync"
 	"time"
@@ -289,7 +288,7 @@ func (c *ctx) isDev() bool {
 	if p == nil {
 		return false
 	}
-	for _, n := range strings.Split(os.Getenv("DEV_PILOTS"), ",") {
+	for _, n := range strings.Split(c.a.DevPilots, ",") {
 		n = strings.ToLower(strings.TrimSpace(n))
 		if n == "" {
 			continue

@@ -14,6 +14,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/mylingo"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/workers"
 )
 
@@ -41,6 +42,7 @@ type Gate struct {
 	NoLimits bool
 	Native   Native          // перенесённые эндпоинты; nil — всё в Python
 	NoPython bool            // без процессов Python: неперенесённое → 501
+	Module   http.Handler    // сборка MyLingoStar под /mobile-module/
 	Problems func() []string // что не так с сервером: база, копии, диск
 
 	site   *site
@@ -169,6 +171,10 @@ func (g *Gate) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if g.Public && hidden(p) {
 		http.NotFound(w, r)
+		return
+	}
+	if g.Module != nil && mylingo.Owns(p) {
+		g.Module.ServeHTTP(w, r)
 		return
 	}
 	if !under(p, "/api", "/openapi.json", "/docs", "/redoc") {
