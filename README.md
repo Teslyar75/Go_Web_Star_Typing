@@ -3,9 +3,10 @@
 Программа на Go для [сайта Star Typing](https://github.com/Teslyar75/Wed_Star_Typing_Version): HTTPS, раздача фронта,
 лимиты, бэкапы. **Stage 1–9** работают на чистом Go: пилоты, печать, тексты, языки, документы и слайды, Орион и Эфир, каталог книг, импорт, озвучка TTS, аккаунты v1 и кабинет учителя. В режиме `PURE_GO=1` и `startyping desktop` веб-эталон и MyLingoStar обслуживаются без Python. Неизвестный `/api` по-прежнему может уйти в Python (strangler fig) или вернуть 501.
 
-Связанные Go-оболочки (пока заготовки): [веб](https://github.com/Teslyar75/Web_Star_Typing_GO_Version),
+Связанные Go-оболочки: [веб](https://github.com/Teslyar75/Web_Star_Typing_GO_Version),
 [десктоп](https://github.com/Teslyar75/Star_Typing_GO_Version),
-[MyLingoStar](https://github.com/Teslyar75/GO_New_MyLingoStar-). Дорожная карта — [docs/ROADMAP_GO_FULL.md](docs/ROADMAP_GO_FULL.md).
+[MyLingoStar](https://github.com/Teslyar75/GO_New_MyLingoStar-). Они подключают ядро через публичные пакеты
+`pkg/startyping`, `pkg/desktop` и `pkg/mylingo`. Дорожная карта — [docs/ROADMAP_GO_FULL.md](docs/ROADMAP_GO_FULL.md).
 
 ## На своём компьютере (Windows)
 

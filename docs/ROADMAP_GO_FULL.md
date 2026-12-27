@@ -196,7 +196,7 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o dist/startyping.exe ./cmd/st
 
 1. **Один контракт API** — JSON как у Wed_Star_Typing_Version; клиенты (React, tkinter→webview, MyLingoStar) не ветвятся «под Go».
 2. **Одна схема SQLite** — только аддитивные миграции (`ALTER … ADD`, `CREATE IF NOT EXISTS`). Поле `texts.owner_id` не ломает старые базы.
-3. **Ядро в `internal/`** — `store` / `authjwt` / `textproc` / `content` / `mylingo` / `api` без привязки к HTTP-edge. Веб-edge (`gate`, `workers`, `backup`) остаётся здесь. Пакеты `internal/` доступны только внутри этого модуля, поэтому на Stage 10 ядро выносится в отдельный Go-модуль.
+3. **Ядро в `internal/`** — `store` / `authjwt` / `textproc` / `content` / `mylingo` / `api` без привязки к HTTP-edge. Веб-edge (`gate`, `workers`, `backup`) остаётся здесь. Пакеты `internal/` нельзя импортировать из других модулей, поэтому Stage 10a открывает то же ядро через публичные фасады `pkg/startyping`, `pkg/desktop` и `pkg/mylingo`.
 4. **MyLingoStar** — тот же `/api` и JWT (`st_token` / Bearer). В полном сервере подключается через `APPS=localhost:5173=apps/mylingo`; cookie на портах приложений отбрасываются (см. ARCHITECTURE.md). Go-модуль позже переедет в `GO_New_MyLingoStar-`, а в отсеке «Иностранные языки» останется встраивание той же сборки.
 5. **Strangler fig** — новый отсек сначала живёт в Python, потом адрес попадает в `api.Handles` и перестаёт проксироваться. Маршруты Stage 2+ регистрируются вызовом `on(method, pattern, handler)` в `internal/api` и автоматически учитываются в `api.Handles`.
 
@@ -213,7 +213,57 @@ GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -o dist/startyping.exe ./cmd/st
 | **7** ✅ | Документы и слайды | `/api/docs`, `/api/slides`, `/api/slideshow`, `/api/quotes` | выполнено; изоляция по пилоту |
 | **8** ✅ | Орион / Эфир (comm) | `/api/orion`, `/api/comm` | выполнено; long в gate |
 | **9** ✅ | Каталог, импорт, TTS, аккаунты v1, учитель | `/api/catalog`, `/api/import`, `/api/tts`, `/api/v1`, `/api/teacher` | выполнено; дыр в эталоне нет |
-| **10** | Вынос оболочек | репозитории Web / Desktop / MyLingo | ядро → общий Go-модуль или git subtree |
+| **10a** ✅ | Публичные пакеты `pkg/` | `pkg/startyping`, `pkg/desktop`, `pkg/mylingo` | оболочки импортируют ядро как обычный Go-модуль |
+| **10** | Вынос оболочек | репозитории Web / Desktop / MyLingo | продукты подключают `pkg/` этого модуля |
+
+## Stage 10a — публичные пакеты `pkg/` ✅
+
+Три продуктовых репозитория подключают этот модуль и импортируют фасады, без копирования `internal/` и без обхода правила `internal/`:
+
+```
+go get github.com/Teslyar75/Go_Web_Star_Typing@latest
+```
+
+| Пакет | Для кого | Точка входа |
+|---|---|---|
+| `github.com/Teslyar75/Go_Web_Star_Typing/pkg/startyping` | `Web_Star_Typing_GO_Version` | `Open`, `Handler`, `Close`, `ServeWeb` |
+| `github.com/Teslyar75/Go_Web_Star_Typing/pkg/desktop` | `Star_Typing_GO_Version` | `Start` (`127.0.0.1:0`), `URL`, `Shutdown`, `Run` |
+| `github.com/Teslyar75/Go_Web_Star_Typing/pkg/mylingo` | `GO_New_MyLingoStar-` | `Routes`, `ProtocolVersion`, `NewHandler`, `Serve` |
+
+`Options` берёт те же переменные окружения, что и `internal/config`: `DATABASE`, `DATA_DIR`, `WEB_DIR`, `MOBILE_MODULE_DIR`, `DESKTOP_DATA_DIR`, `TTS_CACHE_DIR`, `LISTEN`, `SECRET_KEY`. Фасады всегда работают в режиме чистого Go, открывают `star_typing.db`, применяют аддитивные миграции и раздают `/api`, статику и `/mobile-module/`. Команда `startyping serve` / `desktop` не меняется: HTTPS, Python workers, бэкапы и прокси остаются в `cmd/startyping`.
+
+Веб-оболочка:
+
+```go
+err := startyping.ServeWeb(ctx, startyping.Options{
+    Database: "data/star_typing.db",
+    DistDir:  "frontend/dist",
+    Listen:   "127.0.0.1:8090",
+})
+```
+
+Десктоп (нативное окно WebView2 / Wails само ходит на `URL()`):
+
+```go
+srv, err := desktop.Start(ctx, desktop.Options{
+    DataDir: dataDir,
+    Listen:  "127.0.0.1:0",
+})
+url := srv.URL()
+defer srv.Shutdown(ctx)
+```
+
+MyLingoStar:
+
+```go
+h, closeFn, err := mylingo.NewHandler(mylingo.Options{
+    Database:  "data/star_typing.db",
+    MobileDir: "mobile-module",
+})
+defer closeFn()
+```
+
+Проверки фасадов: `pkg/startyping`, `pkg/desktop`, `pkg/mylingo` (`go test ./pkg/...`).
 
 ## Мобильный модуль MyLingoStar
 
