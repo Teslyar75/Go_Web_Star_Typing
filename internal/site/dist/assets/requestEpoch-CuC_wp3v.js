@@ -1,0 +1,1 @@
+function n(){let r=0;return{next(){return r+=1,r},is(t){return t===r},invalidate(){r+=1}}}function e(r){return r instanceof DOMException&&r.name==="AbortError"?!0:r instanceof Error&&r.name==="AbortError"}export{n as c,e as i};

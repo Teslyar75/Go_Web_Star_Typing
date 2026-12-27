@@ -4,7 +4,6 @@ import (
 	"context"
 	"database/sql"
 	"errors"
-	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -12,10 +11,10 @@ import (
 	"time"
 
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/api"
-	"github.com/Teslyar75/Go_Web_Star_Typing/internal/desktop"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/gate"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/mylingo"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/quota"
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/site"
 	"github.com/Teslyar75/Go_Web_Star_Typing/internal/store"
 )
 
@@ -63,10 +62,7 @@ func Open(opts Options) (*App, error) {
 		native.DevPilots = opts.DevPilots
 	}
 
-	var module http.Handler
-	if files := mylingo.Locate(opts.MobileDir, opts.WebDir); files != nil {
-		module = mylingo.Handler(files)
-	}
+	module := mylingo.Handler(mylingo.Locate(opts.MobileDir, opts.WebDir))
 
 	meter := quota.New(core.SQL, opts.QuotaMB<<20)
 	g := gate.New(&gate.Gate{
@@ -79,7 +75,7 @@ func Open(opts Options) (*App, error) {
 		NoPython: true,
 		Module:   module,
 		Problems: dbProblems(core),
-	}, siteFS(opts.DistDir))
+	}, site.Files(opts.DistDir))
 
 	return &App{opts: opts, db: core, handler: g, secret: secret}, nil
 }
@@ -94,15 +90,6 @@ func dbProblems(core *store.DB) func() []string {
 		}
 		return bad
 	}
-}
-
-func siteFS(dist string) fs.FS {
-	if dist != "" {
-		if _, err := os.Stat(filepath.Join(dist, "index.html")); err == nil {
-			return os.DirFS(dist)
-		}
-	}
-	return desktop.Fallback()
 }
 
 // Handler returns the HTTP handler for API, static UI and /mobile-module/.

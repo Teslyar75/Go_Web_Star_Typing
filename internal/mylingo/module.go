@@ -9,6 +9,7 @@ package mylingo
 import (
 	"encoding/json"
 	"errors"
+	"github.com/Teslyar75/Go_Web_Star_Typing/internal/site"
 	"io/fs"
 	"net/http"
 	"os"
@@ -34,7 +35,7 @@ func Locate(explicit, webDir string) fs.FS {
 			return os.DirFS(d)
 		}
 	}
-	return nil
+	return site.Module()
 }
 
 // Owns — адрес относится к сборке модуля.
