@@ -24,7 +24,8 @@ func enASRStatus(c *ctx) (any, error) {
 	if !enASRLang(lang) {
 		return nil, herr(400, "unknown language")
 	}
-	return M{"ok": false, "reason": enASROff, "model": nil, "lang": lang}, nil
+	// client: enASR оценит варианты, которые распознал сам браузер.
+	return M{"ok": false, "reason": enASROff, "model": nil, "lang": lang, "client": true}, nil
 }
 
 // enASRInput принимает и multipart-форму, и JSON.

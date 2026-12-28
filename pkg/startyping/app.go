@@ -74,10 +74,22 @@ func Open(opts Options) (*App, error) {
 		Native:   native,
 		NoPython: true,
 		Module:   module,
+		Models:   modelsDir(opts),
 		Problems: dbProblems(core),
 	}, site.Files(opts.DistDir))
 
 	return &App{opts: opts, db: core, handler: g, secret: secret}, nil
+}
+
+// modelsDir — где лежит vosk-model-small-en-us.tar.gz: MODELS_DIR или папка models рядом с данными.
+func modelsDir(opts Options) string {
+	if d := os.Getenv("MODELS_DIR"); d != "" {
+		return d
+	}
+	if opts.DataDir == "" {
+		return ""
+	}
+	return filepath.Join(opts.DataDir, "models")
 }
 
 func dbProblems(core *store.DB) func() []string {

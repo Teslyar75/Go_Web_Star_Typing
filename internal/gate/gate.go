@@ -44,6 +44,7 @@ type Gate struct {
 	NoPython bool            // без процессов Python: неперенесённое → 501
 	Module   http.Handler    // сборка MyLingoStar под /mobile-module/
 	Problems func() []string // что не так с сервером: база, копии, диск
+	Models   string          // папка с моделями речи для микрофона
 
 	site   *site
 	people *buckets // запросы вошедшего пилота
@@ -59,6 +60,7 @@ type Gate struct {
 
 func New(g *Gate, dist fs.FS) *Gate {
 	g.site = newSite(dist)
+	g.site.models = g.Models
 	g.people, g.guests = newBuckets(20, 200), newBuckets(60, 600)
 	g.entry, g.heavy = newBuckets(2, 40), newBuckets(3, 40)
 	g.turns.m = map[int64]*queue{}
