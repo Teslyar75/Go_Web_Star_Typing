@@ -179,6 +179,8 @@ POST /api/texts
 POST /api/texts/bilingual
 POST /api/texts/extract
 POST /api/texts/glue-fix
+POST /api/texts/trim
+POST /api/texts/trim-plan
 POST /api/texts/pdf/import
 POST /api/texts/pdf/preview
 POST /api/texts/prepare-text
@@ -750,6 +752,8 @@ GET /api/texts/{text_id}/prepared
 POST /api/texts/{text_id}/prepared
 GET /api/texts/{text_id}/segments
 POST /api/texts/glue-fix
+POST /api/texts/trim
+POST /api/texts/trim-plan
 POST /api/texts/prepare-text
 GET /api/lounge/trainers/{trainer}/progress
 POST /api/lounge/trainers/{trainer}/lessons/{lesson_id}/done
