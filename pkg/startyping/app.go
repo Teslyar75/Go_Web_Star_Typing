@@ -66,16 +66,17 @@ func Open(opts Options) (*App, error) {
 
 	meter := quota.New(core.SQL, opts.QuotaMB<<20)
 	g := gate.New(&gate.Gate{
-		Quota:    meter,
-		Secret:   secret,
-		Public:   false,
-		MaxBody:  opts.BodyMB << 20,
-		NoLimits: opts.NoLimits,
-		Native:   native,
-		NoPython: true,
-		Module:   module,
-		Models:   modelsDir(opts),
-		Problems: dbProblems(core),
+		Quota:      meter,
+		Secret:     secret,
+		Public:     false,
+		MaxBody:    opts.BodyMB << 20,
+		NoLimits:   opts.NoLimits,
+		Native:     native,
+		NoPython:   true,
+		Module:     module,
+		Models:     modelsDir(opts),
+		Problems:   dbProblems(core),
+		AppOrigins: gate.Origins(""),
 	}, site.Files(opts.DistDir))
 
 	return &App{opts: opts, db: core, handler: g, secret: secret}, nil

@@ -10,6 +10,7 @@ import (
 	"net/http"
 	"net/url"
 	"path"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -44,7 +45,9 @@ type Gate struct {
 	NoPython bool            // без процессов Python: неперенесённое → 501
 	Module   http.Handler    // сборка MyLingoStar под /mobile-module/
 	Problems func() []string // что не так с сервером: база, копии, диск
-	Models   string          // папка с моделями речи для микрофона
+	// Страницы наших приложений для телефона: из браузера они входят на этот сервер.
+	AppOrigins []string
+	Models     string // папка с моделями речи для микрофона
 
 	site   *site
 	people *buckets // запросы вошедшего пилота
@@ -158,6 +161,26 @@ func (g *Gate) foreign(r *http.Request) bool {
 	return !strings.EqualFold(u.Host, r.Host)
 }
 
+// fromApp: запрос со страницы наших приложений. Браузер читает ответ, только если сервер назвал её своей;
+// cookie им не нужны — вход идёт заголовком Authorization.
+func (g *Gate) fromApp(w http.ResponseWriter, r *http.Request) (preflight bool) {
+	h := w.Header()
+	h.Add("Vary", "Origin")
+	o := r.Header.Get("Origin")
+	if o == "" || !slices.Contains(g.AppOrigins, o) {
+		return false
+	}
+	h.Set("Access-Control-Allow-Origin", o)
+	if r.Method != http.MethodOptions || r.Header.Get("Access-Control-Request-Method") == "" {
+		return false
+	}
+	h.Set("Access-Control-Allow-Methods", "GET, POST, PUT, PATCH, DELETE")
+	h.Set("Access-Control-Allow-Headers", "Authorization, Content-Type, X-UI-Lang")
+	h.Set("Access-Control-Max-Age", "600")
+	w.WriteHeader(http.StatusNoContent)
+	return true
+}
+
 func (g *Gate) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	h := w.Header()
 	h.Set("X-Content-Type-Options", "nosniff")
@@ -185,6 +208,9 @@ func (g *Gate) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	}
 	if p != strings.TrimSuffix(r.URL.Path, "/") { // «/api//x» и «/api/a/../b» обошли бы правила ниже
 		http.NotFound(w, r)
+		return
+	}
+	if g.fromApp(w, r) {
 		return
 	}
 	g.api(w, r)
