@@ -8,10 +8,10 @@ import (
 	dist "github.com/Teslyar75/Go_Web_Star_Typing/internal/site"
 )
 
-// Мобильное радио и проигрыватель «Радиорубки» встроены в программу целиком: страница и её файлы.
+// Мобильное радио, проигрыватель и читалка встроены в программу целиком: страница и её файлы.
 func TestRadioModules(t *testing.T) {
 	g := New(&Gate{}, dist.Files(""))
-	for _, name := range []string{"radio-module", "player-module"} {
+	for _, name := range []string{"radio-module", "player-module", "reader-module"} {
 		if w := call(g, "GET", "/"+name, ""); w.Code != 301 || w.Header().Get("Location") != "/"+name+"/" {
 			t.Fatalf("/%s: %d %s", name, w.Code, w.Header().Get("Location"))
 		}
