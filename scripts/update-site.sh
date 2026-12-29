@@ -8,7 +8,7 @@ module="$web/frontend/public/mobile-module"
 rm -rf "$module"
 (cd "$app" && MSYS_NO_PATHCONV=1 MYLINGO_MODULE_BASE_URL=/mobile-module EXPO_PUBLIC_API_URL=/ CI=1 npx expo export --platform web --output-dir dist-module)
 cp -r "$app/dist-module" "$module"
-if [ -n "${3:-}" ]; then "$3/build-modules.sh" "$web/frontend/public"; fi
+if [ -n "${3:-}" ]; then bash "$3/build-modules.sh" "$web/frontend/public"; fi
 (cd "$web/frontend" && npm run build)
 rm -rf "$here/internal/site/dist"
 cp -r "$web/frontend/dist" "$here/internal/site/dist"
