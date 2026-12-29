@@ -213,7 +213,7 @@ func serve(ctx context.Context, cfg *config.Config, keeper *backup.Keeper, openU
 		g := &gate.Gate{
 			Quota: meter, Secret: cfg.Secret, Public: cfg.Public(),
 			MaxBody: cfg.BodyMB << 20, NoLimits: cfg.NoLimits, Native: native,
-			NoPython: cfg.PureGo, Problems: problems,
+			NoPython: cfg.PureGo, Problems: problems, AppOrigins: gate.Origins(cfg.Extra["APP_ORIGINS"]),
 		}
 		if dir == cfg.Dist() {
 			g.Module = module
