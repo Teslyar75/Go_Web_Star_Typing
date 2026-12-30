@@ -24,7 +24,6 @@ var ttsVoices = []M{
 	{"id": "en-US-EmmaNeural", "lang": "en", "accent": "US", "gender": "F", "name": "Emma"},
 	{"id": "en-US-AvaNeural", "lang": "en", "accent": "US", "gender": "F", "name": "Ava"},
 	{"id": "en-US-GuyNeural", "lang": "en", "accent": "US", "gender": "M", "name": "Guy"},
-	{"id": "en-US-AndrewNeural", "lang": "en", "accent": "US", "gender": "M", "name": "Andrew"},
 	{"id": "en-US-BrianNeural", "lang": "en", "accent": "US", "gender": "M", "name": "Brian"},
 	{"id": "en-US-ChristopherNeural", "lang": "en", "accent": "US", "gender": "M", "name": "Christopher"},
 	{"id": "en-GB-SoniaNeural", "lang": "en", "accent": "UK", "gender": "F", "name": "Sonia"},
@@ -97,6 +96,9 @@ func s9TTS(c *ctx) (any, error) {
 		return nil, herr(422, "text too long")
 	}
 	voice := orEmpty(c.q("voice"), "en-US-AriaNeural")
+	if voice == "en-US-AndrewNeural" { // Microsoft больше не отдаёт этот голос
+		voice = "en-US-BrianNeural"
+	}
 	if !ttsVoiceIDs[voice] {
 		return nil, herr(400, "unknown voice")
 	}
@@ -179,7 +181,13 @@ func (c *ctx) ttsSynth(text, voice string, rate float64, out string) error {
 	}
 	cmd := exec.CommandContext(limit, program, "--voice", voice, "--rate="+ttsRateStr(rate), "--text="+text, "--write-media", out)
 	hideWindow(cmd)
-	if err := cmd.Run(); err != nil {
+	err := cmd.Run()
+	if err != nil && limit.Err() == nil { // сервис иногда не отдаёт звук с первого раза
+		cmd = exec.CommandContext(limit, program, cmd.Args[1:]...)
+		hideWindow(cmd)
+		err = cmd.Run()
+	}
+	if err != nil {
 		return errString("network")
 	}
 	return nil
