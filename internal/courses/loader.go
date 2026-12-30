@@ -1,6 +1,6 @@
 // Package courses — курсы отсека «Отдых»: разбор текстов, проверка решений и прогресс.
 //
-// Порт backend/app/lounge_courses из Wed_Star_Typing_Version. Python, HTML, CSS и JavaScript
+// Порт backend/app/lounge_courses из Wed_Star_Typing_Version. Python, HTML, CSS, JavaScript и учебную сеть
 // выполняет браузер ученика, SQL, mongosh и Go — учебные стенды этого пакета с лимитами.
 package courses
 
@@ -20,10 +20,14 @@ var content embed.FS
 //go:embed py_harness.py
 var PyHarness string
 
-// WebHarness — обвязка запуска HTML, CSS и JavaScript.
-//
 //go:embed web_harness.js
-var WebHarness string
+var webHarness string
+
+//go:embed net_lab.js
+var netLab string
+
+// WebHarness — обвязка браузера: HTML, CSS, JavaScript и учебная сеть.
+func WebHarness() string { return webHarness + "\n" + netLab }
 
 // Course — карточка лобби и язык, которым исполняется код курса.
 type Course struct{ ID, Lang string }
@@ -34,6 +38,7 @@ var Courses = []Course{
 	{"datascience", "python"}, {"ml", "python"}, {"pytorch", "python"}, {"neural", "python"},
 	{"algorithms", "python"}, {"patterns", "python"}, {"architecture", "python"},
 	{"html", "html"}, {"css", "css"}, {"javascript", "js"},
+	{"networks", "net"},
 }
 
 // Projects — большие проекты «Мастерской»: код живёт в папке ученика (project.go).
@@ -56,7 +61,7 @@ func Lang(course string) string {
 
 // ClientSide — код на этом языке исполняет браузер ученика.
 func ClientSide(lang string) bool {
-	return lang == "python" || lang == "html" || lang == "css" || lang == "js"
+	return lang == "python" || lang == "html" || lang == "css" || lang == "js" || lang == "net"
 }
 
 // Item — задание урока.
@@ -266,7 +271,11 @@ func Parse(text, name string) ([]*Lesson, error) {
 				return nil, fmt.Errorf("%s.%s: задание заполнено не полностью", name, it.ID)
 			}
 			if it.Page != "" {
-				it.Prompt += "\n\nСтраница:\n```\n" + it.Page + "\n```"
+				label := "Сеть"
+				if strings.Contains(it.Page, "<") {
+					label = "Страница"
+				}
+				it.Prompt += "\n\n" + label + ":\n```\n" + it.Page + "\n```"
 			}
 		}
 	}

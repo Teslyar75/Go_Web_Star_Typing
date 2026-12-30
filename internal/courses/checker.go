@@ -43,7 +43,7 @@ func (it *Item) CheckText(s string) bool {
 
 var comments = map[string]*regexp.Regexp{
 	"python": regexp.MustCompile(`#[^\n]*`), "sql": regexp.MustCompile(`--[^\n]*`),
-	"html": regexp.MustCompile(`(?s)<!--.*?-->`), "css": regexp.MustCompile(`(?s)/\*.*?\*/`),
+	"net": regexp.MustCompile(`#[^\n]*`), "html": regexp.MustCompile(`(?s)<!--.*?-->`), "css": regexp.MustCompile(`(?s)/\*.*?\*/`),
 	"js": regexp.MustCompile("(?s)/\\*.*?\\*/|(^|[^:\"'`])//[^\\n]*"), "": regexp.MustCompile(`//[^\n]*`),
 }
 

@@ -192,7 +192,7 @@ func TestLoungeCoursesFlow(t *testing.T) {
 	h := setup(t)
 	a, g := pilot(t, h, "Student"), anon(t, h)
 	list := a.list("GET", "/api/lounge/courses", nil)
-	if len(list) < 14 {
+	if len(list) < 15 {
 		t.Fatal(len(list))
 	}
 	for _, x := range list {
