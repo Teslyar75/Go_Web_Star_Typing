@@ -39,13 +39,27 @@ func s2FetchProfile(cx context.Context, username string) (any, error) {
 	if username == "" {
 		return nil, errors.New("no_username")
 	}
-	u := strings.TrimRight(MonkeytypeURL, "/") + "/users/" + s2Quote(username) + "/profile"
-	req, err := http.NewRequestWithContext(cx, http.MethodGet, u, nil)
+	data, err := s2MTGet(cx, "/users/"+s2Quote(username)+"/profile", "")
+	if err != nil {
+		return nil, err
+	}
+	if !truthy(data) {
+		return M{}, nil
+	}
+	return data, nil
+}
+
+// s2MTGet — поле data ответа Monkeytype; ключ нужен только подробным результатам.
+func s2MTGet(cx context.Context, path, apeKey string) (any, error) {
+	req, err := http.NewRequestWithContext(cx, http.MethodGet, strings.TrimRight(MonkeytypeURL, "/")+path, nil)
 	if err != nil {
 		return nil, errors.New("offline")
 	}
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("User-Agent", "StarTyping/web")
+	if apeKey != "" {
+		req.Header.Set("Authorization", "ApeKey "+apeKey)
+	}
 	res, err := s2MTClient.Do(req)
 	if err != nil {
 		return nil, errors.New("offline")
@@ -65,17 +79,13 @@ func s2FetchProfile(cx context.Context, username string) (any, error) {
 		return nil, errors.New("http_" + strconv.Itoa(res.StatusCode))
 	}
 	if len(bytes.TrimSpace(raw)) == 0 {
-		return M{}, nil
+		return nil, nil
 	}
 	var body any
 	if err := json.Unmarshal(raw, &body); err != nil {
 		return nil, errors.New("offline")
 	}
-	data := obj(body)["data"]
-	if !truthy(data) {
-		return M{}, nil
-	}
-	return data, nil
+	return obj(body)["data"], nil
 }
 
 func s2Level(xp int) (lv, have, need int) {

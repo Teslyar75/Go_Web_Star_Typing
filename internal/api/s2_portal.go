@@ -23,7 +23,15 @@ func s2PortalState(c *ctx) (M, error) {
 		VALUES(?,0,?,'','',0,0,0) ON CONFLICT(pilot_id) DO NOTHING`, pid, unixNow()); err != nil {
 		return nil, err
 	}
-	return c.row(`SELECT started, joined, mt_username, mt_profile, fetched_at, backoff_until, last_attempt FROM portal_state WHERE pilot_id=?`, pid)
+	const q = `SELECT started, joined, mt_username, mt_profile, fetched_at, backoff_until, last_attempt FROM portal_state WHERE pilot_id=?`
+	st, err := c.row(q, pid)
+	if err != nil || str(st["mt_username"]) != "" {
+		return st, err
+	}
+	if err := portalAdopt(c); err != nil {
+		return nil, err
+	}
+	return c.row(q, pid)
 }
 
 func s2PortalStats(c *ctx, sync M) (M, error) {
@@ -179,11 +187,7 @@ func s2PortalUser(c *ctx) (any, error) {
 	if f.err != nil {
 		return nil, f.err
 	}
-	if _, err := s2PortalState(c); err != nil {
-		return nil, err
-	}
-	if err := c.exec(`UPDATE portal_state SET mt_username=?, mt_profile='', fetched_at=0, last_attempt=0
-		WHERE pilot_id=? AND mt_username<>?`, name, c.pid(), name); err != nil {
+	if err := portalSetUser(c, name); err != nil {
 		return nil, err
 	}
 	return s2PortalStats(c, nil)
@@ -222,8 +226,7 @@ func s2PortalSync(c *ctx) (any, error) {
 		}
 		return s2PortalStats(c, M{"status": "error", "error": ferr.Error()})
 	}
-	if err := c.exec(`UPDATE portal_state SET mt_profile=?, fetched_at=? WHERE pilot_id=? AND mt_username=?`,
-		toJSON(prof), now, pid, user); err != nil {
+	if err := portalSaveProfile(c, user, prof, now, nil, ""); err != nil {
 		return nil, err
 	}
 	return s2PortalStats(c, M{"status": "ok"})
