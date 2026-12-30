@@ -114,6 +114,9 @@ func (st *s10State) brief(out M) M {
 
 func (st *s10State) record(it *courses.Item, ok bool, out M) (any, error) {
 	gained := st.Record(it.ID, ok, it.XP, unixNow())
+	if ok && it.Step() {
+		st.Forget(it.ID)
+	}
 	if err := st.save(gained); err != nil {
 		return nil, err
 	}
@@ -145,6 +148,8 @@ func s10Public(it *courses.Item) M {
 	case "code":
 		out["title"], out["start"], out["page"] = it.Title, it.Start, it.Page
 		out["need"], out["hints"] = append([]string{}, strings.Fields(it.Need)...), len(it.Hint)
+	case "file", "take", "do":
+		out["title"], out["paths"], out["run"], out["own"] = it.Title, append([]string{}, it.Paths...), it.Run, it.Own != ""
 	}
 	return out
 }
@@ -184,6 +189,84 @@ func init() {
 		}
 		return st.brief(M{"id": id, "lang": lang, "lessons": lessons, "lesson": st.Lesson, "drafts": st.Drafts}), nil
 	})
+	files := func(c *ctx) (string, *courses.Item, error) {
+		id, _, err := s10Course(c)
+		if err != nil {
+			return "", nil, err
+		}
+		it, err := s10Item(id, c.param("item"))
+		if err == nil && it.Kind != "file" && it.Kind != "take" {
+			err = herr(422, "no files in this step")
+		}
+		return id, it, err
+	}
+	on("GET", base+"/{course}/files/{item}", func(c *ctx) (any, error) {
+		id, it, err := files(c)
+		if err != nil {
+			return nil, err
+		}
+		out := []M{}
+		for _, s := range it.Files(id) {
+			text := ""
+			if !s.Image() {
+				text = string(s.Read())
+			}
+			out = append(out, M{"path": s.Path, "text": text, "image": s.Image()})
+		}
+		return out, nil
+	})
+	on("GET", base+"/{course}/files/{item}/zip", func(c *ctx) (any, error) {
+		id, it, err := files(c)
+		if err != nil {
+			return nil, err
+		}
+		b, err := it.Zip(id)
+		if err != nil {
+			return nil, err
+		}
+		writeBytes(c, 200, "application/zip", b, map[string]string{
+			"Content-Disposition": `attachment; filename="` + id + "-" + it.ID + `.zip"`})
+		return handled, nil
+	})
+	// Папка ученика отсюда не видна: свой файл сверяем по вставленному тексту, остальное он отмечает сам.
+	on("POST", base+"/{course}/step", func(c *ctx) (any, error) {
+		id, _, err := s10Course(c)
+		if err != nil {
+			return nil, err
+		}
+		f, err := s2Body(c)
+		if err != nil {
+			return nil, err
+		}
+		f.need("item")
+		item, mine := f.str("item", "", 0, 64), f.str("code", "", 0, 200000)
+		if f.err != nil {
+			return nil, f.err
+		}
+		it, err := s10Item(id, item)
+		if err != nil {
+			return nil, err
+		}
+		if !it.Step() {
+			return nil, herr(422, "not a project step")
+		}
+		ok, why := true, ""
+		if it.Kind == "file" && it.Own == "" {
+			if strings.TrimSpace(mine) == "" {
+				return nil, herr(422, "empty file")
+			}
+			ok, why = courses.Compare(mine, string(it.Files(id)[0].Read()))
+		}
+		st, err := s10Load(c, id)
+		if err != nil {
+			return nil, err
+		}
+		after := ""
+		if ok {
+			after = it.After
+		}
+		return st.record(it, ok, M{"ok": ok, "message": why, "after": after})
+	})
 	on("POST", base+"/{course}/answer", func(c *ctx) (any, error) {
 		id, _, err := s10Course(c)
 		if err != nil {
@@ -203,7 +286,7 @@ func init() {
 		if err != nil {
 			return nil, err
 		}
-		if it.Kind == "code" {
+		if it.Kind != "quiz" && it.Kind != "answer" {
 			return nil, herr(422, "code task")
 		}
 		ok := false

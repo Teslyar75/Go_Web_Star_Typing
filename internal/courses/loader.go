@@ -36,8 +36,16 @@ var Courses = []Course{
 	{"html", "html"}, {"css", "css"}, {"javascript", "js"},
 }
 
+// Projects — большие проекты «Мастерской»: код живёт в папке ученика (project.go).
+var Projects = []Course{{"player", "project"}}
+
 // Lang возвращает язык курса; пустая строка — курса нет.
 func Lang(course string) string {
+	for _, c := range Projects {
+		if c.ID == course {
+			return c.Lang
+		}
+	}
 	for _, c := range Courses {
 		if c.ID == course {
 			return c.Lang
@@ -58,7 +66,15 @@ type Item struct {
 	Options, Accept                           []string
 	Start, Solution, Check, Need, Page, After string
 	Hint, Require, Forbid                     []string
+	// шаги «Мастерской»
+	Paths                        []string
+	Run, Expect, Gone, Auto, Own string
 }
+
+// Step — шаг проекта, а не вопрос или код курса.
+func (it *Item) Step() bool { return it.Kind == "file" || it.Kind == "take" || it.Kind == "do" }
+
+func (it *Item) body() bool { return it.Kind == "code" || it.Step() }
 
 // Lesson — урок курса.
 type Lesson struct {
@@ -90,6 +106,16 @@ func (it *Item) setSection(name, body string) bool {
 		it.Page = body
 	case "after":
 		it.After = body
+	case "run":
+		it.Run = body
+	case "expect":
+		it.Expect = body
+	case "gone":
+		it.Gone = body
+	case "auto":
+		it.Auto = body
+	case "own":
+		it.Own = body
 	case "hint":
 		it.Hint = append(it.Hint, body)
 	case "require":
@@ -118,9 +144,9 @@ func Parse(text, name string) ([]*Lesson, error) {
 		case lesson == nil:
 		case item == nil:
 			lesson.Theory = body
-		case item.Kind == "code" && section == "":
+		case item.body() && section == "":
 			item.Prompt = body
-		case item.Kind == "code":
+		case item.body():
 			item.setSection(section, body)
 		}
 	}
@@ -176,7 +202,22 @@ func Parse(text, name string) ([]*Lesson, error) {
 				n = v
 			}
 			add(&Item{Kind: "code", Title: strings.TrimSpace(title), XP: n})
-		case item != nil && item.Kind == "code" && strings.HasPrefix(line, "%%"):
+		case strings.HasPrefix(line, "+> "), strings.HasPrefix(line, "<+ "), strings.HasPrefix(line, "$> "):
+			flush()
+			name, xp, _ := strings.Cut(line[3:], "|")
+			it := &Item{Kind: map[string]string{"+>": "file", "<+": "take", "$>": "do"}[line[:2]], XP: 10}
+			if v, err := strconv.Atoi(strings.TrimSpace(xp)); err == nil {
+				it.XP = v
+			}
+			if it.Kind == "do" {
+				it.Title = strings.TrimSpace(name)
+			} else {
+				for _, p := range strings.Split(name, ";") {
+					it.Paths = append(it.Paths, strings.TrimSpace(p))
+				}
+			}
+			add(it)
+		case item != nil && item.body() && strings.HasPrefix(line, "%%"):
 			flush()
 			head, rest, _ := strings.Cut(strings.TrimSpace(line[2:]), " ")
 			if !validSection(head) {
@@ -186,7 +227,7 @@ func Parse(text, name string) ([]*Lesson, error) {
 			if rest != "" {
 				buf = append(buf, rest)
 			}
-		case item != nil && item.Kind != "code":
+		case item != nil && !item.body():
 			switch {
 			case item.Kind == "quiz" && (strings.HasPrefix(line, "( ) ") || strings.HasPrefix(line, "(*) ")):
 				if line[1] == '*' {
@@ -218,7 +259,8 @@ func Parse(text, name string) ([]*Lesson, error) {
 		for _, it := range l.Items {
 			bad := it.Kind == "quiz" && (it.Right < 0 || len(it.Options) < 2) ||
 				it.Kind == "answer" && len(it.Accept) == 0 ||
-				it.Kind != "code" && it.Explain == "" ||
+				!it.body() && it.Explain == "" ||
+				it.Step() && it.Prompt == "" ||
 				it.Kind == "code" && (it.Solution == "" || it.Prompt == "" || len(it.Hint) == 0)
 			if bad {
 				return nil, fmt.Errorf("%s.%s: задание заполнено не полностью", name, it.ID)
@@ -245,7 +287,11 @@ func Lessons(course string) []*Lesson {
 	if err != nil {
 		panic(err)
 	}
-	ls, err := Parse(string(raw), course)
+	text := string(raw)
+	if Lang(course) == "project" {
+		text = expand(course, text)
+	}
+	ls, err := Parse(text, course)
 	if err != nil {
 		panic(err)
 	}

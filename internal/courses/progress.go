@@ -96,6 +96,9 @@ func (s *State) Record(id string, ok bool, xp int, now float64) int {
 	return gained
 }
 
+// Forget — не повторять: шаг проекта уже сделан, файл написан.
+func (s *State) Forget(id string) { s.entry(id).Due += 3650 * day }
+
 // Due — что пора повторить, самые просроченные первыми.
 func (s *State) Due(now float64) []string {
 	out := []string{}
