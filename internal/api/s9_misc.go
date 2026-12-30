@@ -304,26 +304,52 @@ func (c *ctx) portalRow() (M, error) {
 	return c.row(`SELECT * FROM pilot_portal WHERE pilot_id=?`, pid)
 }
 
-func portalPack(row M) M {
+// portalPack — ответ панели «Бортжурнала». Сводка та же, что в таблице под ней (portal_state).
+func portalPack(c *ctx, row M) (M, error) {
 	src := str(row["zen_acct_src"])
 	if src != "all" && src != "st" && src != "mt" {
 		src = "all"
 	}
-	cache := parseObj(str(row["mt_cache"]))
-	return M{
-		"username": row["mt_username"], "has_key": str(row["mt_apekey"]) != "", "src": src,
-		"fetched_at": cache["fetched_at"], "warning": orEmpty(cache["warning"], ""),
-		"summary": cache["summary"], "pace": nil,
+	stats, err := s2PortalStats(c, nil)
+	if err != nil {
+		return nil, err
 	}
+	cache := parseObj(str(row["mt_cache"]))
+	pace := stats["average_pace"]
+	sum, n := 0.0, 0
+	for _, r := range arr(cache["results_raw"]) { // последние результаты по ApeKey точнее рекордов
+		if w := num(obj(r)["wpm"]); w != 0 {
+			sum += w
+			n++
+		}
+	}
+	if n > 0 {
+		pace = s2RoundInt(sum / float64(n))
+	}
+	return M{
+		"username": str(row["mt_username"]), "has_key": str(row["mt_apekey"]) != "", "src": src,
+		"fetched_at": num(cache["fetched_at"]), "warning": orEmpty(cache["warning"], ""),
+		"summary": stats[map[string]string{"all": "merged", "st": "ours", "mt": "mt"}[src]], "pace": pace,
+	}, nil
 }
 
-func s9PortalGet(c *ctx) (any, error) {
+// portalReply — строка пилота после изменений и статус синхронизации.
+func portalReply(c *ctx, extra M) (any, error) {
 	row, err := c.portalRow()
 	if err != nil {
 		return nil, err
 	}
-	return portalPack(row), nil
+	out, err := portalPack(c, row)
+	if err != nil {
+		return nil, err
+	}
+	for k, v := range extra {
+		out[k] = v
+	}
+	return out, nil
 }
+
+func s9PortalGet(c *ctx) (any, error) { return portalReply(c, nil) }
 
 func s9PortalCreds(c *ctx) (any, error) {
 	row, err := c.portalRow()
@@ -343,48 +369,132 @@ func s9PortalCreds(c *ctx) (any, error) {
 	if s := str(b["src"]); s == "all" || s == "st" || s == "mt" {
 		src = s
 	}
-	if err := c.exec(`UPDATE pilot_portal SET mt_username=?, mt_apekey=?, zen_acct_src=? WHERE pilot_id=?`, user, key, src, c.pid()); err != nil {
+	if err := c.exec(`UPDATE pilot_portal SET mt_apekey=?, zen_acct_src=? WHERE pilot_id=?`, key, src, c.pid()); err != nil {
 		return nil, err
 	}
-	row, _ = c.portalRow()
-	return portalPack(row), nil
+	if err := portalSetUser(c, user); err != nil {
+		return nil, err
+	}
+	return portalReply(c, nil)
+}
+
+// portalSetUser — ник один на пилота: панель журнала, таблица и мостик видят его же.
+// Профиль прежнего ника убираем.
+func portalSetUser(c *ctx, name string) error {
+	if _, err := c.portalRow(); err != nil {
+		return err
+	}
+	if _, err := s2PortalState(c); err != nil {
+		return err
+	}
+	if err := c.exec(`UPDATE pilot_portal SET mt_username=?, mt_cache='' WHERE pilot_id=? AND mt_username<>?`, name, c.pid(), name); err != nil {
+		return err
+	}
+	return c.exec(`UPDATE portal_state SET mt_username=?, mt_profile='', fetched_at=0, last_attempt=0
+		WHERE pilot_id=? AND mt_username<>?`, name, c.pid(), name)
+}
+
+// portalSaveProfile — скачанный профиль сразу и в таблицу, и в кэш панели.
+// results=nil оставляет прежние результаты.
+func portalSaveProfile(c *ctx, user string, profile any, now float64, results []any, warning string) error {
+	row, err := c.portalRow()
+	if err != nil {
+		return err
+	}
+	if results == nil {
+		results = arr(parseObj(str(row["mt_cache"]))["results_raw"])
+	}
+	if results == nil {
+		results = []any{}
+	}
+	cache := M{"fetched_at": now, "username": user, "profile": profile, "results_raw": results,
+		"summary": s2SummarizeMT(obj(profile)), "warning": warning}
+	if err := c.exec(`UPDATE pilot_portal SET mt_cache=? WHERE pilot_id=? AND mt_username=?`, toJSON(cache), c.pid(), user); err != nil {
+		return err
+	}
+	return c.exec(`UPDATE portal_state SET mt_profile=?, fetched_at=? WHERE pilot_id=? AND mt_username=?`, toJSON(profile), now, c.pid(), user)
+}
+
+// portalAdopt — ник и профиль, сохранённые панелью до объединения или перенесённые с десктопа.
+func portalAdopt(c *ctx) error {
+	row, err := c.row(`SELECT mt_username, mt_cache FROM pilot_portal WHERE pilot_id=?`, c.pid())
+	if err != nil || row == nil {
+		return err
+	}
+	name := strings.TrimSpace(str(row["mt_username"]))
+	if name == "" {
+		return nil
+	}
+	cache := parseObj(str(row["mt_cache"]))
+	profile, fetched := "", 0.0
+	if truthy(cache["profile"]) && strings.EqualFold(str(cache["username"]), name) {
+		profile, fetched = toJSON(cache["profile"]), num(cache["fetched_at"])
+	}
+	return c.exec(`UPDATE portal_state SET mt_username=?, mt_profile=?, fetched_at=? WHERE pilot_id=? AND mt_username=''`,
+		name, profile, fetched, c.pid())
+}
+
+// portalError — код ошибки Monkeytype словами, как в stamina/monkeytype.py.
+func portalError(code string) string {
+	switch code {
+	case "rate_limit":
+		return "Лимит запросов Monkeytype — попробуйте позже"
+	case "not_found":
+		return "Пилот Monkeytype не найден"
+	case "offline":
+		return "Нет связи с Monkeytype (офлайн?)"
+	case "http_470":
+		return "Неверный ApeKey"
+	case "http_471":
+		return "ApeKey отключён"
+	case "http_472":
+		return "Срок ApeKey истёк"
+	}
+	return "Monkeytype: ошибка " + strings.TrimPrefix(code, "http_")
 }
 
 func s9PortalSync(c *ctx) (any, error) {
+	st, err := s2PortalState(c)
+	if err != nil {
+		return nil, err
+	}
 	row, err := c.portalRow()
 	if err != nil {
 		return nil, err
 	}
-	user := strings.TrimSpace(str(row["mt_username"]))
+	user, now := strings.TrimSpace(str(row["mt_username"])), unixNow()
 	if user == "" {
 		return nil, herr(400, "username required")
 	}
-	cache := parseObj(str(row["mt_cache"]))
-	last := num(cache["fetched_at"])
-	if last > 0 && unixNow()-last < 300 && !c.qb("force") {
-		out := portalPack(row)
-		out["status"] = "fresh"
-		return out, nil
+	if until := num(st["backoff_until"]); now < until {
+		return portalReply(c, M{"status": "backoff", "retry_in": int(until - now)})
 	}
-	headers := map[string]string{"Accept": "application/json"}
+	if last := num(st["fetched_at"]); last > 0 && now-last < s2SyncInterval && !c.qb("force") {
+		return portalReply(c, M{"status": "fresh"})
+	}
+	profile, ferr := s2FetchProfile(c, user)
+	if ferr != nil {
+		if ferr.Error() == "rate_limit" {
+			if err := c.exec(`UPDATE portal_state SET backoff_until=? WHERE pilot_id=?`, now+s2SyncBackoff, c.pid()); err != nil {
+				return nil, err
+			}
+		}
+		return nil, herr(502, portalError(ferr.Error()))
+	}
+	var results []any
+	warning := ""
 	if key := str(row["mt_apekey"]); key != "" {
-		headers["Authorization"] = "Bearer " + key
+		data, rerr := s2MTGet(c, "/results?limit=10", key)
+		if rerr != nil {
+			warning = portalError(rerr.Error())
+		} else if results = arr(data); results == nil {
+			results = []any{}
+		}
 	}
-	code, data, err := httpGet("https://api.monkeytype.com/users/"+user+"/profile", headers, 12*time.Second, 2<<20)
-	if err != nil || code >= 400 {
-		return nil, herr(502, "Monkeytype")
-	}
-	var wrap M
-	_ = json.Unmarshal(data, &wrap)
-	profile := wrap["data"]
-	payload := M{"fetched_at": unixNow(), "username": user, "profile": profile, "results_raw": []any{}, "summary": M{"username": user}, "warning": ""}
-	if err := c.exec(`UPDATE pilot_portal SET mt_cache=? WHERE pilot_id=?`, toJSON(payload), c.pid()); err != nil {
+	if err := portalSaveProfile(c, user, profile, now, results, warning); err != nil {
 		return nil, err
 	}
-	row, _ = c.portalRow()
-	out := portalPack(row)
-	out["status"] = "ok"
-	return out, nil
+	return portalReply(c, M{"status": "ok"})
 }
 
 func s9PortalResult(c *ctx) (any, error) {
@@ -413,6 +523,5 @@ func s9PortalResult(c *ctx) (any, error) {
 	if err := c.exec(`UPDATE pilot_portal SET portal_json=? WHERE pilot_id=?`, toJSON(st), c.pid()); err != nil {
 		return nil, err
 	}
-	row, _ = c.portalRow()
-	return portalPack(row), nil
+	return portalReply(c, nil)
 }
