@@ -191,3 +191,23 @@ func TestSQLGuards(t *testing.T) {
 		t.Errorf("%+v", r)
 	}
 }
+
+// Схему сети подписываем «Сеть», страницу — «Страница», как на десктопе; стенд сети уходит в браузер вместе с обвязкой.
+func TestNetworks(t *testing.T) {
+	prompts := map[string]string{}
+	for _, id := range []string{"networks", "css"} {
+		for _, l := range Lessons(id) {
+			for _, it := range l.Items {
+				if it.Kind == "code" && it.Page != "" {
+					prompts[id] = it.Prompt
+				}
+			}
+		}
+	}
+	if !strings.Contains(prompts["networks"], "\n\nСеть:\n```") || !strings.Contains(prompts["css"], "\n\nСтраница:\n```") {
+		t.Fatalf("подписи: %q", prompts)
+	}
+	if !ClientSide(Lang("networks")) || !strings.Contains(WebHarness(), "runNetLab") || !strings.Contains(WebHarness(), "runWebJob") {
+		t.Fatal("нет стенда сети")
+	}
+}

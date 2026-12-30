@@ -8,7 +8,7 @@
 [MyLingoStar](https://github.com/Teslyar75/GO_New_MyLingoStar-). Они подключают ядро через публичные пакеты
 `pkg/startyping`, `pkg/desktop` и `pkg/mylingo`. Дорожная карта — [docs/ROADMAP_GO_FULL.md](docs/ROADMAP_GO_FULL.md).
 
-**Интерфейс внутри.** Сайт Wed_Star_Typing_Version и мобильный модуль New_MyLingoStar лежат в `internal/site/dist` и встраиваются в программу. Там же мобильное радио и проигрыватель «Радиорубки» и читалка «Скорочтения» (`/radio-module/`, `/player-module/`, `/reader-module/`). Обновить: `scripts/update-site.sh <Wed_Star_Typing_Version> <New_MyLingoStar> [My_Lab_Star_GO]`. Озвучка — через `edge-tts` (`EDGE_TTS`, папка `tools`, `.venv` десктопа или `PATH`).
+**Интерфейс внутри.** Сайт Wed_Star_Typing_Version и мобильный модуль New_MyLingoStar лежат в `internal/site/dist` и встраиваются в программу. Там же мобильное радио и проигрыватель «Радиорубки» читалка «Скорочтения» и справочник «Курсов» (`/radio-module/`, `/player-module/`, `/reader-module/`, `/courses-module/`). Обновить: `scripts/update-site.sh <Wed_Star_Typing_Version> <New_MyLingoStar> [My_Lab_Star_GO]`. Озвучка — через `edge-tts` (`EDGE_TTS`, папка `tools`, `.venv` десктопа или `PATH`).
 
 ## На своём компьютере (Windows)
 

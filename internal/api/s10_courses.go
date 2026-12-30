@@ -169,7 +169,7 @@ func init() {
 		return out, nil
 	})
 	on("GET", base+"/harness.py", func(*ctx) (any, error) { return M{"source": courses.PyHarness}, nil })
-	on("GET", base+"/harness.js", func(*ctx) (any, error) { return M{"source": courses.WebHarness}, nil })
+	on("GET", base+"/harness.js", func(*ctx) (any, error) { return M{"source": courses.WebHarness()}, nil })
 	on("GET", base+"/{course}", func(c *ctx) (any, error) {
 		id, lang, err := s10Course(c)
 		if err != nil {
