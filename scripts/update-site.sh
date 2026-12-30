@@ -4,10 +4,7 @@
 # Нужны Node.js и установленные зависимости (npm ci) в папках.
 set -euo pipefail
 web=$(cd "$1" && pwd); app=$(cd "$2" && pwd); here=$(cd "$(dirname "$0")/.." && pwd)
-module="$web/frontend/public/mobile-module"
-rm -rf "$module"
-(cd "$app" && MSYS_NO_PATHCONV=1 MYLINGO_MODULE_BASE_URL=/mobile-module EXPO_PUBLIC_API_URL=/ CI=1 npx expo export --platform web --output-dir dist-module)
-cp -r "$app/dist-module" "$module"
+bash "$app/build-module.sh" "$web/frontend/public"
 if [ -n "${3:-}" ]; then bash "$3/build-modules.sh" "$web/frontend/public"; fi
 (cd "$web/frontend" && npm run build)
 rm -rf "$here/internal/site/dist"
