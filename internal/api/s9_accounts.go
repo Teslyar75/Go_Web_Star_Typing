@@ -77,11 +77,20 @@ func validateNick(nick string) string {
 	return ""
 }
 
-func validatePassword(pw string) string {
-	if len(pw) < 8 {
+// passwordMin — длина нового пароля, как у кода доступа: на своём компьютере от 4 знаков,
+// на открытом сервере, где пароли подбирают, от 8.
+func (a *API) passwordMin() int {
+	if a.Public {
+		return 8
+	}
+	return 4
+}
+
+func (a *API) validatePassword(pw string) string {
+	if utf8Len(pw) < a.passwordMin() {
 		return "password_short"
 	}
-	if len(pw) > 128 {
+	if utf8Len(pw) > 128 {
 		return "password_long"
 	}
 	return ""
@@ -250,7 +259,7 @@ func s9AuthInfo(c *ctx) (any, error) {
 	if googleOn() {
 		gid = envOr("GOOGLE_CLIENT_ID", "")
 	}
-	return M{"public": c.a.Public, "mail": mailOn(), "password_min": 8, "pilot": pilot, "account": account,
+	return M{"public": c.a.Public, "mail": mailOn(), "password_min": c.a.passwordMin(), "pilot": pilot, "account": account,
 		"google": gid, "google_as": c.googleAs(acc), "has_password": hasPW}, nil
 }
 
@@ -292,7 +301,7 @@ func s9AuthRegister(c *ctx) (any, error) {
 	if e := validateNick(nick); e != "" {
 		return nil, authFail(e, 400)
 	}
-	if e := validatePassword(pw); e != "" {
+	if e := c.a.validatePassword(pw); e != "" {
 		return nil, authFail(e, 400)
 	}
 	if c.a.Public {
@@ -870,7 +879,7 @@ func s9AuthReset(c *ctx) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	if e := validatePassword(str(b["password"])); e != "" {
+	if e := c.a.validatePassword(str(b["password"])); e != "" {
 		return nil, authFail(e, 400)
 	}
 	acc, _ := c.findAccount(str(b["nickname"]))
@@ -884,7 +893,7 @@ func s9AuthReset(c *ctx) (any, error) {
 }
 
 func (c *ctx) setAccountPassword(acc M, pw, action string) (any, error) {
-	if e := validatePassword(pw); e != "" {
+	if e := c.a.validatePassword(pw); e != "" {
 		return nil, authFail(e, 400)
 	}
 	hash, err := authjwt.HashPIN(pw)

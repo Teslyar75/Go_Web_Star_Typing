@@ -191,7 +191,7 @@ func TestS9AccountsTeacherTTSImport(t *testing.T) {
 	h := setup(t)
 
 	info := anon(t, h).obj("GET", "/api/v1/auth/info", nil)
-	if info["password_min"].(float64) != 8 {
+	if info["password_min"].(float64) != 4 {
 		t.Fatal(info)
 	}
 	reg := anon(t, h).obj("POST", "/api/v1/auth/register", J{"nickname": "Nova", "password": "password1"})
