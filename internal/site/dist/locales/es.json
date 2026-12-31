@@ -460,5 +460,21 @@
 "ЗАГРУЗКА ТЕРРАФОРМЕРА": "CARGANDO EL TERRAFORMADOR",
 "Лаборатория ждёт первых знаний": "El laboratorio espera los primeros conocimientos.",
 "Звёзды появятся сами: отметьте слово «знаю» или повторяйте карточки в «Английском», прочитайте текст в «Скорочтении», пройдите миссию на «Мостике».": "Las estrellas aparecerán solas: marca la palabra “Lo sé” o repite las tarjetas en “Inglés”, lee el texto en “Lectura rápida”, completa la misión en el “Puente”.",
-"ИНОСТРАННЫЕ ЯЗЫКИ": "IDIOMAS EXTRANJEROS"
+"ИНОСТРАННЫЕ ЯЗЫКИ": "IDIOMAS EXTRANJEROS",
+"ПОЛКА КНИГ · ВЫБОР ДЛЯ НАБОРА": "SELECCIÓN DE ESTANTE PARA LIBROS PARA EL JUEGO",
+"🔍 СВОБОДНЫЕ КНИГИ": "🔍 LIBROS GRATIS",
+"Набрано {0:.0f}% · продолжится с этого места": "Escrito {0:.0f}% · continuará desde aquí",
+"Полка пуста. Нажмите «Свободные книги» или добавьте файл в Скорочтение → Библиотека.": "El estante está vacío. Haga clic en \"Libros gratuitos\" o agregue el archivo a Lectura rápida → Biblioteca.",
+"Локальная библиотека. Можно искать свободные книги в интернете (Gutenberg) и скачать на полку.": "Biblioteca local. Puede buscar libros gratuitos en Internet (Gutenberg) y descargarlos en su estantería.",
+"← К ПОДГОТОВКЕ": "← PARA LA PREPARACIÓN",
+"перевод недоступен": "traducción no disponible",
+"♪ ПРОИЗНЕСТИ": "♪ PRONUNCIAR",
+"Этого слова нет в словаре языка — отметить его нельзя.": "Esta palabra no está en el diccionario del idioma; no se puede marcar.",
+"Начальная форма: {0}": "Forma básica: {0}",
+"◧ ПАНЕЛЬ": "◧ PANEL",
+"✎ В ПОЛЕ ТЕКСТА": "✎ AL CAMPO DE TEXTO",
+"Заменить текст в поле этой книгой?": "¿Reemplazar el texto del campo por este libro?",
+"Показать или спрятать боковую панель": "Mostrar u ocultar el panel lateral",
+"Войдите в экипаж, чтобы сохранять отметки.": "Entra en la tripulación para guardar las marcas.",
+"Удерживайте слово в предложении: откроются перевод и отметки «Знаю» и «Не знаю».": "Mantén pulsada una palabra de la frase: verás la traducción y las marcas «Lo sé» y «No lo sé»."
 }

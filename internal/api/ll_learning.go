@@ -228,7 +228,13 @@ func (c *ctx) llFound(code string, v *content.Vocab, needle string) (any, error)
 	if err != nil {
 		return nil, err
 	}
-	return c.wordJSON(w, known, nil), nil
+	rows, err := c.langSortRows(code)
+	if err != nil {
+		return nil, err
+	}
+	out := c.wordJSON(w, known, nil)
+	out["mark"] = rows[w.Slug].mark()
+	return out, nil
 }
 
 func llLookup(c *ctx) (any, error) {

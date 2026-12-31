@@ -460,5 +460,21 @@
 "ЗАГРУЗКА ТЕРРАФОРМЕРА": "CHARGEMENT DU TERRAFORMEUR",
 "Лаборатория ждёт первых знаний": "Le laboratoire attend les premières connaissances",
 "Звёзды появятся сами: отметьте слово «знаю» или повторяйте карточки в «Английском», прочитайте текст в «Скорочтении», пройдите миссию на «Мостике».": "Les étoiles apparaîtront d'elles-mêmes : marquez le mot « Je sais » ou répétez les cartes en « Anglais », lisez le texte en « Lecture rapide », terminez la mission sur le « Pont ».",
-"ИНОСТРАННЫЕ ЯЗЫКИ": "LANGUES ÉTRANGÈRES"
+"ИНОСТРАННЫЕ ЯЗЫКИ": "LANGUES ÉTRANGÈRES",
+"ПОЛКА КНИГ · ВЫБОР ДЛЯ НАБОРА": "SÉLECTION D'ÉTAGÈRES À LIVRES POUR ENSEMBLE",
+"🔍 СВОБОДНЫЕ КНИГИ": "🔍 LIVRES GRATUITS",
+"Набрано {0:.0f}% · продолжится с этого места": "{0:.0f}% tapé · reprise à cet endroit",
+"Полка пуста. Нажмите «Свободные книги» или добавьте файл в Скорочтение → Библиотека.": "L'étagère est vide. Cliquez sur « Livres gratuits » ou ajoutez le fichier à Lecture rapide → Bibliothèque.",
+"Локальная библиотека. Можно искать свободные книги в интернете (Gutenberg) и скачать на полку.": "Bibliothèque locale. Vous pouvez rechercher des livres gratuits sur Internet (Gutenberg) et les télécharger sur votre étagère.",
+"← К ПОДГОТОВКЕ": "← POUR LA PRÉPARATION",
+"перевод недоступен": "traduction indisponible",
+"♪ ПРОИЗНЕСТИ": "♪ PRONONCER",
+"Этого слова нет в словаре языка — отметить его нельзя.": "Ce mot n’est pas dans le dictionnaire de la langue : impossible de le marquer.",
+"Начальная форма: {0}": "Forme de base : {0}",
+"◧ ПАНЕЛЬ": "◧ PANNEAU",
+"✎ В ПОЛЕ ТЕКСТА": "✎ DANS LE CHAMP DE TEXTE",
+"Заменить текст в поле этой книгой?": "Remplacer le texte du champ par ce livre ?",
+"Показать или спрятать боковую панель": "Afficher ou masquer le panneau latéral",
+"Войдите в экипаж, чтобы сохранять отметки.": "Connectez-vous à l’équipage pour enregistrer vos marques.",
+"Удерживайте слово в предложении: откроются перевод и отметки «Знаю» и «Не знаю».": "Maintenez un mot de la phrase : la traduction et les marques « Je sais » et « Je ne sais pas » s’affichent."
 }
