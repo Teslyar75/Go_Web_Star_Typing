@@ -1971,5 +1971,21 @@
  "КАРТА ЗНАНИЙ ПИЛОТА": "PILOT'S KNOWLEDGE MAP",
  "ЗАГРУЗКА ТЕРРАФОРМЕРА": "TERRAFORMER LOADING",
  "Лаборатория ждёт первых знаний": "The laboratory is waiting for your first knowledge",
- "Звёзды появятся сами: отметьте слово «знаю» или повторяйте карточки в «Английском», прочитайте текст в «Скорочтении», пройдите миссию на «Мостике».": "Stars will appear by themselves: mark a word as “known” or review cards in “English”, read a text in “Speed reading”, complete a mission on the “Bridge”."
+ "Звёзды появятся сами: отметьте слово «знаю» или повторяйте карточки в «Английском», прочитайте текст в «Скорочтении», пройдите миссию на «Мостике».": "Stars will appear by themselves: mark a word as “known” or review cards in “English”, read a text in “Speed reading”, complete a mission on the “Bridge”.",
+ "ПОЛКА КНИГ · ВЫБОР ДЛЯ НАБОРА": "BOOKS REGIMENT · SELECTION FOR RECRUITMENT",
+ "🔍 СВОБОДНЫЕ КНИГИ": "🔍 FREE BOOKS",
+ "Набрано {0:.0f}% · продолжится с этого места": "Typed {0:.0f}% · continues from this place",
+ "Полка пуста. Нажмите «Свободные книги» или добавьте файл в Скорочтение → Библиотека.": "The shelf is empty. Press \"Free Books\" or add a file to The Library's Speed Readout.",
+ "Локальная библиотека. Можно искать свободные книги в интернете (Gutenberg) и скачать на полку.": "Local library. You can search for free books on the Internet (Gutenberg) and download them on the shelf.",
+ "← К ПОДГОТОВКЕ": "← FOR PREPARATION",
+ "перевод недоступен": "translation unavailable",
+ "♪ ПРОИЗНЕСТИ": "♪ PRONOUNCE",
+ "Этого слова нет в словаре языка — отметить его нельзя.": "This word is not in the language dictionary, so it cannot be marked.",
+ "Начальная форма: {0}": "Base form: {0}",
+ "◧ ПАНЕЛЬ": "◧ PANEL",
+ "✎ В ПОЛЕ ТЕКСТА": "✎ TO THE TEXT FIELD",
+ "Заменить текст в поле этой книгой?": "Replace the text in the field with this book?",
+ "Показать или спрятать боковую панель": "Show or hide the side panel",
+ "Войдите в экипаж, чтобы сохранять отметки.": "Sign in to the crew to save your marks.",
+ "Удерживайте слово в предложении: откроются перевод и отметки «Знаю» и «Не знаю».": "Press and hold a word in a sentence to see its translation and mark it as “Know” or “Don’t know”."
 }

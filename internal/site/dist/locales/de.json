@@ -1957,5 +1957,21 @@
  "КАРТА ЗНАНИЙ ПИЛОТА": "WISSENSKARTE DES PILOTEN",
  "ЗАГРУЗКА ТЕРРАФОРМЕРА": "TERRAFORMER WIRD GELADEN",
  "Лаборатория ждёт первых знаний": "Das Labor wartet auf dein erstes Wissen",
- "Звёзды появятся сами: отметьте слово «знаю» или повторяйте карточки в «Английском», прочитайте текст в «Скорочтении», пройдите миссию на «Мостике».": "Sterne erscheinen von selbst: Markiere ein Wort als „bekannt“ oder wiederhole Karten in „Englisch“, lies einen Text in „Schnelllesen“, schließe eine Mission auf der „Brücke“ ab."
+ "Звёзды появятся сами: отметьте слово «знаю» или повторяйте карточки в «Английском», прочитайте текст в «Скорочтении», пройдите миссию на «Мостике».": "Sterne erscheinen von selbst: Markiere ein Wort als „bekannt“ oder wiederhole Karten in „Englisch“, lies einen Text in „Schnelllesen“, schließe eine Mission auf der „Brücke“ ab.",
+ "ПОЛКА КНИГ · ВЫБОР ДЛЯ НАБОРА": "BÜCHER REGIMENT · AUSWAHL FÜR DIE EINSTELLUNG",
+ "🔍 СВОБОДНЫЕ КНИГИ": "🔍 KOSTENLOSE BÜCHER",
+ "Набрано {0:.0f}% · продолжится с этого места": "{0:.0f}% getippt · weiter ab dieser Stelle",
+ "Полка пуста. Нажмите «Свободные книги» или добавьте файл в Скорочтение → Библиотека.": "Das Regal ist leer. Drücken Sie \"Free Books\" oder fügen Sie eine Datei zum Speed Readout der Bibliothek hinzu.",
+ "Локальная библиотека. Можно искать свободные книги в интернете (Gutenberg) и скачать на полку.": "Lokale Bibliothek. Sie können kostenlos Bücher im Internet (Gutenberg) suchen und sie im Regal herunterladen.",
+ "← К ПОДГОТОВКЕ": "← ZUR VORBEREITUNG",
+ "перевод недоступен": "Übersetzung nicht verfügbar",
+ "♪ ПРОИЗНЕСТИ": "♪ AUSSPRECHEN",
+ "Этого слова нет в словаре языка — отметить его нельзя.": "Dieses Wort steht nicht im Wörterbuch der Sprache und lässt sich nicht markieren.",
+ "Начальная форма: {0}": "Grundform: {0}",
+ "◧ ПАНЕЛЬ": "◧ LEISTE",
+ "✎ В ПОЛЕ ТЕКСТА": "✎ INS TEXTFELD",
+ "Заменить текст в поле этой книгой?": "Den Text im Feld durch dieses Buch ersetzen?",
+ "Показать или спрятать боковую панель": "Seitenleiste ein- oder ausblenden",
+ "Войдите в экипаж, чтобы сохранять отметки.": "Melden Sie sich in der Crew an, um Markierungen zu speichern.",
+ "Удерживайте слово в предложении: откроются перевод и отметки «Знаю» и «Не знаю».": "Halten Sie ein Wort im Satz gedrückt: Es erscheinen die Übersetzung und die Markierungen „Kenne ich“ und „Kenne ich nicht“."
 }

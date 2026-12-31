@@ -96,6 +96,12 @@ func TestLLProgressIsolation(t *testing.T) {
 	}
 	a.obj("POST", llIT+"/mark", J{"slug": slugs[1], "mark": "unknown"})
 	a.do(422, "POST", llIT+"/mark", J{"slug": slugs[1], "mark": "maybe"})
+	if got := a.obj("GET", llIT+"/lookup?q="+url.QueryEscape(slugs[1]), nil)["mark"]; got != "unknown" {
+		t.Fatal("lookup mark", got)
+	}
+	if got := b.obj("GET", llIT+"/lookup?q="+url.QueryEscape(slugs[1]), nil)["mark"]; got != "" {
+		t.Fatal("mark leaked", got)
+	}
 	a.do(400, "POST", llIT+"/known", J{"slug": "  "})
 	view := a.obj("GET", llIT+"/sets/"+set+"?mark=unknown", nil)
 	if llN(view["total"]) != 1 || llN(llO(view["marks"])["known"]) != 1 {
