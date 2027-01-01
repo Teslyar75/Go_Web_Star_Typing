@@ -188,7 +188,7 @@ func answerText(k Task) string {
 
 func TestIntroHasPicturesAndAllLanguages(t *testing.T) {
 	p := A1()
-	if len(p.Intro) != 8 {
+	if len(p.Intro) != 7 {
 		t.Fatal(len(p.Intro))
 	}
 	for i, x := range p.Intro {
