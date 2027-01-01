@@ -185,3 +185,20 @@ func answerText(k Task) string {
 	}
 	return k.Answer()
 }
+
+func TestIntroHasPicturesAndAllLanguages(t *testing.T) {
+	p := A1()
+	if len(p.Intro) != 8 {
+		t.Fatal(len(p.Intro))
+	}
+	for i, x := range p.Intro {
+		if x.Art == "frame" && (x.N < 0 || x.N >= len(p.Frames)) || x.Art != "frame" && x.Art != "planet" && x.Art != "surface" {
+			t.Fatal(i, x.Art, x.N)
+		}
+		for _, v := range x.Text {
+			if v == "" {
+				t.Fatal(i, "нет перевода")
+			}
+		}
+	}
+}

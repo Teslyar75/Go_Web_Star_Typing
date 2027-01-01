@@ -248,7 +248,7 @@ def write(path: Path, data) -> None:
 
 
 pack = {
-    "ui": UI, "target": TARGET, "prologue": list(st.PROLOGUE), "prompts": {k: tr(v) for k, v in PROMPTS_RU.items()}, "parts": {p: tr(sheet.part_name(p)) for p in x.PARTS},
+    "ui": UI, "target": TARGET, "prologue": list(st.PROLOGUE), "intro": [{"art": a, "n": n, "text": list(t)} for a, n, t in st.INTRO], "prompts": {k: tr(v) for k, v in PROMPTS_RU.items()}, "parts": {p: tr(sheet.part_name(p)) for p in x.PARTS},
     "names": {t: tr(sheet.theme_name(t)) for t in ("family", "food", "home", "travel", "service", "study", "leisure", "nature", "work", "final")},
     "cast": {who: {"name": [name[2] if u == "uk" else name[1] if u == "ru" else name[0] for u in UI], "about": list(about)} for who, (name, about) in fr.CAST.items()},
     "frames": [{"theme": t, "text": list(text), "page": fr.PAGES[n // fr.PER_PAGE], "box": list(fr.BOXES[n // fr.PER_PAGE][n % fr.PER_PAGE])} for n, (t, text) in enumerate(fr.FRAMES)],

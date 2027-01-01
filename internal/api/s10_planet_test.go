@@ -173,7 +173,20 @@ func TestPlanetMockExamWaitsForTheTopics(t *testing.T) {
 		t.Fatal(last)
 	}
 	p.do(409, "POST", "/api/planet/start", `{"theme":"final","part":"read","lang":"en"}`)
+	p.do(409, "POST", "/api/planet/start", `{"theme":"food","part":"test","lang":"en"}`)
 	t.Setenv("DEV_PILOTS", "Planet5")
+	home := p.obj("GET", "/api/planet?lang=en", nil)
+	for _, v := range home["themes"].([]any) { // разработчику открыты все темы и проверки
+		if x := v.(map[string]any); x["open"] != true || x["test_open"] != true {
+			t.Fatal(x["id"], x["open"], x["test_open"])
+		}
+	}
+	for _, v := range home["land"].(map[string]any)["sectors"].([]any) {
+		if v.(map[string]any)["open"] != true {
+			t.Fatal(v)
+		}
+	}
+	p.obj("POST", "/api/planet/start", `{"theme":"food","part":"test","lang":"en"}`)
 	p.do(404, "POST", "/api/planet/start", `{"theme":"final","part":"words","lang":"en"}`)
 	out := p.obj("POST", "/api/planet/start", `{"theme":"final","part":"read","lang":"en"}`)
 	if out["paper"].(map[string]any)["size"] != 10.0 {

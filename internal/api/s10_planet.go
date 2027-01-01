@@ -170,7 +170,7 @@ func planetHome(c *ctx) (any, error) {
 	}
 	u := func(v planet.Seven) string { return p.At(v, ui) }
 	ut := func(v planet.Texts) string { return p.At(planet.Seven(v), ui) }
-	themes, passed := []M{}, 0
+	themes, passed, dev := []M{}, 0, c.opt() != nil && c.isDev() // разработчику открыто всё
 	for i := range p.Themes {
 		th := &p.Themes[i]
 		r := s.row(lang, th.ID)
@@ -181,7 +181,7 @@ func planetHome(c *ctx) (any, error) {
 			passed++
 		}
 		m := M{"id": th.ID, "name": u(th.Name), "heading": u(th.Heading), "title": ut(th.Story["title"]), "text": ut(th.Story[part]), "signal": th.Story[signal][at],
-			"best": r.Best, "stage": r.Stage, "due": r.Due, "test_open": r.Open("test"), "open": th.ID != planet.Final || c.planetFinalOpen(s, lang), "parts": planet.PartsOf(th.ID), "passed": r.Passed(), "closed": r.Closed(), "speakers": th.Speakers, "planet": ""}
+			"best": r.Best, "stage": r.Stage, "due": r.Due, "test_open": dev || r.Open("test"), "open": dev || th.ID != planet.Final || s.topicsPassed(lang), "parts": planet.PartsOf(th.ID), "passed": r.Passed(), "closed": r.Closed(), "speakers": th.Speakers, "planet": ""}
 		if r.Passed() {
 			m["planet"] = ut(th.Story["planet"])
 		}
@@ -190,6 +190,10 @@ func planetHome(c *ctx) (any, error) {
 	frames := make([]M, len(p.Frames))
 	for i, f := range p.Frames {
 		frames[i] = M{"theme": f.Theme, "text": u(f.Text), "page": f.Page, "box": f.Box}
+	}
+	intro := make([]M, len(p.Intro))
+	for i, x := range p.Intro {
+		intro[i] = M{"art": x.Art, "n": x.N, "text": u(x.Text)}
 	}
 	cast := M{}
 	for who, v := range p.Cast {
@@ -202,7 +206,7 @@ func planetHome(c *ctx) (any, error) {
 	for _, id := range planet.Parts {
 		parts = append(parts, M{"id": id, "name": u(p.Parts[id])})
 	}
-	return M{"lang": lang, "langs": p.Target, "frame": min(s.Frame, len(frames)-1), "energy": s.Energy, "prologue": u(p.Prologue), "themes": themes, "passed": passed, "total": len(p.Names),
+	return M{"lang": lang, "langs": p.Target, "frame": min(s.Frame, len(frames)-1), "energy": s.Energy, "prologue": u(p.Prologue), "intro": intro, "themes": themes, "passed": passed, "total": len(p.Names),
 		"frames": frames, "cast": cast, "names": names, "parts": parts, "pass": planet.Pass, "ai": c.planetAI(), "paper": planetView(s.Flight),
 		"land": c.planetLand(s, lang, ui)}, nil
 }
@@ -239,10 +243,6 @@ func (s *planetState) topicsPassed(lang string) bool {
 		}
 	}
 	return true
-}
-
-func (c *ctx) planetFinalOpen(s *planetState, lang string) bool {
-	return s.topicsPassed(lang) || c.opt() != nil && c.isDev()
 }
 
 func planetPlace(c *ctx) (any, error) {
@@ -294,7 +294,7 @@ func planetStart(c *ctx) (any, error) {
 		if b.Theme == planet.Final && !final(s) {
 			return nil, herr(409, "pass the topics first")
 		}
-		if !row.Open(b.Part) {
+		if !dev && !row.Open(b.Part) {
 			return nil, herr(409, "test is closed")
 		}
 		f.Seed = row.Flown

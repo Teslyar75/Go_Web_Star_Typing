@@ -82,13 +82,18 @@ type Theme struct {
 type Texts []string
 
 type Pack struct {
-	UI       []string         `json:"ui"`
-	Target   []string         `json:"target"`
-	Prologue Seven            `json:"prologue"`
-	Prompts  map[string]Seven `json:"prompts"`
-	Parts    map[string]Seven `json:"parts"`
-	Names    map[string]Seven `json:"names"`
-	Cast     map[string]struct {
+	UI       []string   `json:"ui"`
+	Target   []string   `json:"target"`
+	Prologue Seven      `json:"prologue"`
+	Intro    []struct { // вступление: рисунок — кадр комикса, стадия планеты или пейзаж
+		Art  string `json:"art"`
+		N    int    `json:"n"`
+		Text Seven  `json:"text"`
+	} `json:"intro"`
+	Prompts map[string]Seven `json:"prompts"`
+	Parts   map[string]Seven `json:"parts"`
+	Names   map[string]Seven `json:"names"`
+	Cast    map[string]struct {
 		Name  Seven `json:"name"`
 		About Seven `json:"about"`
 	} `json:"cast"`
