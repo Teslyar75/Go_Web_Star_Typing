@@ -188,7 +188,7 @@ func Quality(answers []string, said, lang string) int {
 			continue
 		}
 		if heard(want, got, lang) {
-			best = max(best, speech.ScoreHeard(strings.Join(want, " "), strings.Join(got, " ")))
+			best = max(best, speech.ScoreHeard(strings.Join(want, " "), strings.Join(got, " "), ""))
 		}
 	}
 	return best

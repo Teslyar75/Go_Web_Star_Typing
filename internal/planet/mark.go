@@ -136,7 +136,11 @@ func Percent(points, full int) int {
 
 // WrongWord — первое слово пилота, которое расходится с образцом; пусто — не хватает конца.
 func (t *Task) WrongWord(typed, lang string) string {
-	want := PlainWords(closest(t.Answers, typed, lang))
+	return wrongWord(closest(t.Answers, typed, lang), typed)
+}
+
+func wrongWord(expected, typed string) string {
+	want := PlainWords(expected)
 	for i, w := range strings.Fields(strings.NewReplacer("'", " ", "’", " ").Replace(typed)) {
 		if p := PlainWords(w); len(p) != 1 || i >= len(want) || p[0] != want[i] {
 			return strings.Trim(w, ".,!?")

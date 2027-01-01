@@ -100,7 +100,7 @@ func isHeavy(r *http.Request) bool {
 // У них отдельные места, и очередь записей пилота они не занимают.
 func isLong(p string) bool {
 	return under(p, "/api/orion", "/api/english/asr", "/api/catalog", "/api/texts", "/api/import", "/api/lab", "/api/tts",
-		"/api/lounge/terminal", "/api/planet/tell", "/api/planet/appeal", "/api/quotes", "/api/slideshow", "/api/reader", "/api/radio", "/api/portal/mt-sync", "/api/v1/github",
+		"/api/lounge/terminal", "/api/planet/tell", "/api/planet/appeal", "/api/planet/sector/appeal", "/api/quotes", "/api/slideshow", "/api/reader", "/api/radio", "/api/portal/mt-sync", "/api/v1/github",
 		"/api/v1/auth/email", "/api/v1/auth/forgot", "/api/v1/auth/google")
 }
 

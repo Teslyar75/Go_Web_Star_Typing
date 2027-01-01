@@ -42,6 +42,15 @@ type planetState struct {
 	Energy int                    `json:"energy"`
 	Exam   map[string]*planet.Row `json:"exam"`
 	Flight *planet.Flight         `json:"flight,omitempty"`
+
+	Name    string                   `json:"name"`    // как звать терраформер
+	Sectors map[string]*planetValley `json:"sectors"` // «en:a1-1»
+	Named   map[string]int           `json:"named"`   // «en:tree» — сколько раз назвал сам
+	Sorties int                      `json:"sorties"` // удачных вылетов: меняет порядок слов
+	Sector  *planet.Sector           `json:"sector,omitempty"`
+	Day     string                   `json:"day"`     // за какой день считается Counted
+	Counted int                      `json:"counted"` // энергии за этот день уже начислено
+	XPSeen  *int                     `json:"xp_seen"` // баллы пилота, уже обменянные на энергию
 }
 
 func (s *planetState) row(lang, theme string) *planet.Row {
@@ -62,6 +71,18 @@ func planetRead(raw string) *planetState {
 	if s.Exam == nil {
 		s.Exam = map[string]*planet.Row{}
 	}
+	if s.Name == "" {
+		s.Name = "Max"
+	}
+	if s.Sectors == nil {
+		s.Sectors = map[string]*planetValley{}
+	}
+	if s.Named == nil {
+		s.Named = map[string]int{}
+	}
+	if x := s.Sector; x != nil && planet.A1().Land.SectorAt(x.ID) < 0 {
+		s.Sector = nil
+	}
 	if f := s.Flight; f != nil && f.Tasks() == nil { // тему убрали из материала
 		s.Flight = nil
 	}
@@ -76,12 +97,22 @@ func (c *ctx) planetLoad() (*planetState, error) {
 	if err != nil {
 		return nil, err
 	}
-	return planetRead(str(row["state"])), nil
+	s := planetRead(str(row["state"]))
+	xp, err := c.planetXP()
+	if err != nil {
+		return nil, err
+	}
+	s.settle(xp, time.Now())
+	return s, nil
 }
 
 // planetChange меняет прогресс одной транзакцией: ответ ИИ ждут долго, и за это время лист мог уйти вперёд.
 func (c *ctx) planetChange(fn func(s *planetState) (any, error)) (out any, err error) {
 	p, err := c.me()
+	if err != nil {
+		return nil, err
+	}
+	xp, err := c.planetXP()
 	if err != nil {
 		return nil, err
 	}
@@ -94,6 +125,7 @@ func (c *ctx) planetChange(fn func(s *planetState) (any, error)) (out any, err e
 			return err
 		}
 		s := planetRead(raw)
+		s.settle(xp, time.Now())
 		var err error
 		if out, err = fn(s); err != nil {
 			return err
@@ -170,7 +202,8 @@ func planetHome(c *ctx) (any, error) {
 		parts = append(parts, M{"id": id, "name": u(p.Parts[id])})
 	}
 	return M{"lang": lang, "langs": p.Target, "frame": min(s.Frame, len(frames)-1), "energy": s.Energy, "prologue": u(p.Prologue), "themes": themes, "passed": passed, "total": len(p.Names),
-		"frames": frames, "cast": cast, "names": names, "parts": parts, "pass": planet.Pass, "ai": c.planetAI(), "paper": planetView(s.Flight)}, nil
+		"frames": frames, "cast": cast, "names": names, "parts": parts, "pass": planet.Pass, "ai": c.planetAI(), "paper": planetView(s.Flight),
+		"land": c.planetLand(s, lang, ui)}, nil
 }
 
 // planetView — начатый лист без верных ответов.
@@ -201,6 +234,7 @@ func planetPlace(c *ctx) (any, error) {
 	var b struct {
 		Lang  string `json:"lang"`
 		Frame *int   `json:"frame"`
+		Name  string `json:"name"`
 	}
 	if err := c.bind(&b); err != nil {
 		return nil, err
@@ -212,7 +246,13 @@ func planetPlace(c *ctx) (any, error) {
 		if b.Frame != nil {
 			s.Frame = max(-1, min(*b.Frame, len(planet.A1().Frames)-1))
 		}
-		return M{"lang": s.Lang, "frame": s.Frame}, nil
+		if b.Name != "" {
+			if !planetNameOK.MatchString(b.Name) { // латиницей: имя узнают и клавиатура, и микрофон
+				return nil, herr(422, "invalid name")
+			}
+			s.Name = strings.ToUpper(b.Name[:1]) + strings.ToLower(b.Name[1:])
+		}
+		return M{"lang": s.Lang, "frame": s.Frame, "name": s.Name}, nil
 	})
 }
 
@@ -388,12 +428,8 @@ func planetAppeal(c *ctx) (any, error) {
 	if was.Rejected == nil || was.Rejected.Asked {
 		return nil, herr(409, "nothing to appeal")
 	}
-	reply := c.planetAsk(planet.AppealPrompt(t, was.Rejected.Said, planetStudy[was.Lang], planetUI[orEmpty(c.uiLang(), "ru")]))
-	var d struct {
-		Accept  *bool  `json:"accept"`
-		Comment string `json:"comment"`
-	}
-	if json.Unmarshal([]byte(planetJSON.FindString(reply)), &d) != nil || d.Accept == nil {
+	accept, comment, ok := c.planetRule(planet.AppealPrompt(t, was.Rejected.Said, planetStudy[was.Lang], planetUI[orEmpty(c.uiLang(), "ru")]))
+	if !ok {
 		return M{"answered": false, "paper": planetView(s.Flight)}, nil // нет связи: можно спросить ещё раз
 	}
 	return c.planetChange(func(s *planetState) (any, error) {
@@ -401,13 +437,13 @@ func planetAppeal(c *ctx) (any, error) {
 			return nil, err
 		}
 		out := M{"paper": nil}
-		if *d.Accept {
+		if accept {
 			out = planetDone(s, s.Flight.Won())
 		} else {
 			s.Flight.Rejected.Asked = true
 			out["paper"] = planetView(s.Flight)
 		}
-		out["answered"], out["accept"], out["comment"] = true, *d.Accept, cut(d.Comment, 300)
+		out["answered"], out["accept"], out["comment"] = true, accept, comment
 		return out, nil
 	})
 }

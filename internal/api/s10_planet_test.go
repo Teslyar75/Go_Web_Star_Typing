@@ -104,3 +104,63 @@ func TestPlanetNeedsLoginToPlay(t *testing.T) {
 		t.Fatal("лист закрыт")
 	}
 }
+
+func TestPlanetSectorFromOrderToStars(t *testing.T) {
+	p := pilot(t, setup(t), "Planet4")
+	land := func() map[string]any { return p.obj("GET", "/api/planet?lang=en", nil)["land"].(map[string]any) }
+	first := land()
+	if s := first["sectors"].([]any); len(s) != 6 || s[0].(map[string]any)["open"] != true || s[1].(map[string]any)["open"] != false || first["name"] != "Max" {
+		t.Fatal("карта", first)
+	}
+	p.do(409, "POST", "/api/planet/sector", `{"id":"a1-2","lang":"en"}`)
+	p.do(404, "POST", "/api/planet/sector", `{"id":"a1-9","lang":"en"}`)
+	p.do(422, "PUT", "/api/planet/place", `{"name":"Робот"}`)
+	if p.obj("PUT", "/api/planet/place", `{"name":"rex"}`)["name"] != "Rex" {
+		t.Fatal("имя")
+	}
+	view := p.obj("POST", "/api/planet/sector", `{"id":"a1-1","lang":"en"}`)["sector"].(map[string]any)
+	// сервер знает сектор по тому же seed: соберём верные ответы рядом
+	mirror := planet.NewSector("a1-1", "en", "ru", 0, nil, nil, func(string) int { return 0 })
+	if view["task"] != mirror.Task("Rex") || view["size"] != 11.0 {
+		t.Fatal("задание", view["task"], mirror.Task("Rex"))
+	}
+	if raw, _ := json.Marshal(view); strings.Contains(string(raw), mirror.Phrase(1)) {
+		t.Fatal("верный приказ ушёл в браузер раньше времени")
+	}
+	bad := p.obj("POST", "/api/planet/sector/answer", map[string]any{"n": 0, "text": "zzz"})
+	if bad["verdict"].(map[string]any)["ok"] != false || bad["energy"] != 2.0 {
+		t.Fatal("ошибка энергию не тратит", bad)
+	}
+	mirror.Answer("zzz", nil, "Rex")
+	p.obj("POST", "/api/planet/sector/do", map[string]any{"n": 0, "do": "harder"})
+	mirror.Raise(1)
+	var out map[string]any
+	for n := 0; !mirror.Over(); n++ {
+		say := mirror.Phrase(mirror.Level())
+		if !mirror.Built() {
+			say = "Rex, " + say
+		}
+		out = p.obj("POST", "/api/planet/sector/answer", map[string]any{"n": n, "heard": []string{say}})
+		mirror.Answer("", []string{say}, "Rex")
+		if out["verdict"].(map[string]any)["ok"] != true {
+			t.Fatal(n, say, out)
+		}
+	}
+	p.do(409, "POST", "/api/planet/sector/answer", map[string]any{"n": 11, "text": "x"})
+	if r := out["result"].(map[string]any); r["stars"] != 3.0 || r["next"] != "a1-2" || out["energy"] != 1.0 {
+		t.Fatal("итог", r, out["energy"])
+	}
+	s := land()["sectors"].([]any)
+	if s[0].(map[string]any)["stars"] != 3.0 || s[0].(map[string]any)["paid"] != false || s[1].(map[string]any)["open"] != true {
+		t.Fatal("карта после победы", s[0])
+	}
+	// повтор пройденного сектора снова стоит энергию; без энергии не лететь
+	p.obj("POST", "/api/planet/sector", `{"id":"a1-1","lang":"en"}`)
+	if p.obj("POST", "/api/planet/sector/do", `{"do":"stop"}`)["sector"] != nil {
+		t.Fatal("вылет закрыт")
+	}
+	de := p.obj("GET", "/api/planet?lang=de", nil)["land"].(map[string]any)["sectors"].([]any)
+	if de[0].(map[string]any)["stars"] != 0.0 {
+		t.Fatal("языки смешались")
+	}
+}

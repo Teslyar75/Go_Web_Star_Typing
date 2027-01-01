@@ -113,7 +113,7 @@ def parity(pack: dict) -> dict:
                     for i, lang in enumerate(TARGET):
                         want = [(p["label"][5], p["want"][i]) for p in task["points"]]
                         k = x.Task("open", "", points=want, minimum=task["minimum"][i])
-                        for text in {task["answers"][i][0] if task["answers"][i] else "", " ".join(rnd.choice(pools[i])[0] for _ in range(6)), "?"}:
+                        for text in sorted({task["answers"][i][0] if task["answers"][i] else "", " ".join(rnd.choice(pools[i])[0] for _ in range(6)), "?"}):
                             m = x.judge(k, text)
                             rows["judge"].append([[w for _l, w in want], task["minimum"][i], text, m.points, m.words, m.score()])
 
@@ -149,6 +149,94 @@ def parity(pack: dict) -> dict:
     return rows
 
 
+def sectors() -> dict:
+    """Приказы терраформеру: кусочки фраз, из которых складывается любой приказ и доклад."""
+    from stamina import planet_lessons as pl, planet_phrases as pp, planet_scene as ps, planet_valley as pv
+    from stamina.lounge import planet_capsule as cap
+
+    def lex(t: str) -> dict:
+        do = [f"{pp._VERB[u][pp.VERB_OF[t]]} {pp._what(t, u)}" for u in UI]
+        other = "stone" if t != "stone" else "tree"
+        gap = []
+        for lang in TARGET:
+            one = pp.frame(t, lang, 1)
+            gap.append(one[0].lower() + one[1:-1])
+            assert pp.frame(t, lang, 2, other).endswith(gap[-1] + "."), (t, lang)
+        return {"words": [list(pv.answers(t, lang)) for lang in TARGET], "name": [pv.word(t, u) for u in UI], "do": do, "gap": gap, "go": [pp._go(t, u) for u in UI],
+                "what": [pp._what(t, u) for u in UI], "the": [pp._the(t, u) for u in UI], "near": [pp._near(t, u) for u in UI]}
+    return {"things": {t: lex(t) for t in pv.THINGS}, "sky": list(pv.SKY), "themes": [{"id": k, "name": tr(cap.theme_name(k)), "things": list(v)} for k, v in pv.THEMES.items()],
+            "and": [pp._AND[u] for u in UI], "back": [pp._BACK[u] for u in UI], "see": [pp._SEE[u] for u in UI], "green": [pp._GREEN[u] for u in UI],
+            "same": [[list(p) for p in pp._SAME[lang]] for lang in TARGET], "spoken": [sorted(pp.spoken(lang)) for lang in TARGET],
+            "lessons": [[pl.LESSONS[lang][n][1] for n in (1, 2, 3)] for lang in TARGET], "ground": [list(c) for c in ps.GROUND], "sky_spots": len(ps.SKY), "home": list(ps.HOME), "lake": list(ps.LAKE)}
+
+
+def sector_parity() -> dict:
+    """Фразы и решения образца: приказы всех ступеней, набранное, услышанное и целые контрольные."""
+    from types import SimpleNamespace as NS
+    from stamina import planet_phrases as pp, planet_scene as ps, planet_valley as pv
+    from stamina.lounge.planet_capsule import Capsule
+    rnd, rows, things = random.Random(11), {"sentence": [], "order": [], "heard": [], "flight": []}, list(pv.THINGS)
+    noise = ["the", "no", "un", "la", "und", "hond", "tri", "please", "max"]
+
+    def spoil(s: str) -> str:
+        w, k = s.rstrip(".").split(), rnd.randrange(7)
+        n = rnd.randrange(len(w))
+        if k == 0 and len(w) > 1:
+            w.pop(n)
+        elif k == 1:
+            w[n] = w[n][:-1] or w[n]
+        elif k == 2:
+            w.insert(n, rnd.choice(noise))
+        elif k == 3:
+            w[n] = rnd.choice(pv.answers(rnd.choice(things), "en"))
+        elif k == 4:
+            return "Max, " + s
+        elif k == 5:
+            return " ".join(pp.plain_words(s))
+        else:
+            for a, b in pp._SAME[lang]:
+                if b.strip() in s.lower():
+                    return s.lower().replace(b.strip(), a.strip(), 1)
+        return " ".join(w)
+    for lang in TARGET:
+        for t in things:
+            for level in (1, 2, 3):
+                anchor = rnd.choice([x for x in things if x != t and x not in pv.SKY])
+                full = pp.sentence(t, lang, level, anchor)
+                rows["sentence"].append([t, lang, level, anchor, full, pp.sentence(t, "ru", level, anchor), pp.frame(t, lang, level, anchor)])
+                for said in sorted({full, spoil(full), spoil(full), pp.sentence(rnd.choice(things), lang, level, anchor), pv.word(t, lang)}):
+                    got = []
+                    plan = rnd.randint(1, level)
+                    f = NS(over=False, built=False, thing=t, told=0)
+                    me = NS(flight=f, lang=lang, level_now=plan, report=[], msg="", color="", anchor=lambda a=anchor: a, game=NS(name="Max", redraw=lambda: None),
+                            phrase=lambda n=None, t=t, a=anchor, p=plan: pp.sentence(t, lang, n or p, a), _answered=lambda lv, why, q=0, said="", said_by="": got.append((lv, q)))
+                    me._named = lambda w, h, me=me: Capsule._named(me, w, h)
+                    Capsule.submit(me, said)
+                    rows["order"].append([t, lang, plan, anchor, said, got[0][0] if got else -1])      # -1 — слово верное, но это не приказ
+                    got.clear()
+                    Capsule.heard(me, [said])
+                    rows["heard"].append([t, lang, plan, anchor, said, *got[0]])
+    for theme, own in pv.THEMES.items():          # где что встанет и о чём доклад
+        for _ in range(12):
+            queue = rnd.sample(own, len(own))
+            me = NS(flight=pv.Flight(queue), places={}, pos=tuple(map(float, ps.HOME)), report=[])
+            levels, places = [], []
+            for t in queue:
+                level = rnd.randint(me.flight.level, 3)
+                anchor = Capsule.anchor(me)
+                me.flight.answer(True, level)
+                place = Capsule.slot(me, t, level, anchor)
+                me.places[t] = place
+                goal = ps.GROUND[place] if t not in pv.SKY else (ps.GROUND[me.places[anchor]] if anchor in me.places else ps.LAKE) if level > 1 else None
+                stop = (round(me.pos[0]), round(me.pos[1])) if goal is None else (min(ps.N - 2, goal[0] + 2), max(1, goal[1] - 1))
+                me.pos = tuple(map(float, ps.HOME if level >= 3 and stop != ps.HOME else stop))
+                levels.append(level)
+                places.append([place, *stop])
+            Capsule._make_report(me)
+            rows["flight"].append([queue, levels, places, [[k, list(v)] for k, v in me.report]])
+    return rows
+
+
 def write(path: Path, data) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     raw = json.dumps(data, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
@@ -165,5 +253,7 @@ pack = {
 }
 for who in fr.CAST:
     assert pack["cast"][who]["name"] == [st.name(who, u) for u in UI]
+pack["sectors"] = sectors()
 write(OUT / "a1.json.gz", pack)
 write(OUT / "testdata" / "parity.json.gz", parity(pack))
+write(OUT / "testdata" / "sectors.json.gz", sector_parity())

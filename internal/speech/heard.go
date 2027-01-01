@@ -89,9 +89,13 @@ func phoneKey(text string) string {
 	return clean
 }
 
-func alike(e, g string) bool {
-	if e == g {
+// alike — засчитано ли слово; forms — формы изучаемого слова: к нему мягче, это опора задания.
+func alike(e, g string, forms map[string]bool) bool {
+	if e == g || forms[e] && forms[g] {
 		return true
+	}
+	if forms[e] {
+		return len(e) >= 3 && (Similarity(phoneKey(e), phoneKey(g)) >= .6 || g != "" && strings.HasPrefix(e, g))
 	}
 	if len(e) <= 2 || len(g) <= 2 { // короткие служебные слова — только точно
 		return false
@@ -99,26 +103,75 @@ func alike(e, g string) bool {
 	return Similarity(e, g) >= .8 || soundex(e) == soundex(g) || Similarity(phoneKey(e), phoneKey(g)) >= .72
 }
 
-// ScoreHeard — доля слов образца, прозвучавших по порядку, %.
-func ScoreHeard(expected, heard string) int {
+func subsequence(needle, hay string) bool {
+	i := 0
+	for j := 0; j < len(hay) && i < len(needle); j++ {
+		if hay[j] == needle[i] {
+			i++
+		}
+	}
+	return i == len(needle)
+}
+
+// ScoreHeard — доля слов образца, прозвучавших по порядку, %. target — слово, без которого смысл потерян; пусто — такого нет.
+func ScoreHeard(expected, heard, target string) int {
 	exp, got := Tokens(expected), Tokens(heard)
-	if len(exp) == 0 {
+	n, m := len(exp), len(got)
+	if n == 0 {
 		return 0
 	}
-	prev := make([]int, len(got)+1)
-	for _, e := range exp {
-		cur := make([]int, len(got)+1)
+	forms := map[string]bool{}
+	if target = strings.ToLower(target); target != "" {
+		forms = WordForms(target)
+	}
+	dp := make([][]int, n+1)
+	dp[0] = make([]int, m+1)
+	for i, e := range exp {
+		dp[i+1] = make([]int, m+1)
 		for j, g := range got {
 			hit := 0
-			if alike(e, g) {
+			if alike(e, g, forms) {
 				hit = 1
 			}
-			cur[j+1] = max(prev[j+1], cur[j], prev[j]+hit)
+			dp[i+1][j+1] = max(dp[i][j+1], dp[i+1][j], dp[i][j]+hit)
 		}
-		prev = cur
 	}
-	score := pct(prev[len(got)], len(exp))
-	if Similarity(phoneKey(expected), phoneKey(heard)) >= .86 { // фраза прозвучала целиком, слова разошлись лишь на слух
+	score, has, exact, near := pct(dp[n][m], n), false, false, false
+	for _, e := range exp {
+		has = has || forms[e]
+	}
+	for i, j := n, m; i > 0 && j > 0; {
+		e, g := exp[i-1], got[j-1]
+		if alike(e, g, forms) && dp[i][j] == dp[i-1][j-1]+1 {
+			if forms[e] {
+				exact = exact || forms[g]
+				near = near || !forms[g]
+			}
+			i, j = i-1, j-1
+		} else if dp[i-1][j] >= dp[i][j-1] {
+			i--
+		} else {
+			j--
+		}
+	}
+	whole := Similarity(phoneKey(expected), phoneKey(heard))
+	if !has {
+		if whole >= .86 { // фраза прозвучала целиком, слова разошлись лишь на слух
+			score = max(score, 84)
+		}
+		return score
+	}
+	ok := exact || near
+	if key := phoneKey(target); !ok && len(key) >= 2 { // слово могло слиться с соседними
+		ok = subsequence(key, phoneKey(heard))
+	}
+	if !ok {
+		return min(score, 59)
+	}
+	if !exact {
+		score = min(score, 88)
+	}
+	if whole >= .7 {
 		score = max(score, 84)
 	}
 	return score

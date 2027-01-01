@@ -99,6 +99,7 @@ type Pack struct {
 		Box   [4]int `json:"box"`
 	} `json:"frames"`
 	Themes []Theme `json:"themes"`
+	Land   Land    `json:"sectors"`
 }
 
 // A1 — материал уровня. Только для чтения.
