@@ -1,0 +1,12 @@
+[Unit]
+Description=Мост Ориона для Star Typing (127.0.0.1:4096)
+After=freellmapi.service
+
+[Service]
+Environment=PATH=%h/.local/bin:%h/.opencode/bin:/usr/local/bin:/usr/bin
+ExecStart=/usr/bin/python3 %h/.local/share/orion-bridge/orion_bridge.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
