@@ -16,6 +16,7 @@ import (
 
 type Config struct {
 	WebDir     string // чистый клон Wed_Star_Typing_Version
+	DistDir    string // DIST_DIR: готовый интерфейс отдельно от кода сайта; пусто — WEB_DIR/frontend/dist
 	StaminaDir string // чистый клон My_Stamina: словари и движок языков
 	Python     string
 	DataDir    string
@@ -46,7 +47,13 @@ type App struct{ Addr, Dir string }
 var own = map[string]bool{"DATABASE_URL": true, "PUBLIC_DOMAIN": true, "PUBLIC_SERVER": true,
 	"STAMINA_REPO_ROOT": true, "CI": true, "ALLOW_DEV_SECRET": true}
 
-func (c *Config) Dist() string    { return filepath.Join(c.WebDir, "frontend", "dist") }
+// Dist — собранный интерфейс: своя папка DIST_DIR, иначе сборка внутри WEB_DIR.
+func (c *Config) Dist() string {
+	if c.DistDir != "" {
+		return c.DistDir
+	}
+	return filepath.Join(c.WebDir, "frontend", "dist")
+}
 func (c *Config) Backend() string { return filepath.Join(c.WebDir, "backend") }
 func (c *Config) Public() bool    { return c.Domain != "" }
 
@@ -147,6 +154,12 @@ func Load(path string) (*Config, error) {
 	}
 	c.Python = dir("PYTHON", py)
 	c.Database = dir("DATABASE", filepath.Join(c.DataDir, "star_typing.db"))
+	if d := get("DIST_DIR", ""); d != "" {
+		if !filepath.IsAbs(d) {
+			d = filepath.Join(base, d)
+		}
+		c.DistDir = filepath.Clean(d)
+	}
 	if d := get("DESKTOP_DATA_DIR", ""); d != "" {
 		if !filepath.IsAbs(d) {
 			d = filepath.Join(base, d)

@@ -318,6 +318,8 @@ if ($item.program) { Start-Process $item.program -ArgumentList "`"$($item.arg)`"
 if (-not (Get-Server)) {
     foreach ($p in $ports) { Close-OldServer $p }
     Start-Helpers
+    # Новая сборка ждёт рядом: ставим, только когда сервер закрыт.
+    if (Test-Path -LiteralPath "$Exe.new") { try { Move-Item -LiteralPath "$Exe.new" $Exe -Force } catch {} }
     Start-Process $Exe -WorkingDirectory $PSScriptRoot -WindowStyle Minimized
 }
 if ($item.program) { exit }

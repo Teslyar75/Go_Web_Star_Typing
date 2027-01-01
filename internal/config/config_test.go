@@ -17,6 +17,14 @@ func TestLoad(t *testing.T) {
 	if c.WebDir != filepath.Join(dir, "сайт") || c.Workers != 3 || c.Public() || len(c.Extra) != 1 || c.Extra["SMTP_HOST"] != "mail.example.com" {
 		t.Errorf("%+v", c)
 	}
+	if c.Dist() != filepath.Join(dir, "сайт", "frontend", "dist") {
+		t.Errorf("интерфейс по умолчанию: %s", c.Dist())
+	}
+	own := filepath.Join(dir, "own.env")
+	_ = os.WriteFile(own, []byte("WEB_DIR=сайт\nDIST_DIR=site\n"), 0o600)
+	if o, err := Load(own); err != nil || o.Dist() != filepath.Join(dir, "site") || o.WebDir != filepath.Join(dir, "сайт") || len(o.Extra) != 0 {
+		t.Errorf("DIST_DIR: %+v %v", o, err)
+	}
 	if len(c.Listen) != 2 || len(c.Apps) != 1 || c.Apps[0] != (App{"localhost:3", filepath.Join(dir, "моб")}) {
 		t.Errorf("%+v", c)
 	}
