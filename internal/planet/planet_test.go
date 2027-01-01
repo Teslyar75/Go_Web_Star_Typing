@@ -59,7 +59,7 @@ func as[T any](raw json.RawMessage) (v T) {
 func TestEveryPaperCanBePassed(t *testing.T) {
 	p := A1()
 	sizes := map[string]int{"interview": 8, "words": 10, "rule": 10, "listen": 8, "read": 6, "scene": 10, "story": 2, "letter": 6, "test": 12}
-	for _, th := range p.Themes {
+	for _, th := range p.Themes[:len(p.Themes)-1] {
 		for _, part := range Parts {
 			for _, lang := range p.Target {
 				for _, ui := range []string{"ru", "en", "fr"} {
@@ -140,4 +140,48 @@ func TestReadGrade(t *testing.T) {
 			t.Fatal("оценки тут нет:", s)
 		}
 	}
+}
+
+func TestMockExam(t *testing.T) {
+	p, sizes := A1(), map[string]int{"listen": 10, "read": 10, "letter": 6, "interview": 9}
+	for _, lang := range p.Target {
+		for _, part := range Modules {
+			for seed := range 40 {
+				tasks := p.Paper(Final, part, lang, "uk", seed)
+				if n := len(tasks); n != sizes[part] && (part != "letter" || n < 6 || n > 7) {
+					t.Fatalf("%s: %d заданий", part, n)
+				}
+				for i, k := range tasks {
+					if k.Prompt == "" || k.Kind != "open" && !k.Right(answerText(k), lang) {
+						t.Fatalf("%s %s: задание не сдать: %+v", part, lang, k)
+					}
+					if open := k.Kind == "open"; open != (part == "letter" && i == len(tasks)-1 || part == "interview" && i == 0) {
+						t.Fatalf("%s: рассказ не на своём месте (%d)", part, i)
+					}
+				}
+			}
+		}
+	}
+	if p.Paper(Final, "words", "en", "ru", 0) != nil && len(p.Paper(Final, "words", "en", "ru", 0)) > 0 {
+		t.Fatal("в экзамене только четыре модуля")
+	}
+	r := &Row{}
+	for i, m := range Modules {
+		if level, fuel := r.RecordExam(m, 59+i); level || fuel != (i > 0) {
+			t.Fatal(m, level, fuel)
+		}
+	}
+	if level, _ := r.RecordExam("listen", 60); !level || !r.Passed() || !r.Closed() {
+		t.Fatal("все четыре модуля сданы — уровень подтверждён", r)
+	}
+	if level, fuel := r.RecordExam("listen", 90); level || fuel || r.Best["listen"] != 90 {
+		t.Fatal("подтверждают один раз", r)
+	}
+}
+
+func answerText(k Task) string {
+	if k.Kind == "spell" {
+		return strings.Join(strings.Split(k.Answer(), ""), " ")
+	}
+	return k.Answer()
 }

@@ -129,6 +129,21 @@ func (r *Row) Record(part string, percent int, today time.Time) bool {
 	return true
 }
 
+// RecordExam записывает модуль пробного экзамена. level — только что сданы все четыре, и уровень подтверждён.
+func (r *Row) RecordExam(part string, percent int) (level, fuel bool) {
+	if r.Best == nil {
+		r.Best = map[string]int{}
+	}
+	fuel = r.Best[part] < Pass && percent >= Pass
+	r.Best[part] = max(r.Best[part], percent)
+	r.Flown++
+	if !r.Closed() && !slices.ContainsFunc(Modules, func(p string) bool { return r.Best[p] < Pass }) {
+		r.Stage, r.Due = len(Repeat)+1, ""
+		return true, fuel
+	}
+	return false, fuel
+}
+
 // Percent — доля набранных баллов.
 func Percent(points, full int) int {
 	return int(math.RoundToEven(100 * float64(points) / float64(max(1, full))))

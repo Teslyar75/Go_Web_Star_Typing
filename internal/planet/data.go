@@ -100,6 +100,10 @@ type Pack struct {
 	} `json:"frames"`
 	Themes []Theme `json:"themes"`
 	Land   Land    `json:"sectors"`
+	Final  struct {
+		Story   map[string]Texts `json:"story"`
+		Heading Seven            `json:"heading"`
+	} `json:"final"`
 }
 
 // A1 — материал уровня. Только для чтения.
@@ -108,8 +112,23 @@ var A1 = sync.OnceValue(func() *Pack {
 	if err := load("a1.json.gz", files.Open, p); err != nil {
 		panic(err)
 	}
+	p.Themes = append(p.Themes, Theme{ID: Final, Name: p.Names[Final], Heading: p.Final.Heading, Story: p.Final.Story,
+		Speakers: map[string]string{"listen": "walter", "read": "ann", "letter": "susan", "interview": "margaret"}})
 	return p
 })
+
+// Final — пробный экзамен: четыре модуля из материала всех тем. Modules — его части по порядку настоящего экзамена.
+const Final = "final"
+
+var Modules = []string{"listen", "read", "letter", "interview"}
+
+// PartsOf — из каких частей состоит тема.
+func PartsOf(theme string) []string {
+	if theme == Final {
+		return Modules
+	}
+	return Parts
+}
 
 func (p *Pack) Theme(id string) *Theme {
 	for i := range p.Themes {
@@ -313,6 +332,9 @@ func (p *Pack) Paper(theme, part, lang, ui string, seed int) []Task {
 	for _, c := range []byte(theme + ":" + part + ":" + lang) {
 		h = (h ^ uint64(c)) * 1099511628211
 	}
+	if theme == Final {
+		return p.exam(part, p.targetAt(lang), p.uiAt(ui), rand.New(rand.NewPCG(h, uint64(seed))))
+	}
 	v := seed % 2
 	b := builder{p, th, p.targetAt(lang), p.uiAt(ui), rand.New(rand.NewPCG(h, uint64(seed)))}
 	switch part {
@@ -346,6 +368,40 @@ func (p *Pack) Paper(theme, part, lang, ui string, seed int) []Task {
 	out = append(out, b.reading(v, 2)...)
 	out = append(out, b.tasks(th.Scenes[1-v][:2])...)
 	return append(out, b.task(th.Tell[v][0]))
+}
+
+// exam — модуль пробного экзамена: темы вперемешку, ни одна не повторяется, пока не прошли остальные.
+func (p *Pack) exam(part string, l, u int, rnd *rand.Rand) []Task {
+	order := rnd.Perm(len(p.Themes) - 1)
+	at := func(i int) builder { return builder{p, &p.Themes[order[i%len(order)]], l, u, rnd} }
+	out := []Task{}
+	switch part {
+	case "listen": // пять диалогов и пять коротких фраз
+		for i := 0; len(out) < 5; i++ {
+			out = append(out, at(i).dialogues(1)...)
+		}
+		for i := range 5 {
+			out = append(out, at(i+5).listening(1)...)
+		}
+	case "read": // письмо и объявление из двух разных тем
+		out = append(at(0).reading(0, 5), at(1).reading(1, 5)...)
+	case "letter": // анкета одной темы, письмо другой
+		form := at(0).th.Letter[rnd.IntN(2)]
+		mail := at(1).th.Letter[0]
+		out = append(at(0).tasks(form[:len(form)-1]), at(1).task(mail[len(mail)-1]))
+	case "interview": // рассказ по карточке, вопросы на темы и ответы собеседнику
+		v := rnd.IntN(2)
+		out = append(out, at(0).task(at(0).th.Tell[v][0]))
+		for i := range 4 {
+			b := at(i + 1)
+			out = append(out, b.tasks(sample(rnd, b.th.Asks[v], 1))...)
+		}
+		for i := range 4 { // первые реплики сценок: продолжение без начала непонятно
+			b := at(i + 5)
+			out = append(out, b.task(b.th.Scenes[rnd.IntN(2)][0]))
+		}
+	}
+	return out
 }
 
 func load(name string, from opener, dst any) error {

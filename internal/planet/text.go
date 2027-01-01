@@ -108,8 +108,10 @@ func Digits(text, lang string) string {
 		case ok:
 		case one[lang] == w:
 			d = "1"
-		case lang == "fr" && w == "de": // в номере это услышанное «deux»
+		case lang == "fr" && w == "de", lang == "en" && (w == "to" || w == "too"): // в номере это услышанные «deux» и «two»
 			d = "2"
+		case lang == "en" && w == "for":
+			d = "4"
 		case isDigits(w):
 			d = w
 		}

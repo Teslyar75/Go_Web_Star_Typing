@@ -19,7 +19,7 @@ func answerOf(t planet.Task) string {
 func TestPlanetPartFromStartToFuel(t *testing.T) {
 	p := pilot(t, setup(t), "Planet1")
 	home := p.obj("GET", "/api/planet?lang=de", nil)
-	if home["paper"] != nil || len(home["themes"].([]any)) != 6 || len(home["frames"].([]any)) != 45 || home["total"] != 10.0 || home["energy"] != 2.0 {
+	if home["paper"] != nil || len(home["themes"].([]any)) != 10 || len(home["frames"].([]any)) != 45 || home["total"] != 10.0 || home["energy"] != 2.0 {
 		t.Fatal("первый заход", home["paper"], home["energy"])
 	}
 	p.do(409, "POST", "/api/planet/start", `{"theme":"food","part":"test","lang":"de"}`)
@@ -162,5 +162,27 @@ func TestPlanetSectorFromOrderToStars(t *testing.T) {
 	de := p.obj("GET", "/api/planet?lang=de", nil)["land"].(map[string]any)["sectors"].([]any)
 	if de[0].(map[string]any)["stars"] != 0.0 {
 		t.Fatal("языки смешались")
+	}
+}
+
+func TestPlanetMockExamWaitsForTheTopics(t *testing.T) {
+	p := pilot(t, setup(t), "Planet5")
+	themes := p.obj("GET", "/api/planet?lang=en", nil)["themes"].([]any)
+	last := themes[len(themes)-1].(map[string]any)
+	if last["id"] != "final" || last["open"] != false || len(last["parts"].([]any)) != 4 {
+		t.Fatal(last)
+	}
+	p.do(409, "POST", "/api/planet/start", `{"theme":"final","part":"read","lang":"en"}`)
+	t.Setenv("DEV_PILOTS", "Planet5")
+	p.do(404, "POST", "/api/planet/start", `{"theme":"final","part":"words","lang":"en"}`)
+	out := p.obj("POST", "/api/planet/start", `{"theme":"final","part":"read","lang":"en"}`)
+	if out["paper"].(map[string]any)["size"] != 10.0 {
+		t.Fatal(out)
+	}
+	for i, k := range planet.A1().Paper("final", "read", "en", "ru", 0) {
+		out = p.obj("POST", "/api/planet/answer", map[string]any{"i": i, "text": answerOf(k)})
+	}
+	if r := out["result"].(map[string]any); r["percent"] != 100.0 || r["level"] != false {
+		t.Fatal("один модуль — ещё не уровень", r)
 	}
 }

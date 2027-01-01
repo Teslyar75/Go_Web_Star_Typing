@@ -139,6 +139,7 @@ type Result struct {
 	Passed  bool   `json:"passed"`
 	Closed  bool   `json:"closed"`
 	Due     string `json:"due"`
+	Level   bool   `json:"level"` // сдан весь пробный экзамен: уровень подтверждён
 }
 
 // Finish записывает итог в тему; nil — часть ещё идёт.
@@ -152,7 +153,11 @@ func (f *Flight) Finish(row *Row, today time.Time) *Result {
 			r.Stars++
 		}
 	}
-	r.Fuel = row.Record(f.Part, r.Percent, today)
+	if f.Theme == Final {
+		r.Level, r.Fuel = row.RecordExam(f.Part, r.Percent)
+	} else {
+		r.Fuel = row.Record(f.Part, r.Percent, today)
+	}
 	r.Passed, r.Closed, r.Due = r.Percent >= Pass, row.Closed(), row.Due
 	return r
 }

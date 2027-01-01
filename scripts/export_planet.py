@@ -19,6 +19,9 @@ UI, TARGET = fam.LANGS, x.TARGET
 TR = {u: json.loads((SRC / f"stamina/i18n/{u}.json").read_text(encoding="utf-8")) for u in UI}
 
 
+HEADING = ["Topic 10 of 10: mock exam", "Thema 10 von 10: Probeprüfung", "Thème 10 sur 10 : l'examen blanc", "Tema 10 de 10: examen de prueba", "Tema 10 di 10: esame di prova", "Тема 10 из 10: пробный экзамен", "Тема 10 з 10: пробний іспит"]
+
+
 def tr(text: str) -> list[str]:
     return [TR[u].get(text, text) for u in UI]
 
@@ -141,7 +144,7 @@ def parity(pack: dict) -> dict:
             for s in sorted(tries):
                 rows["same"].append([lang, answers, s, x.same(answers, s, lang)])
                 rows["heard"].append([lang, answers, s, x.quality(answers, s, lang)])
-        for s in ("3817", "three eight one seven", "drei acht eins sieben", "trois huit un sept", "de huit un sept", "tres ocho uno siete", "tre otto uno sette", "38 17", "", "eleven"):
+        for s in ("3817", "three eight one seven", "drei acht eins sieben", "trois huit un sept", "de huit un sept", "tres ocho uno siete", "tre otto uno sette", "38 17", "", "eleven", "five to for", "too de for"):
             rows["digits"].append([lang, s, x.digits(s, lang)])
     for name in ("Anna", "Martin"):
         for s in ("a n n a", "A, N, N, A.", "anna", "m a r t i n", ""):
@@ -253,6 +256,7 @@ pack = {
 }
 for who in fr.CAST:
     assert pack["cast"][who]["name"] == [st.name(who, u) for u in UI]
+pack["final"] = {"story": {k: list(v) for k, v in st.FINAL.items()}, "heading": HEADING}
 pack["sectors"] = sectors()
 write(OUT / "a1.json.gz", pack)
 write(OUT / "testdata" / "parity.json.gz", parity(pack))

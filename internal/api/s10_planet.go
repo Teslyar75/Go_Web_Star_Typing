@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"regexp"
+	"slices"
 	"strings"
 	"time"
 
@@ -180,7 +181,7 @@ func planetHome(c *ctx) (any, error) {
 			passed++
 		}
 		m := M{"id": th.ID, "name": u(th.Name), "heading": u(th.Heading), "title": ut(th.Story["title"]), "text": ut(th.Story[part]), "signal": th.Story[signal][at],
-			"best": r.Best, "stage": r.Stage, "due": r.Due, "test_open": r.Open("test"), "passed": r.Passed(), "closed": r.Closed(), "speakers": th.Speakers, "planet": ""}
+			"best": r.Best, "stage": r.Stage, "due": r.Due, "test_open": r.Open("test"), "open": th.ID != planet.Final || c.planetFinalOpen(s, lang), "parts": planet.PartsOf(th.ID), "passed": r.Passed(), "closed": r.Closed(), "speakers": th.Speakers, "planet": ""}
 		if r.Passed() {
 			m["planet"] = ut(th.Story["planet"])
 		}
@@ -230,6 +231,20 @@ func planetView(f *planet.Flight) any {
 	return out
 }
 
+// topicsPassed — сданы все темы: можно идти на пробный экзамен.
+func (s *planetState) topicsPassed(lang string) bool {
+	for _, th := range planet.A1().Themes {
+		if th.ID != planet.Final && !s.row(lang, th.ID).Passed() {
+			return false
+		}
+	}
+	return true
+}
+
+func (c *ctx) planetFinalOpen(s *planetState, lang string) bool {
+	return s.topicsPassed(lang) || c.opt() != nil && c.isDev()
+}
+
 func planetPlace(c *ctx) (any, error) {
 	var b struct {
 		Lang  string `json:"lang"`
@@ -265,12 +280,20 @@ func planetStart(c *ctx) (any, error) {
 	if ui == b.Lang { // задания на языке экзамена подсказали бы ответ
 		ui = "ru"
 	}
+	dev := c.opt() != nil && c.isDev()
+	final := func(s *planetState) bool { return dev || s.topicsPassed(b.Lang) }
 	return c.planetChange(func(s *planetState) (any, error) {
 		f := &planet.Flight{Theme: b.Theme, Part: b.Part, Lang: b.Lang, UI: ui}
 		if len(f.Tasks()) == 0 {
 			return nil, herr(404, "unknown part")
 		}
 		row := s.row(b.Lang, b.Theme)
+		if !slices.Contains(planet.PartsOf(b.Theme), b.Part) {
+			return nil, herr(404, "unknown part")
+		}
+		if b.Theme == planet.Final && !final(s) {
+			return nil, herr(409, "pass the topics first")
+		}
 		if !row.Open(b.Part) {
 			return nil, herr(409, "test is closed")
 		}
